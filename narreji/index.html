@@ -318,8 +318,8 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
       <button class="btn primary" id="learn-ok" type="button">覚えた ✓ 次へ</button>
     </div>
     <div class="row wrap" id="study-tools" hidden>
-      <button class="ibtn" id="study-mode" type="button" aria-pressed="false">学習モード（答えを隠す）</button>
-      <button class="ibtn" id="only-new" type="button" aria-pressed="false">未習得だけ</button>
+      <button class="ibtn" id="study-mode" type="button" aria-pressed="false" hidden>学習モード（答えを隠す）</button>
+      <button class="ibtn" id="only-new" type="button" aria-pressed="false" hidden>未習得だけ</button>
       <button class="ibtn" id="edit-cur" type="button">編集</button>
       <button class="ibtn" id="open-rec" type="button"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>録音・保存</span></button>
       <button class="ibtn pdf-open" type="button" data-pdf-open><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><path d="M12 12v6M9.5 15.5 12 18l2.5-2.5"/></svg><span>PDFを読み込む</span></button>
@@ -800,7 +800,9 @@ const byId=id=>id?state.cards.find(c=>c.id===id&&!c.del)||null:null;
 const categories=()=>[...new Set(liveCards().map(c=>c.c).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));
 
 /* ---------- 表示状態 ---------- */
-const view={order:[],idx:0,revealed:false,studyMask:!!state.opts.studyMask,q:state.opts.q||"",lq:state.opts.lq||""};
+// 「学習モード」「未習得だけ」のボタンはなくしたので、いつもオフにしておく（前にオンにしていても元に戻せるように）
+state.opts.studyMask=false;state.opts.onlyNew=false;
+const view={order:[],idx:0,revealed:false,studyMask:false,q:state.opts.q||"",lq:state.opts.lq||""};
 function buildOrder(){
   const keepId=view.order[view.idx]||state.opts.curId;
   const q=view.q.trim().toLowerCase();
