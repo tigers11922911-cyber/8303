@@ -299,7 +299,7 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
     </div>
     <div class="study-meta">
       <span id="study-pos">0 / 0</span>
-      <span id="study-progress">覚えた 0 / 0</span>
+      <span id="study-progress" hidden></span>
     </div>
 
     <div class="empty panel" id="study-empty" hidden>
@@ -329,7 +329,7 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
     <article class="card" id="card" hidden>
       <div class="card-top">
         <span class="tag" id="card-cat"></span>
-        <span class="ok-badge" id="card-ok" hidden>✓ 覚えた</span>
+        <span class="ok-badge" id="card-ok" hidden></span>
       </div>
       <div class="card-yomi" id="card-yomi" hidden></div>
       <h2 class="card-title" id="card-title"></h2>
@@ -909,8 +909,7 @@ function renderCard(){
   renderFilters();
   const c=cur();
   const live=liveCards();
-  const okN=live.filter(x=>x.ok).length;
-  $("study-progress").textContent=`覚えた ${okN} / ${live.length}`;
+  // 「覚えた」の表示はなくした
   $("study-pos").textContent=view.order.length?`${view.idx+1} / ${view.order.length}`:"0 / 0";
   const has=!!c;
   $("card").hidden=!has;
@@ -926,7 +925,7 @@ function renderCard(){
     return;
   }
   $("card-cat").textContent=c.c||"未分類";
-  $("card-ok").hidden=!c.ok;
+  $("card-ok").hidden=true;
   $("card-title").textContent=c.f||"（見出しなし）";
   $("card-yomi").hidden=!c.y;$("card-yomi").textContent=c.y||"";
   $("desc").textContent=c.b||"";
@@ -986,7 +985,7 @@ function renderList(){
     const li=document.createElement("li");
     if(c.id===curId)li.classList.add("is-cur");
     const main=document.createElement("button");main.type="button";main.className="li-main";
-    const t=document.createElement("span");t.className="li-title";t.textContent=(c.ok?"✓ ":"")+(c.f||"（見出しなし）");
+    const t=document.createElement("span");t.className="li-title";t.textContent=(c.f||"（見出しなし）");
     const s=document.createElement("span");s.className="li-sub";s.textContent=(c.c?`［${c.c}］`:"")+(c.b||"").replace(/\s+/g," ").slice(0,60);
     main.append(t,s);
     main.onclick=()=>openInStudy(c.id);
