@@ -441,10 +441,10 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
         <select id="s-chunk">
           <option value="180">短め（約180字・読み始めが早い）</option>
           <option value="320">標準（約320字）</option>
-          <option value="500">長め（約500字・おすすめ）</option>
+          <option value="500">長め（約500字）</option>
           <option value="800">もっと長め（約800字）</option>
           <option value="1000">とても長め（約1000字・待ち時間が長め）</option>
-          <option value="1500">いちばん長め（約1500字・待ち時間が長い・回数をいちばん節約）</option>
+          <option value="1500">いちばん長め（約1500字・基本・回数をいちばん節約）</option>
         </select>
       </label>
       <label class="switch">朗読が終わったら次のカードへ進む<input type="checkbox" id="s-autonext"></label>
@@ -601,7 +601,7 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
     </div>
   </div>
   <div class="tts-pause-box">
-    <div class="tts-pause-head"><span>1回に読む文字数</span><span class="tts-pause-val" id="tts-chunk-val">約500字</span></div>
+    <div class="tts-pause-head"><span>1回に読む文字数</span><span class="tts-pause-val" id="tts-chunk-val">約1500字</span></div>
     <div class="tts-seg" id="tts-chunk-btns">
       <button type="button" data-v="180">180</button>
       <button type="button" data-v="320">320</button>
@@ -734,7 +734,7 @@ const TTS_VOICES=[
   ["Sadachbia","Sadachbia（生き生き）"],["Sadaltager","Sadaltager（物知り）"]
 ];
 const CHUNK_LENS=[180,320,500,800,1000,1500];  // 1回に読む文字数（多いほど Gemini に頼む回数が減り、無料枠で長く読める）
-const DEFAULT_PREFS={voice:"Kore",model:TTS_MODELS[0].id,style:"",rate:1,paraPause:1,autoNext:true,theme:"auto",dict:[],chunkLen:500,u:0};
+const DEFAULT_PREFS={voice:"Kore",model:TTS_MODELS[0].id,style:"",rate:1,paraPause:1,autoNext:true,theme:"auto",dict:[],chunkLen:1500,u:0};
 const DEFAULT_OPTS={apiKey:"",syncUrl:"",syncKey:"",ttsPos:{},tab:"study",cat:"",q:"",lq:"",studyMask:false,onlyNew:false,curId:null,lastSync:0,lastCat:"",driveAuto:true,lastDriveBackup:""};
 
 const state={
@@ -1396,12 +1396,12 @@ function getTtsPrefs(){
     rate:Math.max(.5,Math.min(2,Number(p.rate)||1)),
     paraPause:Math.max(0,Math.min(5,Number(p.paraPause)||0)),
     autoNext:p.autoNext!==false,
-    chunkLen:CHUNK_LENS.includes(Number(p.chunkLen))?Number(p.chunkLen):500
+    chunkLen:CHUNK_LENS.includes(Number(p.chunkLen))?Number(p.chunkLen):1500
   };
 }
 
 /* 文章を「節」に分ける。
-   1節はおよそ「1回に読む文字数」（初期値500字）。段落・文の切れ目で区切り、長すぎる文は「、」で切る。
+   1節はおよそ「1回に読む文字数」（初期値1500字）。段落・文の切れ目で区切り、長すぎる文は「、」で切る。
    短い段落はまとめて1節にし、Gemini に頼む回数を減らす（無料枠で長く読めるように） */
 function speakChunks(text,target){
   const T=Number(target)||getTtsPrefs().chunkLen;
