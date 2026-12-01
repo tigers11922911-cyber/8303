@@ -257,8 +257,8 @@ fieldset.choice label:has(input:checked){border-color:var(--accent);background:v
 fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:none}
 #pdf-preview,#pdf-panel{scroll-margin-top:72px}
 /* データをえらぶ画面 */
-#picker,#ai-sheet{align-items:flex-end;padding:0}
-@media (min-width:700px){#picker,#ai-sheet{align-items:center;padding:16px}}
+#picker,#ai-sheet,#drive-sheet{align-items:flex-end;padding:0}
+@media (min-width:700px){#picker,#ai-sheet,#drive-sheet{align-items:center;padding:16px}}
 .sheet{background:var(--surface);width:100%;max-width:640px;max-height:92dvh;display:flex;flex-direction:column;gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:var(--shadow)}
 @media (min-width:700px){.sheet{border-radius:18px}}
 .sheet-head{display:flex;align-items:flex-start;gap:8px}
@@ -565,11 +565,22 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
           <button class="btn grow" id="drive-list" type="button">ドライブから読み込む</button>
         </div>
         <div class="muted small" id="drive-status" aria-live="polite"></div>
-        <ul class="list" id="drive-files" hidden></ul>
       </div>
+      <label class="fld">「えらんで書き出す」の保存先
+        <select id="s-export-to">
+          <option value="drive">Googleドライブ（【100】アプリ › 【3】単語帳）</option>
+          <option value="device">この端末（ダウンロード）</option>
+        </select>
+      </label>
+      <label class="fld">「読み込む」で最初に開く場所
+        <select id="s-import-from">
+          <option value="drive">Googleドライブ（【100】アプリ › 【3】単語帳）</option>
+          <option value="device">この端末のファイル</option>
+        </select>
+      </label>
       <div class="row wrap">
         <button class="btn grow" id="export" type="button">えらんで書き出す</button>
-        <button class="btn grow" id="import" type="button">ファイルから読み込む</button>
+        <button class="btn grow" id="import" type="button">読み込む</button>
         <input type="file" id="import-file" accept="application/json,.json" hidden>
       </div>
       <button class="btn danger" id="clear-all-data" type="button">すべてのカードを消去</button>
@@ -746,6 +757,24 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
 </nav>
 
 <div class="toast" id="toast" hidden role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-act" hidden></button></div>
+<!-- Googleドライブ（【100】アプリ › 【3】単語帳）のファイルをえらぶ -->
+<div class="dlg-back" id="drive-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ds-title">
+    <div class="sheet-head">
+      <div class="grow">
+        <div class="pk-title" id="ds-title">Googleドライブから読み込む</div>
+        <div class="muted small">マイドライブ › 【100】アプリ › 【3】単語帳</div>
+      </div>
+      <button class="ibtn ico-only" id="ds-close" type="button" aria-label="閉じる">✕</button>
+    </div>
+    <div class="muted small" id="ds-status" aria-live="polite"></div>
+    <ul class="list" id="drive-files" style="overflow-y:auto;flex:1;min-height:0" hidden></ul>
+    <div class="row">
+      <button class="btn grow" id="ds-device" type="button">この端末のファイルから選ぶ</button>
+    </div>
+  </div>
+</div>
+
 <!-- データをえらぶ（書き出す・読み込むカードをえらぶ） -->
 <div class="dlg-back" id="picker" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pk-title">
@@ -837,7 +866,7 @@ const TTS_VOICES=[
 ];
 const CHUNK_LENS=[180,320,500,800,1000,1500];  // 1回に読む文字数（多いほど Gemini に頼む回数が減り、無料枠で長く読める）
 const DEFAULT_PREFS={voice:"Kore",model:TTS_MODELS[0].id,style:"",rate:1,paraPause:1,autoNext:true,theme:"auto",dict:[],chunkLen:1500,u:0};
-const DEFAULT_OPTS={apiKey:"",syncUrl:"",syncKey:"",ttsPos:{},tab:"study",cat:"",q:"",lq:"",studyMask:false,onlyNew:false,curId:null,lastSync:0,lastCat:"",driveAuto:true,lastDriveBackup:""};
+const DEFAULT_OPTS={exportTo:"drive",importFrom:"drive",apiKey:"",syncUrl:"",syncKey:"",ttsPos:{},tab:"study",cat:"",q:"",lq:"",studyMask:false,onlyNew:false,curId:null,lastSync:0,lastCat:"",driveAuto:true,lastDriveBackup:""};
 
 const state={
   cards:sanitizeCards(lsGet(LS.cards,[])),        // 削除したカードは {id,del:1,u} として残し、同期で他端末にも伝える
@@ -2983,6 +3012,8 @@ function applySettingsUI(){
   $("s-follow").checked=state.opts.follow!==false;
   $("s-awake").checked=!!state.opts.keepAwake;
   $("drive-auto").checked=state.opts.driveAuto!==false;
+  $("s-export-to").value=state.opts.exportTo==="device"?"device":"drive";
+  $("s-import-from").value=state.opts.importFrom==="device"?"device":"drive";
   $("s-theme").value=state.prefs.theme||"auto";
   renderDict();
   $("s-sync-url").value=state.opts.syncUrl||"";
@@ -3248,13 +3279,42 @@ $("export").onclick=()=>{
       const ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
       const part=cards.length===live.length?"":(cats.length===1?`_${safeName(cats[0])}`:`_${cards.length}枚`);
       const name=`narreji${part}_${ymd}.json`;
-      downloadBlob(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}),name);
-      toast(`${cards.length}枚を書き出しました：${name}`);
+      exportData(data,name,cards.length);
     }
   });
 };
-$("import").onclick=()=>$("import-file").click();
-$("import-top").onclick=()=>$("import-file").click();
+/* 書き出し先：設定で「Googleドライブ」（最初の設定）なら【100】アプリ › 【3】単語帳 に保存 */
+async function exportData(data,name,n){
+  const download=why=>{
+    downloadBlob(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}),name);
+    toast(why?`${why}。かわりにこの端末に保存しました：${name}`:`${n}枚を書き出しました：${name}`,null,null,why?8000:3200);
+  };
+  if(state.opts.exportTo==="device"){download();return}
+  if(!syncReady()){download("Googleドライブに保存するには「同期」の設定（URLと合言葉）が必要です");return}
+  toast("Googleドライブに保存しています…",null,null,30000);
+  try{
+    const r=await gasCall({action:"save_file",name,data});
+    if(!r||!r.ok)throw ttsErr(r&&r.error||"api",driveNeedsUpdate(r)||gasError(r).message);
+    toast(`${n}枚をGoogleドライブに保存しました：${r.folder||"【100】アプリ › 【3】単語帳"} › ${r.name||name}`,null,null,6000);
+  }catch(e){download(`ドライブに保存できませんでした（${e.message||"不明なエラー"}）`)}
+}
+/* 読み込む：設定で「Googleドライブ」（最初の設定）なら、まずドライブのファイル一覧を開く */
+function openImport(){
+  if(state.opts.importFrom==="device"||!syncReady()){
+    if(state.opts.importFrom!=="device")toast("Googleドライブから読み込むには「同期」の設定が必要です。端末のファイルから選んでください",null,null,6000);
+    $("import-file").click();return;
+  }
+  $("drive-sheet").hidden=false;
+  driveListBackups();
+}
+const closeDriveSheet=()=>{$("drive-sheet").hidden=true};
+$("ds-close").onclick=closeDriveSheet;
+$("drive-sheet").addEventListener("click",e=>{if(e.target===$("drive-sheet"))closeDriveSheet()});
+$("ds-device").onclick=()=>{closeDriveSheet();$("import-file").click()};
+$("import").onclick=openImport;
+$("import-top").onclick=openImport;
+$("s-export-to").onchange=()=>{state.opts.exportTo=$("s-export-to").value;saveOpts()};
+$("s-import-from").onchange=()=>{state.opts.importFrom=$("s-import-from").value;saveOpts()};
 $("import-file").onchange=async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value="";
   if(!f)return;
@@ -3390,13 +3450,15 @@ function maybeAutoDriveBackup(){
 async function driveListBackups(){
   if(!syncReady()){toast("先に「同期」の設定（URLと合言葉）をしてください");return}
   const ul=$("drive-files");
-  $("drive-status").textContent="Googleドライブのバックアップを探しています…";
+  $("drive-sheet").hidden=false;
+  ul.hidden=true;
+  $("ds-status").textContent="Googleドライブのファイルを探しています…";
   try{
     const r=await gasCall({action:"list_backups"});
     if(!r||!r.ok)throw ttsErr(r&&r.error||"api",driveNeedsUpdate(r)||gasError(r).message);
     ul.innerHTML="";
     const files=Array.isArray(r.files)?r.files:[];
-    $("drive-status").textContent=files.length?`${r.folder||"【100】アプリ › 【3】単語帳"} のバックアップ（新しい順）`:"このフォルダにバックアップはまだありません";
+    $("ds-status").textContent=files.length?"読み込むファイルをえらんでください（新しい順）":"このフォルダに単語帳のファイルはまだありません";
     ul.hidden=!files.length;
     for(const f of files){
       const li=document.createElement("li");
@@ -3408,21 +3470,21 @@ async function driveListBackups(){
       nm.append(b,sp);
       const btn=document.createElement("button");btn.type="button";btn.className="ibtn";btn.textContent="読み込む";
       btn.onclick=async()=>{
-        btn.disabled=true;$("drive-status").textContent=`「${f.name}」を読み込んでいます…`;
+        btn.disabled=true;$("ds-status").textContent=`「${f.name}」を読み込んでいます…`;
         try{
           const g=await gasCall({action:"get_backup",id:String(f.id||"")});
           if(!g||!g.ok)throw ttsErr(g&&g.error||"api",g&&g.error==="not_found"?"ファイルが見つかりませんでした":gasError(g).message);
           let data;try{data=JSON.parse(g.text)}catch(e){throw ttsErr("bad_json","このファイルは単語帳のデータではありません")}
-          $("drive-status").textContent="";
+          closeDriveSheet();
           importCardsData(data,`ドライブの「${g.name}」`);
-        }catch(e){$("drive-status").textContent=`読み込めませんでした：${e.message||"不明なエラー"}`}
+        }catch(e){$("ds-status").textContent=`読み込めませんでした：${e.message||"不明なエラー"}`}
         finally{btn.disabled=false}
       };
       li.append(nm,btn);ul.append(li);
     }
   }catch(e){
     ul.hidden=true;
-    $("drive-status").textContent=`一覧を取れませんでした：${e.message||"不明なエラー"}`;
+    $("ds-status").textContent=`一覧を取れませんでした：${e.message||"不明なエラー"}`;
   }
 }
 $("drive-backup").onclick=()=>driveBackup(true);
