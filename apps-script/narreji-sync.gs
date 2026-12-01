@@ -6,6 +6,7 @@
  * に保存します（フォルダが無ければ作ります）。
  *   - narreji-sync.json        … スマホ・パソコンの同期用（カードと朗読設定）
  *   - ナレジ単語帳_YYYYMMDD.json … 毎日のバックアップ（同じ日は上書き）
+ *   - narreji_…_YYYYMMDD.json   … アプリの「えらんで書き出す」で保存したファイル（同じ名前は上書き）
  * Gemini APIキーは保存しません（各端末だけに保存）。
  *
  * 設置手順（README.md の「ナレジ 朗読カード」も参照）
@@ -43,6 +44,10 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return out_({ ok: false, error: 'busy' });
   try {
+    if (p.action === 'save_file') {
+      if (!p.data || typeof p.data !== 'object' || !Array.isArray(p.data.cards)) return out_({ ok: false, error: 'bad_data' });
+      return out_(saveNamedFile_(String(p.name || ''), p.data));
+    }
     if (p.action === 'backup') {
       if (!p.data || typeof p.data !== 'object' || !Array.isArray(p.data.cards)) return out_({ ok: false, error: 'bad_data' });
       return out_(saveBackup_(p.data));
@@ -76,7 +81,7 @@ function doPost(e) {
 
 /** ブラウザでURLを開いたときの接続確認用（データは返しません） */
 function doGet() {
-  return out_({ ok: true, app: 'narreji-sync', v: 2, configured: !!SYNC_KEY && SYNC_KEY !== PLACEHOLDER });
+  return out_({ ok: true, app: 'narreji-sync', v: 3, configured: !!SYNC_KEY && SYNC_KEY !== PLACEHOLDER });
 }
 
 /** 保存先のフォルダ（【100】アプリ › 【3】単語帳）。無ければ作る */
@@ -158,7 +163,21 @@ function saveBackup_(data) {
   return { ok: true, name: name, folder: FOLDER_PATH.join(' › '), size: body.length };
 }
 
-/** フォルダの中のバックアップ（JSON）の一覧。新しい順に30件 */
+/** 「えらんで書き出す」のファイルを、名前をつけてフォルダに保存（同じ名前は上書き） */
+function saveNamedFile_(name, data) {
+  name = name.replace(/[\\/:*?"<>|\r\n\t]/g, '_').trim().slice(0, 100);
+  if (!/\.json$/i.test(name)) name += '.json';
+  if (name === '.json' || name === FILE_NAME) name = 'narreji_' + Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd') + '.json';
+  var folder = getFolder_();
+  var body = JSON.stringify(data);
+  var it = folder.getFilesByName(name);
+  var file = it.hasNext() ? it.next() : null;
+  if (file) file.setContent(body);
+  else file = folder.createFile(name, body, 'application/json');
+  return { ok: true, name: name, folder: FOLDER_PATH.join(' › '), size: body.length };
+}
+
+/** フォルダの中の単語帳ファイル（JSON）の一覧。新しい順に30件 */
 function listBackups_() {
   var folder = getFolder_();
   var it = folder.getFiles(), list = [];
