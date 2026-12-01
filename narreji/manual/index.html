@@ -152,8 +152,9 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px);color:var(--m
         <li><span class="num">2</span><span><b><ruby>朗読<rt>ろうどく</rt></ruby>する</b>　おすと、カードを声で読んでくれるよ。</span></li>
         <li><span class="num">3</span><span><b>前へ・次へ</b>　カードをめくるボタン。</span></li>
         <li><span class="num">4</span><span><b>下のメニュー</b>　「<ruby>学習<rt>がくしゅう</rt></ruby>」「<ruby>一覧<rt>いちらん</rt></ruby>」「<ruby>追加<rt>ついか</rt></ruby>」「<ruby>設定<rt>せってい</rt></ruby>」の4つのページに行けるよ。</span></li>
+        <li><span class="num">5</span><span><b>AI<ruby>分析<rt>ぶんせき</rt></ruby></b>　Gemini（ジェミニ）が、カードをまとめたり、クイズを作ったりしてくれるよ。</span></li>
     </ul>
-    <div class="phone"><img src="img/main.png" alt="アプリの学習ページ。カード、朗読するボタン、前へ・次へボタン、下のメニューに①から④の番号がついている" width="390" height="844"></div>
+    <div class="phone"><img src="img/main.png" alt="アプリの学習ページ。カード、朗読するボタン、前へ・次へボタン、下のメニュー、AI分析ボタンに①から⑤の番号がついている" width="390" height="844"></div>
   </div>
 </header>
 
@@ -205,13 +206,18 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px);color:var(--m
       <div class="step-head"><span class="sticker">2</span><h2>カードをつくる</h2></div>
       <p class="intro">下のメニューの「<ruby>追加<rt>ついか</rt></ruby>」をおすと、カードをつくるページになるよ。</p>
       <div class="pair">
-        <div class="shot"><img src="img/add.png" alt="カードを追加するページ。見出し、本文、カテゴリ、追加するボタンに①から④の番号" width="390" height="449"></div>
+        <div class="shot"><img src="img/add.png" alt="カードを追加するページ。見出し、本文、カテゴリ、追加するボタン、本文を整えるボタンに①から⑤の番号" width="390" height="606"></div>
         <div>
           <ul class="legend">
             <li><span class="num">1</span><span><b><ruby>見出<rt>みだ</rt></ruby>し</b>　カードの「おもて」。おぼえたいことの名前を書くよ。<br>（れい：あさがおの<ruby>育<rt>そだ</rt></ruby>ち方）</span></li>
             <li><span class="num">2</span><span><b><ruby>本文<rt>ほんぶん</rt></ruby></b>　カードの「うら」。<ruby>説明<rt>せつめい</rt></ruby>を書くところ。ここが読み上げられるよ。まとまりごとに<ruby>改行<rt>かいぎょう</rt></ruby>すると、そこで少し<ruby>間<rt>ま</rt></ruby>をあけて読んでくれる。</span></li>
             <li><span class="num">3</span><span><b>カテゴリ</b>　「理科」「社会」など、なかま分けの名前。あとで、なかまごとにべんきょうできるよ。</span></li>
             <li><span class="num">4</span><span><b><ruby>追加<rt>ついか</rt></ruby>する</b>　おすと、カードのできあがり！</span></li>
+            <li><span class="num">5</span><span><b><ruby>本文<rt>ほんぶん</rt></ruby>を<ruby>整<rt>ととの</rt></ruby>える</b>　コピーした文の、よけいなすきまをきれいにするボタン。<br>
+              <span class="btnlike">空白を詰める</span>…文字と文字のあいだの、いらないすきま（スペース）をとる。<br>
+              <span class="btnlike">空白行を消す</span>…なにも書いていない行をとる。<br>
+              <span class="btnlike">まとめて整える</span>…上の2つにくわえて、文のとちゅうで切れている<ruby>改行<rt>かいぎょう</rt></ruby>をつなぐ。PDFやホームページからコピーした文にぴったり。<br>
+              まちがえても、下に出る「元に戻す」で元どおりになるよ。</span></li>
           </ul>
           <div class="box tip">
             <h4>いっぺんに、たくさんつくりたいとき</h4>
@@ -258,6 +264,27 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px);color:var(--m
             <p>上の「すべて」をおすと、「理科」だけ、「社会」だけ、のようにえらべるよ。となりのらんに言葉を入れると、カードをさがせる。</p>
           </div>
           <p>上の「○ / ○」で、いま何まい目のカードかが分かるよ。</p>
+          <div class="box tip">
+            <h4>文字を大きくする</h4>
+            <p>「<ruby>設定<rt>せってい</rt></ruby>」の「<ruby>表示<rt>ひょうじ</rt></ruby>」にある「カードの文字の大きさ」で、「大きめ」「とても大きい」にできるよ。</p>
+          </div>
+        </div>
+      </div>
+      <h3 id="ai">AIで<ruby>分析<rt>ぶんせき</rt></ruby>する（Gemini）</h3>
+      <div class="pair">
+        <div class="shot"><img src="img/ai.png" alt="AIで分析の画面。要約する・大事なポイント・やさしく説明・確認クイズのボタンに①、質問のらんに②、AIの答えに③、読み上げる・カードに追加・コピーのボタンに④の番号" width="390" height="519"></div>
+        <div>
+          <p>学習ページの<span class="btnlike">AI分析</span>をおすと、Gemini（ジェミニ）が、いま見ているカードについて手伝ってくれるよ。</p>
+          <ul class="legend">
+            <li><span class="num">1</span><span><b>4つのボタン</b>　<span class="btnlike">要約する</span>は大事なところを短くまとめる。<span class="btnlike">大事なポイント</span>は大事なことばとその<ruby>意味<rt>いみ</rt></ruby>。<span class="btnlike">やさしく説明</span>は、たとえを使ってやさしく教えてくれる。<span class="btnlike">確認クイズ</span>は、分かったかたしかめる問題を3つ作るよ。</span></li>
+            <li><span class="num">2</span><span><b><ruby>質問<rt>しつもん</rt></ruby></b>　聞きたいことを書いて<span class="btnlike">質問</span>をおそう。（れい：「れいを出して」「もっとくわしく」）</span></li>
+            <li><span class="num">3</span><span><b>AIの答え</b>　ここに出てくるよ。</span></li>
+            <li><span class="num">4</span><span><span class="btnlike">読み上げる</span>で答えを声で聞ける。<span class="btnlike">カードに追加</span>で、答えをカードの<ruby>本文<rt>ほんぶん</rt></ruby>のさいごにつけられる（「元に戻す」で取り消せる）。<span class="btnlike">コピー</span>もできるよ。</span></li>
+          </ul>
+          <div class="box yel">
+            <h4>気をつけること</h4>
+            <p>AIも、まちがえることがあるよ。教科書や先生の話とくらべて、たしかめてから使おう。名前や住所などの<ruby>個人情報<rt>こじんじょうほう</rt></ruby>は書かないでね。<br>（朗読と同じ Gemini の APIキーを使うよ。おうちの人に聞いてね）</p>
+          </div>
         </div>
       </div>
     </div>
@@ -267,42 +294,75 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px);color:var(--m
   <section class="step" id="yomu">
     <div class="wrap">
       <div class="step-head"><span class="sticker">4</span><h2>読んでもらう</h2></div>
-      <p class="intro"><span class="btnlike">朗読する</span>をおすと、下から「<ruby>朗読<rt>ろうどく</rt></ruby>パネル」が出てきて、カードを声で読んでくれるよ。</p>
+      <p class="intro"><span class="btnlike">朗読する</span>をおすと、カードを声で読んでくれるよ。<b>いま読んでいる文に黄色い色がつく</b>から、目で追いかけながら聞けるよ。</p>
+      <div class="pair">
+        <div class="shot"><img src="img/reading.png" alt="朗読中の学習ページ。読んでいる文が黄色、読んでいる節がうすい緑になっている。読んでいる文に①、画面の下の小さなバーに②の番号" width="390" height="844"></div>
+        <div>
+          <ul class="legend">
+            <li><span class="num">1</span><span><b>読んでいる文</b>　声に合わせて、黄色い色が動いていくよ。読んでいる<ruby>節<rt>せつ</rt></ruby>（まとまり）は、うすい緑になる。下まで読むと、画面が自動で<ruby>動<rt>うご</rt></ruby>いてついていくよ。</span></li>
+            <li><span class="num">2</span><span><b>下の小さなバー</b>　読んでいるあいだは、ここで止めたり、もどったりできるよ。</span></li>
+          </ul>
+          <div class="box tip">
+            <h4>聞きたい文から読む</h4>
+            <p>カードの文を<b>指でタップ</b>すると、<span class="btnlike">ここから読む</span>が出るよ。おすと、その文から読みはじめる。読んでいるとちゅうにタップすると、すぐにその文へとぶよ。「第○節」のボタンをおすと、その節のはじめから読むよ。</p>
+          </div>
+          <div class="shot sm"><img src="img/readhere.png" alt="カードの文をタップしたところ。ここから読むボタンに①の番号" width="390" height="173"></div>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="shot sm"><img src="img/mini.png" alt="画面の下に出る小さなバー。10秒もどるに①、一時停止に②、停止に③、上向きの矢印に④、カードの名前に⑤の番号" width="390" height="88"></div>
+        <div>
+          <h3>下の小さなバー</h3>
+          <ul class="legend">
+            <li><span class="num">1</span><span><b>10<ruby>秒<rt>びょう</rt></ruby>もどる</b>　聞きのがしたら、おしてね。</span></li>
+            <li><span class="num">2</span><span><b><ruby>一時停止<rt>いちじていし</rt></ruby>・<ruby>再開<rt>さいかい</rt></ruby></b></span></li>
+            <li><span class="num">3</span><span><b><ruby>停止<rt>ていし</rt></ruby></b>　止めたところをおぼえているから、次は「<b>続きから</b>」読めるよ。</span></li>
+            <li><span class="num">4</span><span><b>∧（ひらく）</b>　「朗読パネル」が出てきて、もっといろいろなことができるよ。</span></li>
+            <li><span class="num">5</span><span><b>カードの名前</b>　ここをおしても、朗読パネルが出てくるよ。</span></li>
+          </ul>
+        </div>
+      </div>
+      <h3>朗読パネル</h3>
       <div class="pair">
         <div>
-          <div class="shot"><img src="img/tts.png" alt="朗読パネル。一時停止、前の項目と次の項目、停止、朗読中の節、間・速さ、閉じるボタンに①から⑥の番号" width="390" height="311"></div>
-          <p class="cap">⑤「間・速さ」をおすと、下のボタンが出てくるよ。</p>
-          <div class="shot"><img src="img/tts-more.png" alt="段落の合間（なし、0.5秒、1秒、2秒、3秒）と、読む速さ（0.8から1.6）のボタン" width="390" height="179"></div>
+          <div class="shot"><img src="img/tts.png" alt="朗読パネル。一時停止に①、前の項目と次の項目に②、10秒もどると10秒すすむに③、停止に④、朗読中の節に⑤、間・速さとタイマーと保存のボタンに⑥、しまうボタンに⑦の番号" width="390" height="361"></div>
+          <p class="cap">⑥の「間・速さ」をおすと、下のボタンが出てくるよ。</p>
+          <div class="shot"><img src="img/tts-more.png" alt="間・速さの中身。今の声で試し聴き、段落の合間、1回に読む文字数、読む速さのボタン" width="390" height="398"></div>
         </div>
         <div>
           <ul class="legend">
             <li><span class="num">1</span><span><b><ruby>一時停止<rt>いちじていし</rt></ruby></b>　ちょっと止める。もう一度おすと、つづきから読むよ。</span></li>
             <li><span class="num">2</span><span><b>前の<ruby>項目<rt>こうもく</rt></ruby>・次の項目</b>　前や次のカードを読む。</span></li>
-            <li><span class="num">3</span><span><b><ruby>停止<rt>ていし</rt></ruby></b>　読むのをやめる。止めたところをおぼえているから、次は「<b>続きから</b>」読めるよ。</span></li>
-            <li><span class="num">4</span><span><b><ruby>節<rt>せつ</rt></ruby></b>　長い文は、いくつかのまとまり（節）に分けて読むよ。▼をおすと、読みたい節からえらべる。「最初から」で1番目にもどる。</span></li>
-            <li><span class="num">5</span><span><b><ruby>間<rt>ま</rt></ruby>・<ruby>速<rt>はや</rt></ruby>さ</b>　「段落の合間」はまとまりとまとまりのあいだに<ruby>休<rt>やす</rt></ruby>む<ruby>時間<rt>じかん</rt></ruby>。「読む速さ」は1.0がふつう。0.8でゆっくり、1.6でとても速いよ。</span></li>
-            <li><span class="num">6</span><span><b>∨（しまう）</b>　パネルを下にしまうよ。しまっても、読むのはつづく。</span></li>
+            <li><span class="num">3</span><span><b>10<ruby>秒<rt>びょう</rt></ruby>もどる・10秒すすむ</b>　少しだけもどったり、先へすすんだりできるよ。</span></li>
+            <li><span class="num">4</span><span><b><ruby>停止<rt>ていし</rt></ruby></b>　読むのをやめる。</span></li>
+            <li><span class="num">5</span><span><b><ruby>節<rt>せつ</rt></ruby></b>　長い文は、いくつかのまとまり（節）に分けて読むよ。▼をおすと、読みたい節からえらべる。「最初から」で1番目にもどる。</span></li>
+            <li><span class="num">6</span><span><b><ruby>間<rt>ま</rt></ruby>・<ruby>速<rt>はや</rt></ruby>さ／タイマー／<ruby>保存<rt>ほぞん</rt></ruby></b>　おすと、それぞれの<ruby>設定<rt>せってい</rt></ruby>が出てくるよ（下で<ruby>説明<rt>せつめい</rt></ruby>するね）。もう一度おすと、しまえる。</span></li>
+            <li><span class="num">7</span><span><b>∨（しまう）</b>　パネルを下にしまうよ。しまっても、読むのはつづく。</span></li>
           </ul>
+          <div class="box tip">
+            <h4>間・速さ</h4>
+            <p>「段落の合間」は、まとまりとまとまりのあいだに<ruby>休<rt>やす</rt></ruby>む<ruby>時間<rt>じかん</rt></ruby>。「読む速さ」は1.0がふつう。0.8でゆっくり、1.6でとても速いよ。<span class="btnlike">今の声で試し聴き</span>で、声をたしかめられるよ。</p>
+          </div>
         </div>
       </div>
       <div class="pair">
-        <div class="shot sm"><img src="img/mini.png" alt="画面の下に出る小さなバー。一時停止に①、停止に②、カードの名前に③の番号" width="390" height="88"></div>
+        <div class="shot"><img src="img/timer.png" alt="おやすみタイマー。なし、15分、30分、60分、このカードのボタン。30分がえらばれていて、あと30分と出ている" width="390" height="201"></div>
         <div>
-          <h3>パネルをしまったとき</h3>
-          <ul class="legend">
-            <li><span class="num">1</span><span><b>一時停止・再開</b></span></li>
-            <li><span class="num">2</span><span><b>停止</b></span></li>
-            <li><span class="num">3</span><span><b>カードの名前</b>のところをおすと、パネルがまた出てくるよ。</span></li>
-          </ul>
+          <h3>おやすみタイマー</h3>
+          <p>⑥の<span class="btnlike">タイマー</span>をおすと出てくるよ。<span class="btnlike">15分</span><span class="btnlike">30分</span><span class="btnlike">60分</span>をえらぶと、その時間がたったら読むのを止めるよ。<span class="btnlike">このカード</span>は、いま読んでいるカードを読みおわったら止まる。ねる前に聞くときにべんりだよ。</p>
         </div>
       </div>
       <div class="box yel">
         <h4>声を<ruby>録音<rt>ろくおん</rt></ruby>して<ruby>保存<rt>ほぞん</rt></ruby>する</h4>
-        <p>朗読パネルの「録音して保存」で、Geminiの声を音のファイル（WAV）にしてダウンロードできるよ。<span class="btnlike">第○節を保存</span>はえらんだ節だけ、<span class="btnlike">全部を1つに保存</span>はカードぜんぶを1つのファイルにするよ。学習画面の<span class="btnlike">録音・保存</span>からも開ける。（APIキーが<ruby>必要<rt>ひつよう</rt></ruby>。おうちの人に聞いてね）</p>
+        <p>⑥の<span class="btnlike">保存</span>をおすと出てくる「録音して保存」で、Geminiの声を音のファイル（WAV）にしてダウンロードできるよ。<span class="btnlike">第○節を保存</span>はえらんだ節だけ、<span class="btnlike">全部を1つに保存</span>はカードぜんぶを1つのファイルにするよ。学習画面の<span class="btnlike">録音・保存</span>からも開ける。（APIキーが<ruby>必要<rt>ひつよう</rt></ruby>。おうちの人に聞いてね）</p>
       </div>
       <div class="box tip">
         <h4>先に声を作っておく</h4>
-        <p>朗読パネルの「先に声を作っておく」で<span class="btnlike">このカード</span>か<span class="btnlike">表示中の○枚</span>をおすと、Wi-Fi（ワイファイ）のある所で、ぜんぶの節の声を先に作って<ruby>保存<rt>ほぞん</rt></ruby>しておけるよ。あとで聞くときは、回数も通信も使わない。「保存済み ○/○節」で、どこまでできたか分かるよ。</p>
+        <p>⑥の<span class="btnlike">保存</span>の中の「先に声を作っておく」で<span class="btnlike">このカード</span>か<span class="btnlike">表示中の○枚</span>をおすと、Wi-Fi（ワイファイ）のある所で、ぜんぶの節の声を先に作って<ruby>保存<rt>ほぞん</rt></ruby>しておけるよ。あとで聞くときは、回数も通信も使わない。「保存済み ○/○節」で、どこまでできたか分かるよ。</p>
+      </div>
+      <div class="box tip">
+        <h4>長い文でも、さいごまで読むよ</h4>
+        <p>長い文を一度にたのむと、Geminiの声がとちゅうで切れてしまうことがあるよ。アプリが「切れているな」と気づいたら、<b>文の切れ目で分けて作り直して、つないでから</b>読むので、さいごまで聞けるよ（そのときは、読みはじめるまで少し時間がかかるよ）。前に作っておいた声が切れていたときも、自動で作り直すよ。</p>
       </div>
       <div class="box yel">
         <h4>読み方をかえる</h4>
@@ -311,6 +371,7 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px);color:var(--m
       <div class="box tip">
         <h4>読み終わったら、どうなるの？</h4>
         <p>1まい読み終わると、<b>自動で次のカード</b>を読むよ（「設定」で止めることもできる）。スマホの<ruby>画面<rt>がめん</rt></ruby>を消しても、読みつづけるよ。イヤホンで聞くのもおすすめ。</p>
+        <p>文字を目で追いかけたいときは、「設定」の「<ruby>表示<rt>ひょうじ</rt></ruby>」で「朗読中は画面を消さない」をオンにすると、読んでいるあいだ画面が暗くならないよ。</p>
       </div>
     </div>
   </section>
@@ -385,7 +446,10 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px);color:var(--m
         <div class="q"><h3>「端末の音声に切り替えます」と出た</h3><p>Geminiの声が使えなかったので、スマホの声で読んでいるよ。電波が弱い、回数の上限になった、APIキーがまちがっている、のどれか。メッセージに理由が書いてあるよ。</p></div>
         <div class="q"><h3>右上が「同期エラー」（赤）になった</h3><p>「設定」の同期のところに理由が出るよ。「合言葉が違います」なら、合言葉を入れ直そう。電波のよいところで「今すぐ同期」をおしてみてね。</p></div>
         <div class="q"><h3>カードを消しちゃった</h3><p>消した直後なら、下に出る「元に戻す」をおせばもどるよ。時間がたったときは、おうちの人に「バックアップ」から読みこんでもらおう。</p></div>
-        <div class="q"><h3>長いカードの、とちゅうから聞きたい</h3><p>朗読パネルの「節」の▼をおして、聞きたいところをえらぼう。とちゅうで止めたときは、次は自動で「続きから」読むよ。</p></div>
+        <div class="q"><h3>長いカードの、とちゅうから聞きたい</h3><p>聞きたい文をタップして<span class="btnlike">ここから読む</span>をおそう。朗読パネルの「節」の▼からえらんでもいいよ。とちゅうで止めたときは、次は自動で「続きから」読むよ。</p></div>
+        <div class="q"><h3>読んでいるとちゅうで、急に次の節にとぶ</h3><p>Geminiの声がとちゅうで切れていたせいだよ。今のアプリは、切れているのに気づくと、自動で分けて作り直すようになったよ。前に作った声も、切れていたら作り直す。それでもとぶときは、朗読パネルの「間・速さ」で「1回に読む文字数」を<span class="btnlike">800</span>くらいに<ruby>減<rt>へ</rt></ruby>らしてみてね。</p></div>
+        <div class="q"><h3>画面が勝手に動いてじゃま</h3><p>読んでいる所に画面がついていくのをやめたいときは、「設定」の「<ruby>表示<rt>ひょうじ</rt></ruby>」で「読んでいる所まで自動でスクロールする」をオフにしよう。指で画面を動かしたあとは、しばらく自動では動かないよ。</p></div>
+        <div class="q"><h3>AI<ruby>分析<rt>ぶんせき</rt></ruby>で「APIキーが必要」と出た</h3><p>AI分析は、朗読と同じ Gemini の APIキーを使うよ。おうちの人に「設定」→「Gemini 音声」で入れてもらおう。</p></div>
         <div class="q"><h3>画面がへんになった・動かない</h3><p>アプリを一度とじて、もう一度開いてみよう。カードは消えないから<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>。</p></div>
       </div>
       <div class="box yel">
@@ -403,13 +467,15 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px);color:var(--m
         <div><dt><ruby>朗読<rt>ろうどく</rt></ruby></dt><dd>声に出して、文を読むこと。</dd></div>
         <div><dt><ruby>節<rt>せつ</rt></ruby></dt><dd>長い文を読むときの、ひとまとまり。</dd></div>
         <div><dt><ruby>項目<rt>こうもく</rt></ruby></dt><dd>このアプリでは、カード1まいのこと。</dd></div>
-        <div><dt>Gemini（ジェミニ）</dt><dd>Googleがつくった AI。このアプリでは、文を声にしてくれる。</dd></div>
+        <div><dt>Gemini（ジェミニ）</dt><dd>Googleがつくった AI。このアプリでは、文を声にしたり、カードをまとめたりしてくれる。</dd></div>
         <div><dt>APIキー</dt><dd>Geminiを使うための、ひみつのかぎ。人に教えない。</dd></div>
         <div><dt><ruby>同期<rt>どうき</rt></ruby></dt><dd>スマホとパソコンなどで、中身を同じにそろえること。</dd></div>
         <div><dt><ruby>合言葉<rt>あいことば</rt></ruby></dt><dd>同期のときに使う、ひみつのことば。人に教えない。</dd></div>
         <div><dt><ruby>端末<rt>たんまつ</rt></ruby></dt><dd>スマホ、タブレット、パソコンのこと。</dd></div>
         <div><dt>カテゴリ</dt><dd>カードのなかま分け。「理科」「社会」など。</dd></div>
         <div><dt>バックアップ</dt><dd>だいじなデータを、ファイルにとっておくこと。</dd></div>
+        <div><dt><ruby>要約<rt>ようやく</rt></ruby></dt><dd>長い文の大事なところを、短くまとめること。</dd></div>
+        <div><dt>タップ</dt><dd>画面を指で、トンと1回さわること。</dd></div>
       </dl>
 
       <div class="promise">
@@ -427,7 +493,7 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px);color:var(--m
 <footer>
   <div class="wrap">
     <a class="back" href="../">← アプリにもどる</a>
-    <div>ナレジ 朗読カード　つかいかた（2026年11月版）</div>
+    <div>ナレジ 朗読カード　つかいかた（2026年12月版）</div>
   </div>
 </footer>
 </body>

@@ -22,6 +22,7 @@
   --accent:#2f6f5e;
   --accent-ink:#ffffff;
   --accent-soft:#e3efe9;
+  --hi:#ffe48a;
   --danger:#b4412f;
   --ok:#2f7d3c;
   --shadow:0 6px 24px rgba(20,30,25,.14);
@@ -31,13 +32,13 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#141816;--surface:#1d2320;--ink:#e8ece9;--muted:#9aa39e;--line:#323a36;
-    --accent:#6fc2a7;--accent-ink:#0e1a15;--accent-soft:#213730;--danger:#ef8a78;--ok:#7fcf8b;
+    --accent:#6fc2a7;--accent-ink:#0e1a15;--accent-soft:#213730;--danger:#ef8a78;--ok:#7fcf8b;--hi:#5b4a12;
     --shadow:0 6px 24px rgba(0,0,0,.5);color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#141816;--surface:#1d2320;--ink:#e8ece9;--muted:#9aa39e;--line:#323a36;
-  --accent:#6fc2a7;--accent-ink:#0e1a15;--accent-soft:#213730;--danger:#ef8a78;--ok:#7fcf8b;
+  --accent:#6fc2a7;--accent-ink:#0e1a15;--accent-soft:#213730;--danger:#ef8a78;--ok:#7fcf8b;--hi:#5b4a12;
   --shadow:0 6px 24px rgba(0,0,0,.5);color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -127,9 +128,31 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 .tag{font-size:.72rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ok-badge{font-size:.72rem;font-weight:800;color:var(--ok)}
 .card-yomi{font-size:.78rem;color:var(--muted);font-weight:700;margin-bottom:-10px}
-.card-title{font-size:1.28rem;font-weight:800;line-height:1.45;margin:0;word-break:break-word}
+.card-title{font-size:calc(1.28rem*var(--fs,1));font-weight:800;line-height:1.45;margin:0;word-break:break-word}
 .desc-wrap{position:relative}
-.desc{white-space:pre-wrap;word-break:break-word;font-size:1rem;line-height:1.8}
+.desc{white-space:pre-wrap;word-break:break-word;font-size:calc(1rem*var(--fs,1));line-height:1.85}
+/* 本文は「節」と「文」に分けて表示する（読んでいる所に色を付ける・タップしてそこから読む） */
+.sec{display:block;border-radius:10px;margin:0 -8px;padding:2px 8px;transition:background-color .25s}
+.sec+.sec{margin-top:8px}
+.sec.now{background:var(--accent-soft)}
+.sec-label{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:0 10px;font-size:.72rem;font-weight:800;line-height:1.9;margin:4px 0 2px;cursor:pointer;font-family:inherit}
+.sec.now .sec-label{border-color:var(--accent);color:var(--accent)}
+.sent{border-radius:4px;cursor:pointer;transition:background-color .15s}
+.pbr{display:block;height:.55em}
+.sent.now{background:var(--hi);box-shadow:0 0 0 2px var(--hi)}
+.read-here{position:absolute;z-index:45;display:inline-flex;align-items:center;gap:6px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:.9rem;border-radius:999px;padding:8px 14px;box-shadow:var(--shadow);white-space:nowrap}
+.text-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-top:-2px}
+.text-tools .lbl{grid-column:1/-1;font-size:.78rem;font-weight:700;color:var(--muted)}
+.text-tools .ibtn{min-width:0;padding:0 6px;font-size:.8rem}
+.tts-seek{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tts-seek .ibtn{min-width:0}
+.tts-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tts-tabs .ibtn{min-width:0;overflow:hidden}
+.tts-tabs .ibtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ai-modes .ibtn{min-height:44px}
+.ai-out{white-space:pre-wrap;word-break:break-word;line-height:1.8;font-size:.95rem;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:90px;overflow-y:auto;flex:1}
+.ai-out.empty{color:var(--muted);font-size:.88rem}
 .desc.masked{filter:blur(7px);user-select:none;pointer-events:none;min-height:4.5em}
 .desc-mask{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -234,8 +257,8 @@ fieldset.choice label:has(input:checked){border-color:var(--accent);background:v
 fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:none}
 #pdf-preview,#pdf-panel{scroll-margin-top:72px}
 /* データをえらぶ画面 */
-#picker{align-items:flex-end;padding:0}
-@media (min-width:700px){#picker{align-items:center;padding:16px}}
+#picker,#ai-sheet{align-items:flex-end;padding:0}
+@media (min-width:700px){#picker,#ai-sheet{align-items:center;padding:16px}}
 .sheet{background:var(--surface);width:100%;max-width:640px;max-height:92dvh;display:flex;flex-direction:column;gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:var(--shadow)}
 @media (min-width:700px){.sheet{border-radius:18px}}
 .sheet-head{display:flex;align-items:flex-start;gap:8px}
@@ -320,7 +343,8 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
     <div class="row wrap" id="study-tools" hidden>
       <button class="ibtn" id="study-mode" type="button" aria-pressed="false" hidden>学習モード（答えを隠す）</button>
       <button class="ibtn" id="only-new" type="button" aria-pressed="false" hidden>未習得だけ</button>
-      <button class="ibtn" id="edit-cur" type="button">編集</button>
+      <button class="ibtn pdf-open" id="ai-open" type="button"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>AI分析</span></button>
+      <button class="ibtn" id="edit-cur" type="button"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>編集</span></button>
       <button class="ibtn" id="open-rec" type="button"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>録音・保存</span></button>
       <button class="ibtn pdf-open" type="button" data-pdf-open><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><path d="M12 12v6M9.5 15.5 12 18l2.5-2.5"/></svg><span>PDFを読み込む</span></button>
     </div>
@@ -356,6 +380,12 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
       <label class="fld">見出し（表）<input type="text" id="a-f" placeholder="例：光合成とは" autocomplete="off"></label>
       <label class="fld">読み（ふりがな・空欄でもOK）<input type="text" id="a-y" placeholder="例：こうごうせいとは" autocomplete="off"></label>
       <label class="fld">本文（裏・朗読される内容）<textarea id="a-b" placeholder="段落ごとに改行すると、段落の合間に間があきます"></textarea></label>
+      <div class="text-tools" aria-label="本文を整える">
+        <span class="lbl">本文を整える：</span>
+        <button class="ibtn" type="button" data-fmt="space" data-for="a-b">空白を詰める</button>
+        <button class="ibtn" type="button" data-fmt="blank" data-for="a-b">空白行を消す</button>
+        <button class="ibtn" type="button" data-fmt="all" data-for="a-b">まとめて整える</button>
+      </div>
       <label class="fld">カテゴリ<input type="text" id="a-c" list="cat-list" autocomplete="off"></label>
       <datalist id="cat-list"></datalist>
       <div class="row">
@@ -367,6 +397,11 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
       <h2>まとめて追加</h2>
       <p class="muted small" style="margin:0">1行目が見出し、2行目からが本文です。カードの区切りには「---」だけの行を入れてください。スプレッドシートからコピーした「見出し（タブ）本文」の形式も使えます。</p>
       <textarea id="bulk-text" placeholder="光合成とは&#10;植物が光のエネルギーで…&#10;---&#10;呼吸とは&#10;…"></textarea>
+      <div class="text-tools" aria-label="文章を整える">
+        <span class="lbl">文章を整える：</span>
+        <button class="ibtn" type="button" data-fmt="space" data-for="bulk-text">空白を詰める</button>
+        <button class="ibtn" type="button" data-fmt="blank" data-for="bulk-text">空白行を消す</button>
+      </div>
       <label class="fld">カテゴリ<input type="text" id="bulk-c" list="cat-list" autocomplete="off"></label>
       <button class="btn primary" id="bulk-add" type="button">まとめて追加する</button>
     </div>
@@ -507,6 +542,16 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
           <option value="dark">ダーク</option>
         </select>
       </label>
+      <label class="fld">カードの文字の大きさ
+        <select id="s-font">
+          <option value="s">小さめ</option>
+          <option value="m">ふつう</option>
+          <option value="l">大きめ</option>
+          <option value="xl">とても大きい</option>
+        </select>
+      </label>
+      <label class="switch">朗読中、読んでいる所まで自動でスクロールする<input type="checkbox" id="s-follow"></label>
+      <label class="switch">朗読中は画面を消さない（読みながら目で追うときに）<input type="checkbox" id="s-awake"></label>
     </div>
 
     <div class="panel">
@@ -548,10 +593,10 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
     <button class="btn primary" id="tts-play" type="button"></button>
     <button class="btn" id="tts-next" type="button" title="次の項目を朗読"><span>次の項目</span><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
   </div>
-  <div class="tts-sub">
+  <div class="tts-seek">
+    <button class="ibtn" id="tts-back10" type="button" title="10秒もどる"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 3 3 9 9 9"/></svg><span>10秒もどる</span></button>
     <button class="ibtn" id="tts-stop" type="button"><svg class="ico sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>停止</span></button>
-    <button class="ibtn" id="tts-test" type="button" title="選んだ声で短いサンプルを再生"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>試し聴き</span></button>
-    <button class="ibtn" id="tts-more-btn" type="button" aria-expanded="false" aria-controls="tts-more"><span>間・速さ</span><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+    <button class="ibtn" id="tts-fwd10" type="button" title="10秒すすむ"><span>10秒すすむ</span><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></button>
   </div>
   <!-- 読み始める節の選択・途中再開 -->
   <div class="tts-sec-box" id="tts-sec-box" hidden>
@@ -568,6 +613,26 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
       <button class="ibtn ico-only" id="tts-sec-next" type="button" aria-label="次の節" title="次の節"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
     </div>
   </div>
+  <div class="tts-tabs" role="group" aria-label="朗読の設定">
+    <button class="ibtn" id="tts-more-btn" type="button" data-drawer="tts-more" aria-expanded="false"><span>間・速さ</span></button>
+    <button class="ibtn" id="timer-btn" type="button" data-drawer="timer-box" aria-expanded="false"><span>タイマー</span></button>
+    <button class="ibtn" id="save-btn" type="button" data-drawer="save-box" aria-expanded="false"><span>保存</span></button>
+  </div>
+  <!-- おやすみタイマー -->
+  <div class="tts-pause-box" id="timer-box" hidden>
+    <div class="tts-pause-head"><span>おやすみタイマー</span><span class="tts-pause-val" id="timer-val">オフ</span></div>
+    <div class="tts-seg" id="timer-btns">
+      <button type="button" data-v="0">なし</button>
+      <button type="button" data-v="15">15分</button>
+      <button type="button" data-v="30">30分</button>
+      <button type="button" data-v="60">60分</button>
+      <button type="button" data-v="card" title="このカードを読み終わったら止める">この<br>カード</button>
+    </div>
+    <div class="muted small" style="line-height:1.5">時間になったら朗読を止めます。寝る前に聞くときに便利です。</div>
+  </div>
+  <!-- 保存（先に声を作る・録音して保存） -->
+  <div class="tts-more" id="save-box" hidden>
+  <div class="muted small" id="save-empty" hidden>カードを表示すると、ここでそのカードの声を保存できます。</div>
   <!-- 先にまとめて声を作っておく（Wi-Fi のある所で。あとで回数も通信も使わずに聞ける） -->
   <div class="tts-pause-box" id="pre-box" hidden>
     <div class="tts-pause-head"><span>先に声を作っておく</span><span class="tts-pause-val" id="pre-val"></span></div>
@@ -588,7 +653,9 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
     </div>
     <div class="muted small" id="tts-rec-status" aria-live="polite" style="line-height:1.5">音声ファイル（WAV）でダウンロードします。速さはふつう（1.0倍）で保存されます。</div>
   </div>
+  </div>
   <div class="tts-more" id="tts-more" hidden>
+  <button class="ibtn" id="tts-test" type="button" title="選んだ声で短いサンプルを再生"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>今の声で試し聴き</span></button>
   <!-- 段落の合間（ポーズ時間）を決めるボタン -->
   <div class="tts-pause-box">
     <div class="tts-pause-head"><span>段落の合間</span><span class="tts-pause-val" id="tts-pause-val">1秒</span></div>
@@ -632,8 +699,43 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
     <div class="tts-mini-title" id="tts-mini-title"></div>
     <div class="tts-mini-status" id="tts-mini-status"></div>
   </button>
+  <button class="ibtn ico-only" id="tts-mini-back" type="button" aria-label="10秒もどる" title="10秒もどる"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 3 3 9 9 9"/></svg></button>
   <button class="ibtn ico-only" id="tts-mini-play" type="button" aria-label="一時停止・再開"></button>
   <button class="ibtn ico-only" id="tts-mini-stop" type="button" aria-label="朗読を停止"><svg class="ico sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+  <button class="ibtn ico-only" id="tts-mini-up" type="button" aria-label="朗読パネルを開く" title="節・タイマー・保存などの操作"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button>
+</div>
+
+<!-- 本文の文をタップしたときに出る「ここから読む」 -->
+<button class="read-here" id="read-here" type="button" hidden><svg class="ico sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg><span>ここから読む</span></button>
+
+<!-- AIで分析（Gemini） -->
+<div class="dlg-back" id="ai-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ai-title">
+    <div class="sheet-head">
+      <div class="grow">
+        <div class="pk-title" id="ai-title">AIで分析（Gemini）</div>
+        <div class="muted small" id="ai-sub"></div>
+      </div>
+      <button class="ibtn ico-only" id="ai-close" type="button" aria-label="閉じる">✕</button>
+    </div>
+    <div class="ai-modes">
+      <button class="ibtn" type="button" data-ai="summary">要約する</button>
+      <button class="ibtn" type="button" data-ai="points">大事なポイント</button>
+      <button class="ibtn" type="button" data-ai="easy">やさしく説明</button>
+      <button class="ibtn" type="button" data-ai="quiz">確認クイズ</button>
+    </div>
+    <div class="row">
+      <input type="text" id="ai-q" placeholder="このカードについて質問する（例：例を出して）" autocomplete="off" aria-label="AIへの質問">
+      <button class="ibtn" id="ai-ask" type="button">質問</button>
+    </div>
+    <div class="ai-out empty" id="ai-out" aria-live="polite">上のボタンを押すと、Gemini がこのカードを分析します。</div>
+    <div class="row wrap" id="ai-actions" hidden>
+      <button class="ibtn" id="ai-speak" type="button">読み上げる</button>
+      <button class="ibtn" id="ai-append" type="button">カードに追加</button>
+      <button class="ibtn" id="ai-copy" type="button">コピー</button>
+    </div>
+    <div class="muted small" style="line-height:1.5">Gemini が作った文です。まちがえることがあるので、確かめてから使ってください。個人情報は送らないでください。</div>
+  </div>
 </div>
 
 <nav class="bottom" id="nav">
@@ -888,6 +990,145 @@ $("cat-filter").onchange=e=>{state.opts.cat=e.target.value;saveOpts();view.revea
 let qTimer=null;
 $("q").oninput=e=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{view.q=e.target.value;state.opts.q=view.q;saveOpts();buildOrder();renderCard()},200)};
 
+/* ---------- 本文を「節」と「文」に分けて表示する ---------- */
+/* 文の切れ目（。！？ と改行）で分ける。文字はひとつも捨てない */
+function sentencePieces(t){
+  const out=[];let buf="";
+  const END="。！？!?",CLOSE="。！？!?」』）)";
+  for(let i=0;i<t.length;i++){
+    const ch=t[i];
+    if(ch==="\n"){if(buf)out.push(buf);buf="";out.push("\n");continue}
+    buf+=ch;
+    if(END.includes(ch)){
+      while(i+1<t.length&&CLOSE.includes(t[i+1]))buf+=t[++i];
+      out.push(buf);buf="";
+    }
+  }
+  if(buf)out.push(buf);
+  return out;
+}
+const hl={secI:-1,sent:null,cardId:null};
+function renderDesc(c){
+  const box=$("desc");box.innerHTML="";
+  hl.secI=-1;hl.sent=null;hl.cardId=null;
+  hideReadHere();
+  if(!c||!String(c.b||"").trim())return;
+  const chunks=getCardSpeakChunks(c,false);
+  const head=speakHeadOf(c).replace(/[ \t　]+/g," ").trim();
+  chunks.forEach((ch,i)=>{
+    let shown=ch.text,pre=0;
+    if(i===0&&head&&shown.startsWith(head)){
+      pre=spokenLen(head);shown=shown.slice(head.length);
+      if(shown.startsWith("\n")){shown=shown.slice(1);pre+=spokenLen("\n")}
+    }
+    if(!shown.trim())return;
+    const total=spokenLen(ch.text)||1;
+    const sec=document.createElement("div");sec.className="sec";sec.dataset.i=String(i);
+    if(chunks.length>1){
+      const lb=document.createElement("button");lb.type="button";lb.className="sec-label";
+      lb.textContent=`第${i+1}節`;lb.title=`第${i+1}節から読む`;
+      sec.append(lb,document.createElement("br"));
+    }
+    let off=pre;
+    for(const t of sentencePieces(shown)){
+      if(t==="\n"){sec.append(Object.assign(document.createElement("span"),{className:"pbr"}));off+=spokenLen(t);continue}
+      const sp=document.createElement("span");sp.className="sent";sp.textContent=t;
+      sp.dataset.a=(off/total).toFixed(4);off+=spokenLen(t);sp.dataset.b=(off/total).toFixed(4);
+      sec.append(sp);
+    }
+    box.append(sec);
+  });
+  updateReadingHighlight();
+}
+/* 朗読中の節に色を付け、声の進み具合から今の文を色付けする（文の長さから見当をつける） */
+function updateReadingHighlight(){
+  const box=$("desc");const c=cur();
+  const active=!!(tts.active&&c&&tts.cardId===c.id);
+  const i=active?tts.chunkIdx:-1;
+  const cid=c?c.id:null;
+  if(hl.secI!==i||hl.cardId!==cid){
+    box.querySelectorAll(".sec.now").forEach(e=>e.classList.remove("now"));
+    hl.secI=i;hl.cardId=cid;
+    if(i>=0){
+      const s=box.querySelector(`.sec[data-i="${i}"]`);
+      if(s){s.classList.add("now");autoFollow(s)}
+    }
+  }
+  let target=null;
+  if(i>=0&&!tts.fallback&&tts.audioPlaying){
+    const d=ttsAudio.duration;
+    const s=box.querySelector(`.sec[data-i="${i}"]`);
+    if(s&&d>0&&isFinite(d)){
+      const r=ttsAudio.currentTime/d;
+      const list=s.querySelectorAll(".sent");
+      for(const sp of list){if(r<Number(sp.dataset.b)){target=sp;break}}
+      if(!target&&list.length)target=list[list.length-1];
+    }
+  }
+  if(hl.sent!==target){
+    if(hl.sent)hl.sent.classList.remove("now");
+    hl.sent=target;
+    if(target){target.classList.add("now");autoFollow(target)}
+  }
+}
+/* 読んでいる所が画面から外れたら、見える所までスクロールする（指でスクロールした直後はしない） */
+let userScrollAt=0;
+["touchmove","wheel"].forEach(ev=>window.addEventListener(ev,()=>{userScrollAt=Date.now()},{passive:true}));
+function autoFollow(el){
+  if(!el||state.opts.follow===false||$("tab-study").hidden||!$("picker").hidden)return;
+  if(Date.now()-userScrollAt<5000)return;
+  const r=el.getBoundingClientRect();
+  const headerB=document.querySelector("header.top").getBoundingClientRect().bottom;
+  const inset=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tts-h"))||0)+$("nav").getBoundingClientRect().height;
+  const top=headerB+8,bottom=window.innerHeight-inset-8;
+  if(bottom-top<80)return;
+  const tall=r.height>(bottom-top)*0.8;
+  if(r.top>=top&&(r.bottom<=bottom||(tall&&r.top<top+(bottom-top)*0.5)))return;
+  window.scrollTo({top:Math.max(0,window.scrollY+r.top-(top+(bottom-top)*0.22)),behavior:"smooth"});
+}
+/* 本文の文をタップ → 朗読中ならそこへ飛ぶ。止まっているときは「ここから読む」を出す */
+const readHere={c:null,i:0,ratio:0,timer:null};
+function hideReadHere(){const b=$("read-here");if(b)b.hidden=true;clearTimeout(readHere.timer)}
+/* タップした所のすぐ下に出す。下のメニューや朗読バーに重なるときは上に出す */
+function showReadHere(x,y,c,i,ratio){
+  const b=$("read-here");
+  readHere.c=c;readHere.i=i;readHere.ratio=ratio;
+  b.hidden=false;
+  const w=b.offsetWidth||140,h=b.offsetHeight||40;
+  const inset=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tts-h"))||0)+$("nav").getBoundingClientRect().height;
+  const limit=window.innerHeight-inset-8;
+  let top=y+18;
+  if(top+h>limit)top=y-18-h;
+  b.style.left=Math.max(8,Math.min(window.innerWidth-w-8,x-w/2))+window.scrollX+"px";
+  b.style.top=Math.max(8,top)+window.scrollY+"px";
+  clearTimeout(readHere.timer);readHere.timer=setTimeout(hideReadHere,6000);
+}
+function readFrom(c,i,ratio){
+  hideReadHere();
+  if(tts.active&&tts.cardId===c.id&&tts.chunkIdx===i&&!tts.fallback&&tts.audioPlaying&&ttsAudio.duration>0&&isFinite(ttsAudio.duration)){
+    ttsAudio.currentTime=Math.max(0,ratio*ttsAudio.duration-0.15);
+    if(tts.paused)togglePauseSpeak();
+    updateReadingHighlight();
+    return;
+  }
+  setCardTtsPos(c.id,i,true);
+  startGeminiSpeak({card:c,startIdx:i,seekRatio:ratio,keepPanelState:true});
+}
+$("desc").addEventListener("click",e=>{
+  const lb=e.target.closest(".sec-label"),sp=e.target.closest(".sent");
+  if(!lb&&!sp)return;
+  try{if(String(window.getSelection()||"").length)return}catch(err){}
+  const secEl=e.target.closest(".sec"),c=cur();
+  if(!secEl||!c)return;
+  const i=Number(secEl.dataset.i)||0,ratio=sp?Number(sp.dataset.a)||0:0;
+  if(tts.active&&tts.cardId===c.id){readFrom(c,i,ratio);return}
+  let x=e.clientX,y=e.clientY;
+  if(!x&&!y){const r=(sp||lb).getBoundingClientRect();x=r.left+Math.min(r.width,200)/2;y=r.top+Math.min(r.height,30)/2}
+  showReadHere(x,y,c,i,ratio);
+});
+$("read-here").onclick=()=>{if(readHere.c)readFrom(readHere.c,readHere.i,readHere.ratio)};
+window.addEventListener("scroll",()=>{if(!$("read-here").hidden&&Date.now()-userScrollAt<300)hideReadHere()},{passive:true});
+
 /* 学習モードで答え（裏面）を伏せているか */
 function ttsHideAns(c){return !!(c&&c.b&&view.studyMask&&!view.revealed)}
 
@@ -928,7 +1169,7 @@ function renderCard(){
   $("card-ok").hidden=true;
   $("card-title").textContent=c.f||"（見出しなし）";
   $("card-yomi").hidden=!c.y;$("card-yomi").textContent=c.y||"";
-  $("desc").textContent=c.b||"";
+  renderDesc(c);
   $("prev").disabled=view.idx<=0;
   $("next").disabled=view.idx>=view.order.length-1;
   updateStudyMask(); // ここで renderTtsSections() / syncSpeakBtn() も実行される
@@ -960,7 +1201,11 @@ $("speak").onclick=()=>{
     else stopSpeak();
     return;
   }
-  startGeminiSpeak({card:c});
+  startGeminiSpeak({card:c,keepPanelState:true});
+  if(!state.opts.tipMini){
+    state.opts.tipMini=1;saveOpts();
+    setTimeout(()=>toast("下のバーの ▲ で、節の選択・タイマー・保存などの操作ができます","開く",()=>openTtsBar(true),7000),600);
+  }
 };
 /* スワイプで前後のカードへ */
 (()=>{
@@ -1097,7 +1342,41 @@ $("bulk-add").onclick=()=>{
    ・AIで単語帳：Gemini に PDF を渡して、用語と説明を抜き出してもらう
    ========================================================= */
 const PDFJS_URL="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
-const AI_TEXT_MODELS=["gemini-flash-latest","gemini-2.5-flash","gemini-2.0-flash"];
+const AI_TEXT_MODELS=["gemini-flash-latest","gemini-3-flash-preview","gemini-2.5-flash","gemini-2.0-flash"];
+const textModelUnavailable=new Set();
+/* Gemini（文章のAI）に頼んで、答えの文字を返す。使えないモデルは次へ、上限のときも次のモデルへ */
+async function geminiCall(body,signal){
+  const key=String(state.opts.apiKey||"").trim();
+  if(!key)throw ttsErr("no_key","Gemini APIキーが未設定です");
+  let lastErr=null,quotaErr=null;
+  for(const model of AI_TEXT_MODELS){
+    if(textModelUnavailable.has(model))continue;
+    let res;
+    try{
+      res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
+        method:"POST",signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)
+      });
+    }catch(e){
+      if(signal&&signal.aborted)throw ttsErr("cancelled");
+      throw ttsErr("network","通信できませんでした（電波状況を確認してください）");
+    }
+    let j=null;try{j=await res.json()}catch(e){}
+    if(res.ok){
+      const parts=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[];
+      const txt=parts.map(p=>p.text||"").join("");
+      if(txt.trim())return txt;
+      lastErr=ttsErr("bad_ai","AIの答えが空でした。もう一度お試しください");
+      continue;
+    }
+    const msg=String(j&&j.error&&j.error.message||"");
+    if(res.status===404||(res.status===400&&/not found|not supported|is not available/i.test(msg))){textModelUnavailable.add(model);lastErr=ttsErr("model_unavailable","AIのモデルが使えませんでした");continue}
+    if(res.status===401||res.status===403||/API key not valid|API_KEY_INVALID/i.test(msg))throw ttsErr("bad_key","Gemini APIキーが正しくないか、使えない状態です");
+    if(res.status===429){quotaErr=ttsErr("quota","Geminiの利用回数の上限に達しました。しばらくしてからお試しください");continue}
+    if(res.status===400&&/page|too large|exceeds|size|token/i.test(msg))throw ttsErr("too_big","文章が長すぎてAIが読み取れませんでした");
+    throw ttsErr("api",`AIの答えを受け取れませんでした（${res.status}）`);
+  }
+  throw quotaErr||lastErr||ttsErr("api","AIの答えを受け取れませんでした");
+}
 const PDF_AI_MAX_BYTES=15*1024*1024;   // Gemini にそのまま送れるPDFの大きさの目安
 const pdfJob={file:null,buf:null,items:[],busy:false,ctl:null};
 let pdfjsP=null;
@@ -1202,34 +1481,16 @@ async function geminiCardsFrom(part,count,signal){
       responseSchema:{type:"ARRAY",items:{type:"OBJECT",properties:{f:{type:"STRING"},b:{type:"STRING"}},required:["f","b"]}}
     }
   };
-  let lastErr=null;
-  for(const model of AI_TEXT_MODELS){
-    let res;
-    try{
-      res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
-        method:"POST",signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)
-      });
-    }catch(e){
-      if(signal&&signal.aborted)throw ttsErr("cancelled");
-      throw ttsErr("network","通信できませんでした（電波状況を確認してください）");
-    }
-    let j=null;try{j=await res.json()}catch(e){}
-    if(res.ok){
-      const parts=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[];
-      const txt=parts.map(p=>p.text||"").join("");
-      let arr=null;
-      try{arr=JSON.parse(txt)}catch(e){const m=txt.match(/\[[\s\S]*\]/);if(m){try{arr=JSON.parse(m[0])}catch(e2){}}}
-      if(!Array.isArray(arr))throw ttsErr("bad_ai","AIの答えを読み取れませんでした。もう一度お試しください");
-      return arr.map(x=>({f:tidyLine(x&&x.f).slice(0,500),b:String(x&&x.b||"").trim().slice(0,20000),on:true})).filter(x=>x.f||x.b);
-    }
-    const msg=String(j&&j.error&&j.error.message||"");
-    if(res.status===404||(res.status===400&&/not found|not supported|is not available/i.test(msg))){lastErr=ttsErr("model_unavailable","AIのモデルが使えませんでした");continue}
-    if(res.status===401||res.status===403||/API key not valid|API_KEY_INVALID/i.test(msg))throw ttsErr("bad_key","Gemini APIキーが正しくないか、使えない状態です");
-    if(res.status===429)throw ttsErr("quota","Geminiの利用回数の上限に達しました。しばらくしてからお試しください");
-    if(res.status===400&&/page|too large|exceeds|size/i.test(msg))throw ttsErr("too_big","PDFが大きすぎて読み取れませんでした。ページ数を減らしてお試しください");
-    throw ttsErr("api",`AIでの読み取りに失敗しました（${res.status}）`);
+  let txt;
+  try{txt=await geminiCall(body,signal)}
+  catch(e){
+    if(e.code==="too_big")throw ttsErr("too_big","PDFが大きすぎて読み取れませんでした。ページ数を減らしてお試しください");
+    throw e;
   }
-  throw lastErr||ttsErr("api","AIでの読み取りに失敗しました");
+  let arr=null;
+  try{arr=JSON.parse(txt)}catch(e){const m=txt.match(/\[[\s\S]*\]/);if(m){try{arr=JSON.parse(m[0])}catch(e2){}}}
+  if(!Array.isArray(arr))throw ttsErr("bad_ai","AIの答えを読み取れませんでした。もう一度お試しください");
+  return arr.map(x=>({f:tidyLine(x&&x.f).slice(0,500),b:String(x&&x.b||"").trim().slice(0,20000),on:true})).filter(x=>x.f||x.b);
 }
 function pdfMode(){const r=document.querySelector('input[name="pdf-mode"]:checked');return r?r.value:"page"}
 function setPdfBusy(on,msg){
@@ -1436,13 +1697,15 @@ function speakChunks(text,target){
   }
   return chunks;
 }
+/* 朗読の最初に読む見出し（読みがあれば読み）。句点などで終わっていれば「。」を重ねない */
+function speakHeadOf(c){
+  const front=String(c&&(c.y||c.f)||"").trim();
+  return !front||/[。．.！？!?]$/.test(front)?front:front+"。";
+}
 function getCardSpeakChunks(c,hideAns){
   if(!c)return [];
-  // 読み（ふりがな）があれば、見出しの代わりに読みを読み上げる
-  const front=String(c.y||c.f||"").trim();
   const back=String(c.b||"").trim();
-  // 見出しが句点などで終わっていれば「。」を重ねない
-  const head=!front||/[。．.！？!?]$/.test(front)?front:front+"。";
+  const head=speakHeadOf(c);
   const fullText=hideAns||!back?head:`${head}\n${back}`;
   if(!fullText)return [];
   return speakChunks(fullText);
@@ -1507,6 +1770,8 @@ function renderTtsSections(){
     box.hidden=true;
     $("tts-rec-box").hidden=true;
     $("pre-box").hidden=true;
+    $("save-empty").hidden=false;
+    updateReadingHighlight();
     lastSecSig="";
     syncTtsIdleUI(0,0);
     return;
@@ -1535,9 +1800,11 @@ function renderTtsSections(){
   prevB.disabled=idx<=0;
   nextB.disabled=idx>=total-1;
   resetB.disabled=idx<=0;
+  updateReadingHighlight();
   $("tts-rec-box").hidden=false;
   $("tts-rec-val").textContent=`全${total}節`;
   $("pre-box").hidden=false;
+  $("save-empty").hidden=true;
   $("pre-list").querySelector("span").textContent=`表示中の${view.order.length}枚`;
   if(!pre.busy)refreshPreCount();
   $("tts-rec-one").querySelector("span").textContent=total>1?`第${idx+1}節を保存`:"この節を保存";
@@ -1687,7 +1954,8 @@ async function requestGeminiTts(model,text,voice,style,key,signal){
       if(signal)signal.removeEventListener("abort",onAbort);
     }
     if(res.ok){
-      const parts=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[];
+      const cand=j&&j.candidates&&j.candidates[0]||{};
+      const parts=cand.content&&cand.content.parts||[];
       const part=parts.find(p=>p.inlineData&&p.inlineData.data);
       if(!part){
         if(attempt<1){await waitAbortable(800,signal);continue}
@@ -1695,12 +1963,11 @@ async function requestGeminiTts(model,text,voice,style,key,signal){
       }
       const mime=String(part.inlineData.mimeType||"");
       const bytes=base64ToBytes(part.inlineData.data);
-      if(/wav|mpeg|mp3|ogg|aac/i.test(mime))return new Blob([bytes],{type:mime});
       const m=mime.match(/rate=(\d+)/),rate=m?Number(m[1]):24000;
-      // 長い文章なのに声がとても短いときは、途中で切れたとみなしてもう一度作る（1回だけ）
-      const sec=bytes.length/2/rate,expect=text.length/6;
-      if(text.length>200&&sec<expect*0.35&&attempt<1){await waitAbortable(800,signal);continue}
-      return pcmToWavBlob(bytes,rate);
+      const out=/wav|mpeg|mp3|ogg|aac/i.test(mime)?new Blob([bytes],{type:mime}):pcmToWavBlob(bytes,rate);
+      // 声の長さの上限で打ち切られた（最後まで読めていない）しるし
+      out.cut=cand.finishReason==="MAX_TOKENS";
+      return out;
     }
     const err=(j&&j.error)||{};
     const msg=String(err.message||"");
@@ -1724,6 +1991,126 @@ async function requestGeminiTts(model,text,voice,style,key,signal){
     throw ttsErr("api",`Gemini音声の作成に失敗しました（${res.status}）`);
   }
 }
+/* ---------- 声が途中で切れていないかを確かめる ----------
+   長い文章（1500字など）を一度に頼むと、Gemini の声が途中で終わってしまうことがある。
+   ・Gemini が「長さの上限で打ち切った」と返したとき
+   ・話す速さから出した声の長さの目安より、とても短いとき
+   は、文の切れ目で分けて作り直し、1つの声につなげる（その節は最後まで読まれる） */
+const CPS_DEFAULT=7.5; // 1秒あたりの「読みの長さ」（かな1文字＝1、漢字1文字＝2 くらい）
+let splitNotified=false;
+/* 声に出したときの長さの目安。かなは1、漢字は2、数字は1.5、英字は0.4、句読点・改行は間（ま）のぶん */
+function spokenLen(t){
+  let n=0;
+  for(const ch of String(t||"")){
+    if(/[\u3040-\u30ff]/.test(ch))n+=1;
+    else if(/[\u3400-\u9fff\uf900-\ufaff]/.test(ch))n+=2;
+    else if(/[0-9０-９]/.test(ch))n+=1.5;
+    else if(/[A-Za-zＡ-Ｚａ-ｚ]/.test(ch))n+=0.4;
+    else if(/[。．！？!?]/.test(ch))n+=2.5;
+    else if(/[、，,]/.test(ch))n+=1.2;
+    else if(ch==="\n")n+=3;
+    else if(/[\p{L}\p{N}]/u.test(ch))n+=1;
+  }
+  return n;
+}
+/* 「読みの長さ」の割合（0〜1）から、文章の何文字目かを出す（端末の声で途中から読むとき） */
+function charAtRatio(t,ratio){
+  t=String(t||"");
+  const total=spokenLen(t);
+  if(!(ratio>0)||!total)return 0;
+  const goal=ratio*total-0.01;let acc=0,i=0;
+  for(const ch of t){
+    if(acc>=goal)return i;
+    acc+=spokenLen(ch);i+=ch.length;
+  }
+  return t.length;
+}
+async function wavSec(blob){
+  try{
+    if(!blob||blob.size<44)return null;
+    const v=new DataView(await blob.slice(0,44).arrayBuffer());
+    if(String.fromCharCode(v.getUint8(0),v.getUint8(1),v.getUint8(2),v.getUint8(3))!=="RIFF")return null;
+    const ch=v.getUint16(22,true)||1,rate=v.getUint32(24,true)||24000,bits=v.getUint16(34,true)||16;
+    return (blob.size-44)/(rate*ch*bits/8);
+  }catch(e){return null}
+}
+function cpsFor(vk){
+  const a=state.opts.cps&&Array.isArray(state.opts.cps[vk])?state.opts.cps[vk]:[];
+  if(a.length<3)return {cps:CPS_DEFAULT,learned:false};
+  const s=[...a].sort((x,y)=>x-y);
+  return {cps:s[Math.floor(s.length/2)],learned:true};
+}
+/* 短い文章（切れることがほとんどない）の声から、その声の話す速さを覚える */
+function learnCps(text,sec,vk){
+  const n=spokenLen(text);
+  if(n<60||n>1100||!(sec>1.5))return;
+  const v=n/Math.max(1,sec-0.6);
+  if(v<2.5||v>25)return;
+  if(!state.opts.cps||typeof state.opts.cps!=="object")state.opts.cps={};
+  const a=Array.isArray(state.opts.cps[vk])?state.opts.cps[vk]:[];
+  a.push(Math.round(v*100)/100);while(a.length>25)a.shift();
+  state.opts.cps[vk]=a;saveOpts();
+}
+function looksTruncated(text,sec,vk){
+  if(!(sec>0))return false;
+  const n=spokenLen(text);
+  if(n<220)return false;
+  const {cps,learned}=cpsFor(vk);
+  return sec<(n/cps)*(learned?0.7:0.55);
+}
+function splitForRetry(text,maxLen){
+  const parts=[];let buf="";
+  for(let s of sentencePieces(String(text||""))){
+    while(s.length>maxLen){
+      if(buf){parts.push(buf);buf=""}
+      let cut=s.lastIndexOf("、",maxLen);
+      cut=cut<maxLen*0.4?maxLen:cut+1;
+      parts.push(s.slice(0,cut));s=s.slice(cut);
+    }
+    if(buf&&buf.length+s.length>maxLen){parts.push(buf);buf=""}
+    buf+=s;
+  }
+  if(buf)parts.push(buf);
+  return parts.map(x=>x.trim()).filter(Boolean);
+}
+async function concatWavBlobs(blobs,gapSec){
+  const pcs=[];let rate=0,total=0;
+  for(const b of blobs){
+    const w=wavToPcm(await b.arrayBuffer());
+    if(!w||(rate&&w.rate!==rate))return null;
+    rate=w.rate;pcs.push(w.pcm);total+=w.pcm.length;
+  }
+  const gap=Math.round(rate*gapSec)*2;
+  const all=new Uint8Array(total+gap*Math.max(0,pcs.length-1));
+  let o=0;pcs.forEach((p,i)=>{all.set(p,o);o+=p.length;if(i<pcs.length-1)o+=gap});
+  return pcmToWavBlob(all,rate);
+}
+async function completeTts(model,text,voice,style,key,signal,depth){
+  depth=depth||0;
+  const vk=voice+"|"+style;
+  const blob=await requestGeminiTts(model,text,voice,style,key,signal);
+  const sec=await wavSec(blob);
+  if(sec==null&&!blob.cut)return blob;
+  if(!blob.cut&&!looksTruncated(text,sec,vk)){learnCps(text,sec,vk);return blob}
+  if(depth<2){
+    // 2つ以上に分ける（長い文章は550字ずつ、分けたものがまた切れたら300字ずつ）
+    const half=Math.ceil(text.length/2)+20;
+    const parts=splitForRetry(text,Math.max(120,Math.min(depth===0?550:300,half)));
+    if(parts.length>1){
+      if(!splitNotified){splitNotified=true;toast("声が途中で切れていたので、分けて作り直しています")}
+      const blobs=[];
+      for(const part of parts)blobs.push(await completeTts(model,part,voice,style,key,signal,depth+1));
+      const joined=await concatWavBlobs(blobs,0.3);
+      if(joined)return joined;
+    }
+  }
+  return blob;
+}
+async function idbDeleteAudio(k){
+  const db=await audioDb();if(!db)return;
+  try{db.transaction(AUDIO_STORE,"readwrite").objectStore(AUDIO_STORE).delete(k)}catch(e){}
+}
+
 /* 無料枠はモデルごとに別々。上限になったモデルはしばらく使わず、次のモデルで読む */
 const modelQuotaUntil={};
 const modelUnavailable=new Set();
@@ -1742,7 +2129,11 @@ async function fetchGeminiTtsUrl(text,voice,style,signal){
   for(const model of all){
     const ck=ckOf(model);
     const cached=await idbGetAudio(ck);
-    if(cached){const u=URL.createObjectURL(cached);memPut(ck,u);return u}
+    if(cached){
+      // 前に保存した声が途中で切れていたら使わずに作り直す
+      if(looksTruncated(text,await wavSec(cached),voice+"|"+style)){idbDeleteAudio(ck);continue}
+      const u=URL.createObjectURL(cached);memPut(ck,u);return u;
+    }
   }
   const t=now();
   let order=all.filter(m=>!modelUnavailable.has(m)&&!(modelQuotaUntil[m]>t));
@@ -1750,7 +2141,7 @@ async function fetchGeminiTtsUrl(text,voice,style,signal){
   let lastErr=null,quotaErr=null,prefMissing=modelUnavailable.has(state.prefs.model);
   for(const model of order){
     try{
-      const blob=await requestGeminiTts(model,text,voice,style,key,signal);
+      const blob=await completeTts(model,text,voice,style,key,signal);
       if(model!==state.prefs.model){
         if(prefMissing&&!quotaErr){
           // おすすめのモデルが使えなかった → 使えたモデルをこれからの標準にする
@@ -1801,7 +2192,7 @@ async function waitParagraphPause(sec,token){
     if(tts.paused){await waitWhilePaused(token)}
   }
 }
-function playUrlOnce(url,rate,token){
+function playUrlOnce(url,rate,token,seekRatio){
   return new Promise((resolve,reject)=>{
     if(tts.token!==token){resolve();return}
     let done=false;
@@ -1819,6 +2210,11 @@ function playUrlOnce(url,rate,token){
     try{ttsAudio.preservesPitch=true;ttsAudio.webkitPreservesPitch=true}catch(e){}
     ttsAudio.onended=()=>finish(true);
     ttsAudio.onerror=()=>finish(false);
+    if(seekRatio>0){
+      // 本文の文をタップしたときは、その文のあたりから読む
+      const apply=()=>{try{const d=ttsAudio.duration;if(ttsAudio.src===url&&d>0&&isFinite(d))ttsAudio.currentTime=Math.max(0,seekRatio*d-0.15)}catch(e){}};
+      if(ttsAudio.readyState>=1)apply();else ttsAudio.addEventListener("loadedmetadata",apply,{once:true});
+    }
     if(tts.paused)return; // 再開ボタンで play() する
     const p=ttsAudio.play();
     if(p&&p.catch)p.catch(err=>{
@@ -1834,6 +2230,9 @@ function playUrlOnce(url,rate,token){
 
 function setTtsUI(mode,text){
   tts.mode=mode;
+  const canSeek=tts.active&&!tts.fallback;
+  ["tts-back10","tts-fwd10","tts-mini-back"].forEach(id=>{const b=$(id);if(b)b.disabled=!canSeek});
+  updateWakeLock();
   if(text!=null){tts.statusText=text;if(mode!=="paused")tts.lastLabel=text}
   $("tts-status-text").textContent=tts.statusText;
   const play=$("tts-play");
@@ -1881,6 +2280,8 @@ function syncSpeakBtn(){
 let ttsBarOpen=false;
 function openTtsBar(open){
   ttsBarOpen=!!open;
+  // 「▲で操作できます」の案内は、パネルを開いたら消す
+  if(ttsBarOpen&&!$("toast").hidden&&$("toast-text").textContent.startsWith("下のバーの"))$("toast").hidden=true;
   $("tts-bar").hidden=!ttsBarOpen;
   syncMiniBar();
 }
@@ -1928,7 +2329,7 @@ function pickJaVoice(){
   }catch(e){jaVoice=null}
 }
 if(window.speechSynthesis){pickJaVoice();try{speechSynthesis.onvoiceschanged=pickJaVoice}catch(e){}}
-function startFallbackSpeak(chunks,token,rate,noAutoNext,startIdx=0,cardId=null,why=""){
+function startFallbackSpeak(chunks,token,rate,noAutoNext,startIdx=0,cardId=null,why="",startRatio=0){
   const failMsg=(why?why+"。":"")+"端末の音声でも読み上げできませんでした";
   if(!window.speechSynthesis||!chunks.length){
     stopSpeak();
@@ -1966,7 +2367,9 @@ function startFallbackSpeak(chunks,token,rate,noAutoNext,startIdx=0,cardId=null,
     if(cardId){setCardTtsPos(cardId,i,true);renderTtsSections()}
     setTtsUI("playing",chunks.length>1?`端末音声で朗読中（${i+1}/${chunks.length}）`:"端末音声で朗読中");
     try{
-      speakOne(chunks[i].text,async()=>{
+      const t0=chunks[i].text;
+      const firstText=i===first&&startRatio>0?t0.slice(charAtRatio(t0,startRatio)):t0;
+      speakOne(firstText,async()=>{
         if(tts.token!==token)return;
         if(chunks[i].pauseAfter&&i<chunks.length-1){
           const pauseSec=getTtsPrefs().paraPause;
@@ -1981,7 +2384,8 @@ function startFallbackSpeak(chunks,token,rate,noAutoNext,startIdx=0,cardId=null,
     }catch(e){stopSpeak()}
   };
   try{speechSynthesis.cancel()}catch(e){}
-  next(Math.max(0,Math.min(chunks.length-1,Math.floor(Number(startIdx)||0))));
+  const first=Math.max(0,Math.min(chunks.length-1,Math.floor(Number(startIdx)||0)));
+  next(first);
 }
 
 function stopSpeak(keepBar){
@@ -2014,6 +2418,12 @@ function onCardSpeakFinished(token,noAutoNext){
   if(tts.token!==token)return;
   const finishedCardId=tts.cardId;
   if(finishedCardId)setCardTtsPos(finishedCardId,0,true);
+  if(sleepT.mode==="card"&&finishedCardId){
+    setSleepTimer("0",true);
+    stopSpeak();
+    toast("おやすみタイマー：このカードを読み終わったので止めました");
+    return;
+  }
   const prefs=getTtsPrefs();
   const curIdx=finishedCardId?view.order.indexOf(finishedCardId):-1;
   const isLast=curIdx>=0&&curIdx===view.order.length-1;
@@ -2072,7 +2482,7 @@ async function startGeminiSpeak(opts={}){
   // APIキーが無いときは端末の音声で読む
   if(!String(state.opts.apiKey||"").trim()){
     toast("設定でGemini APIキーを入れるとGeminiの声になります（今回は端末の音声）","設定へ",()=>tab("settings"));
-    startFallbackSpeak(chunks,token,prefs.rate,!!opts.noAutoNext,startIdx,isCustom?null:c.id);
+    startFallbackSpeak(chunks,token,prefs.rate,!!opts.noAutoNext,startIdx,isCustom?null:c.id,"",Number(opts.seekRatio)||0);
     return;
   }
   $("tts-hint").textContent=`Gemini 音声（${prefs.voice}）・画面を閉じても継続`;
@@ -2110,7 +2520,7 @@ async function startGeminiSpeak(opts={}){
       if(tts.token!==token)return;
       const playLabel=opts.label||(chunks.length>1?`Geminiが朗読中（${i+1}/${chunks.length}）`:"Geminiが朗読中");
       setTtsUI("playing",playLabel);
-      await playUrlOnce(url,getTtsPrefs().rate,token);
+      await playUrlOnce(url,getTtsPrefs().rate,token,i===startIdx?Number(opts.seekRatio)||0:0);
       if(tts.token!==token)return;
 
       // 段落の切れ目で設定した合間（ポーズ）を入れる
@@ -2133,7 +2543,7 @@ async function startGeminiSpeak(opts={}){
     const resumeFrom=Math.max(startIdx,tts.chunkIdx||0);
     const why=err&&err.message?err.message:"Gemini音声を取得できませんでした";
     toast(`${why}。端末の音声に切り替えます`,err&&(err.code==="bad_key"||err.code==="no_key")?"設定へ":null,()=>tab("settings"),6000);
-    startFallbackSpeak(chunks,token,prefs.rate,!!opts.noAutoNext,resumeFrom,isCustom?null:c.id,why);
+    startFallbackSpeak(chunks,token,prefs.rate,!!opts.noAutoNext,resumeFrom,isCustom?null:c.id,why,resumeFrom===startIdx?Number(opts.seekRatio)||0:0);
   }
 }
 
@@ -2181,11 +2591,86 @@ $("tts-close").onclick=()=>{
   if(tts.active)toast("パネルを閉じました（朗読は継続します）");
 };
 $("tts-mini-open").onclick=()=>openTtsBar(true);
-$("tts-more-btn").onclick=()=>{
-  const m=$("tts-more");m.hidden=!m.hidden;
-  $("tts-more-btn").setAttribute("aria-expanded",String(!m.hidden));
-  $("tts-more-btn").classList.toggle("active",!m.hidden);
-};
+/* パネルの下のタブ（間・速さ／タイマー／保存）。開くのはいつも1つだけ */
+function openDrawer(id,force){
+  document.querySelectorAll(".tts-tabs [data-drawer]").forEach(b=>{
+    const box=$(b.dataset.drawer);
+    const on=b.dataset.drawer===id&&(force||box.hidden);
+    box.hidden=!on;
+    b.classList.toggle("active",on);
+    b.setAttribute("aria-expanded",String(on));
+  });
+}
+document.querySelectorAll(".tts-tabs [data-drawer]").forEach(b=>b.onclick=()=>openDrawer(b.dataset.drawer));
+/* 10秒もどる・すすむ */
+function seekBy(d){
+  if(!tts.active){toast("朗読中に使えます");return}
+  if(tts.fallback){toast("端末の音声では使えません");return}
+  const dur=ttsAudio.duration;
+  if(!tts.audioPlaying||!(dur>0)||!isFinite(dur))return;
+  ttsAudio.currentTime=Math.max(0,Math.min(dur-0.05,ttsAudio.currentTime+d));
+  updateReadingHighlight();
+}
+$("tts-back10").onclick=()=>seekBy(-10);
+$("tts-fwd10").onclick=()=>seekBy(10);
+$("tts-mini-back").onclick=()=>seekBy(-10);
+$("tts-mini-up").onclick=()=>openTtsBar(true);
+ttsAudio.addEventListener("timeupdate",()=>{if(tts.active&&tts.audioPlaying)updateReadingHighlight()});
+ttsAudio.addEventListener("seeked",()=>{if(tts.active&&tts.audioPlaying)updateReadingHighlight()});
+
+/* おやすみタイマー */
+const sleepT={mode:"0",until:0,iv:null};
+function setSleepTimer(v,silent){
+  sleepT.mode=String(v);
+  sleepT.until=/^\d+$/.test(sleepT.mode)&&sleepT.mode!=="0"?now()+Number(sleepT.mode)*60000:0;
+  clearInterval(sleepT.iv);sleepT.iv=null;
+  if(sleepT.until)sleepT.iv=setInterval(checkSleepTimer,5000);
+  renderSleepTimer();
+  if(!silent)toast(sleepT.mode==="0"?"おやすみタイマーを切りました":sleepT.mode==="card"?"このカードを読み終わったら止めます":`${sleepT.mode}分後に朗読を止めます`);
+}
+function checkSleepTimer(){
+  if(!sleepT.until)return;
+  if(now()>=sleepT.until){
+    const was=tts.active;
+    setSleepTimer("0",true);
+    if(was){stopSpeak();toast("おやすみタイマーで朗読を止めました")}
+  }else renderSleepTimer();
+}
+function renderSleepTimer(){
+  document.querySelectorAll("#timer-btns button").forEach(b=>b.classList.toggle("on",b.dataset.v===sleepT.mode));
+  let t="オフ";
+  if(sleepT.until)t=`あと${Math.max(1,Math.ceil((sleepT.until-now())/60000))}分`;
+  else if(sleepT.mode==="card")t="このカードまで";
+  $("timer-val").textContent=t;
+  $("timer-btn").querySelector("span").textContent=t==="オフ"?"タイマー":sleepT.mode==="card"?"カードまで":t;
+}
+document.querySelectorAll("#timer-btns button").forEach(b=>b.onclick=()=>setSleepTimer(b.dataset.v));
+
+/* 朗読中は画面を消さない（設定でオンにしたとき） */
+let wakeLock=null,wakeBusy=false;
+const wantWake=()=>!!(state.opts.keepAwake&&tts.active&&document.visibilityState==="visible");
+async function updateWakeLock(){
+  if(wakeBusy)return;
+  wakeBusy=true;
+  try{
+    if(wantWake()&&!wakeLock&&navigator.wakeLock){
+      const l=await navigator.wakeLock.request("screen");
+      wakeLock=l;
+      l.addEventListener("release",()=>{if(wakeLock===l)wakeLock=null});
+    }else if(!wantWake()&&wakeLock){const w=wakeLock;wakeLock=null;await w.release()}
+  }catch(e){}
+  finally{wakeBusy=false}
+  // たのんでいる間に朗読が止まっていたら、すぐ外す
+  if(!wantWake()&&wakeLock)updateWakeLock();
+}
+document.addEventListener("visibilitychange",()=>updateWakeLock());
+
+/* カードの文字の大きさ */
+const FONT_SIZES={s:.9,m:1,l:1.15,xl:1.32};
+function applyFontSize(){
+  const f=FONT_SIZES[state.opts.fontSize]||1;
+  document.documentElement.style.setProperty("--fs",String(f));
+}
 /* 朗読パネルの高さぶん、ページ下に余白を取る（カードのボタンが隠れないように） */
 function syncTtsInset(){
   const el=ttsBarOpen?$("tts-bar"):(!$("tts-mini").hidden?$("tts-mini"):null);
@@ -2261,7 +2746,6 @@ $("d-test-btn").onclick=()=>{
   const t=$("d-test").value.trim();
   if(!t){toast("ためしに読ませる文を入れてください");return}
   $("d-test-out").textContent=`読み上げる文：${applyReadingDict(t)}`;
-  openTtsBar(true);
   startGeminiSpeak({customText:t,title:"読み方の試し聴き",label:"試し聴き中",noAutoNext:true,keepPanelState:true});
 };
 
@@ -2455,7 +2939,7 @@ $("tts-rec-all").onclick=()=>{
   }else go();
 };
 $("tts-rec-cancel").onclick=()=>{if(rec.ctl)try{rec.ctl.abort()}catch(e){}};
-$("open-rec").onclick=()=>{openTtsBar(true);renderTtsSections();toast("「録音して保存」から、節ごとに音声を保存できます")};
+$("open-rec").onclick=()=>{openTtsBar(true);openDrawer("save-box",true);renderTtsSections()};
 
 function setChunkLen(v){
   v=Number(v);
@@ -2465,7 +2949,7 @@ function setChunkLen(v){
   lastSecSig="";
   if(playingCard){stopSpeak();toast(`1回に読む文字数を約${v}字にしました。もう一度「朗読」をおしてください`)}
   else toast(`1回に読む文字数を約${v}字にしました`);
-  applyTtsOptsUI();renderTtsSections();syncSpeakBtn();
+  applyTtsOptsUI();renderCard();renderTtsSections();syncSpeakBtn();
 }
 document.querySelectorAll("#tts-chunk-btns button").forEach(btn=>btn.onclick=()=>setChunkLen(btn.dataset.v));
 $("s-chunk").onchange=()=>setChunkLen($("s-chunk").value);
@@ -2495,6 +2979,9 @@ function applySettingsUI(){
   $("s-rate-val").textContent=`（${p.rate.toFixed(2)}倍）`;
   $("s-autonext").checked=p.autoNext;
   $("s-chunk").value=String(p.chunkLen);
+  $("s-font").value=FONT_SIZES[state.opts.fontSize]?state.opts.fontSize:"m";
+  $("s-follow").checked=state.opts.follow!==false;
+  $("s-awake").checked=!!state.opts.keepAwake;
   $("drive-auto").checked=state.opts.driveAuto!==false;
   $("s-theme").value=state.prefs.theme||"auto";
   renderDict();
@@ -2520,12 +3007,146 @@ $("s-key-show").onclick=()=>{const k=$("s-key");const show=k.type==="password";k
 $("s-test").onclick=()=>{
   readTtsSettings();
   if(!state.opts.apiKey){toast("APIキーを入力してください");$("s-key").focus();return}
-  openTtsBar(true);
   startGeminiSpeak({customText:"こんにちは。この声でカードを朗読します。",title:"試し聴き",label:"試し聴き中",noAutoNext:true,keepPanelState:true});
 };
 $("s-theme").onchange=()=>{state.prefs.theme=$("s-theme").value;savePrefs();applyTheme()};
+$("s-font").onchange=()=>{state.opts.fontSize=$("s-font").value;saveOpts();applyFontSize();toast("カードの文字の大きさを変えました")};
+$("s-follow").onchange=()=>{state.opts.follow=$("s-follow").checked;saveOpts()};
+$("s-awake").onchange=()=>{state.opts.keepAwake=$("s-awake").checked;saveOpts();updateWakeLock()};
 
 /* ---------- データ ---------- */
+/* =========================================================
+   AIで分析（Gemini）：要約・大事なポイント・やさしく説明・確認クイズ・質問
+   ========================================================= */
+const AI_MODES={
+  summary:{label:"要約",ask:"このカードの内容を、3〜5個の箇条書き（行の頭は「・」）で、やさしい日本語で要約してください。"},
+  points:{label:"大事なポイント",ask:"このカードの大事なポイントと重要な用語を、5つまで挙げてください。1行に1つ、「用語：説明」の形で書いてください。"},
+  easy:{label:"やさしい説明",ask:"このカードの内容を、小学校高学年の子どもにも分かるように、身近なたとえを使って、300字くらいで説明してください。"},
+  quiz:{label:"確認クイズ",ask:"このカードの内容を理解できたか確かめる問題を3問作ってください。次の形で書いてください。\nQ1. 問題\n答え：…\n解説：…（1文）"}
+};
+const ai={cardId:null,ctl:null,cache:new Map(),last:null};
+function cleanAiText(t){
+  return String(t||"").replace(/```[a-z]*\n?/gi,"").replace(/\*\*(.+?)\*\*/g,"$1").replace(/^#{1,6}\s*/gm,"").replace(/^\s*[*\-]\s+/gm,"・").trim();
+}
+function aiShow(text,isEmpty){
+  const o=$("ai-out");o.textContent=text;o.classList.toggle("empty",!!isEmpty);
+}
+function openAi(){
+  const c=cur();if(!c)return;
+  if(ai.ctl)try{ai.ctl.abort()}catch(e){}
+  ai.cardId=c.id;ai.last=null;
+  $("ai-sub").textContent=c.f||"（見出しなし）";
+  $("ai-q").value="";
+  $("ai-actions").hidden=true;
+  aiShow(String(state.opts.apiKey||"").trim()?"上のボタンを押すと、Gemini がこのカードを分析します。":"AI分析には Gemini APIキーが必要です。「設定」→「Gemini 音声」で入れてください（朗読と同じキーです）。",true);
+  $("ai-sheet").hidden=false;
+}
+function closeAi(){$("ai-sheet").hidden=true;if(ai.ctl)try{ai.ctl.abort()}catch(e){}}
+async function runAi(mode,question){
+  const c=byId(ai.cardId);if(!c)return;
+  if(!String(state.opts.apiKey||"").trim()){aiShow("AI分析には Gemini APIキーが必要です。「設定」→「Gemini 音声」で入れてください（朗読と同じキーです）。",true);return}
+  const q=String(question||"").trim();
+  if(mode==="ask"&&!q){toast("質問を入れてください");$("ai-q").focus();return}
+  const ck=[c.id,c.u,mode,q].join("\u0001");
+  const label=mode==="ask"?"質問と答え":AI_MODES[mode].label;
+  if(ai.cache.has(ck)){ai.last={mode,label,q,text:ai.cache.get(ck)};aiShow(ai.last.text);$("ai-actions").hidden=false;return}
+  if(ai.ctl)try{ai.ctl.abort()}catch(e){}
+  const ctl=new AbortController();ai.ctl=ctl;
+  $("ai-actions").hidden=true;
+  aiShow("Gemini が考えています…",true);
+  document.querySelectorAll("#ai-sheet [data-ai], #ai-ask").forEach(b=>b.disabled=true);
+  const prompt=[
+    "あなたは学習を手伝う先生です。次の学習カードについて答えてください。",
+    "マークダウンの記号（# や ** など）は使わず、ふつうの文章で書いてください。",
+    "カードに書かれていないことを補うときは、そのことが分かるように書いてください。",
+    "",
+    mode==="ask"?`質問：${q}`:AI_MODES[mode].ask,
+    "",
+    "【カードの見出し】",c.f||"（なし）",
+    "【カードの本文】",String(c.b||"").slice(0,30000)||"（なし）"
+  ].join("\n");
+  try{
+    const txt=cleanAiText(await geminiCall({contents:[{parts:[{text:prompt}]}]},ctl.signal));
+    if(ai.ctl!==ctl)return;
+    ai.cache.set(ck,txt);
+    ai.last={mode,label,q,text:txt};
+    aiShow(txt);$("ai-actions").hidden=false;
+  }catch(e){
+    if(e&&(e.code==="cancelled"||e.name==="AbortError"))return;
+    aiShow(`分析できませんでした：${(e&&e.message)||"不明なエラー"}`,true);
+  }finally{
+    if(ai.ctl===ctl)ai.ctl=null;
+    document.querySelectorAll("#ai-sheet [data-ai], #ai-ask").forEach(b=>b.disabled=false);
+  }
+}
+$("ai-open").onclick=openAi;
+$("ai-close").onclick=closeAi;
+$("ai-sheet").addEventListener("click",e=>{if(e.target===$("ai-sheet"))closeAi()});
+document.querySelectorAll("#ai-sheet [data-ai]").forEach(b=>b.onclick=()=>runAi(b.dataset.ai));
+$("ai-ask").onclick=()=>runAi("ask",$("ai-q").value);
+$("ai-q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();runAi("ask",$("ai-q").value)}});
+$("ai-speak").onclick=()=>{
+  const c=byId(ai.cardId);if(!ai.last)return;
+  closeAi();
+  startGeminiSpeak({customText:ai.last.text,title:`AI${ai.last.label}：${c?c.f:""}`,label:`AIの${ai.last.label}を朗読中`,noAutoNext:true,keepPanelState:true});
+};
+$("ai-append").onclick=()=>{
+  const c=byId(ai.cardId);if(!c||!ai.last)return;
+  if(tts.active&&tts.cardId===c.id)stopSpeak();
+  const prev=c.b;
+  const headLine=ai.last.mode==="ask"?`【AIへの質問】${ai.last.q}`:`【AIの${ai.last.label}】`;
+  c.b=(String(c.b||"").replace(/\s+$/,"")+"\n\n"+headLine+"\n"+ai.last.text).replace(/^\n+/,"");
+  c.u=now();save();buildOrder();renderCard();
+  closeAi();
+  toast("カードの本文に追加しました","元に戻す",()=>{c.b=prev;c.u=now();save();renderCard()});
+};
+$("ai-copy").onclick=async()=>{
+  if(!ai.last)return;
+  try{await navigator.clipboard.writeText(ai.last.text);toast("コピーしました")}
+  catch(e){toast("コピーできませんでした")}
+};
+
+/* =========================================================
+   本文を整える（空白を詰める・空白行を消す・まとめて整える）
+   ========================================================= */
+function formatText(t,kind){
+  let s=String(t||"").replace(/\r\n?/g,"\n");
+  if(kind==="space"||kind==="all"){
+    // タブ（スプレッドシートの「見出し（タブ）本文」の区切り）は残す
+    s=s.split("\n").map(line=>line
+      .replace(/[ \u3000\u00a0]+/g," ")
+      .replace(new RegExp(`([${CJK}]) +`,"g"),"$1")
+      .replace(new RegExp(` +([${CJK}])`,"g"),"$1")
+      .replace(/^ +| +$/g,"")).join("\n");
+  }
+  if(kind==="all"){
+    // 文の途中で切れている改行をつなぐ（見出しや箇条書きの前の改行は残す）
+    const out=[];
+    for(const line of s.split("\n")){
+      const prev=out.length?out[out.length-1]:null;
+      if(prev&&line&&prev.length>=8&&!/[。．.！？!?」』）):：]$/.test(prev)&&!/^[「『（(【■□●○◆◇・※\-－＊*0-9０-９①-⑳]/.test(line)){
+        out[out.length-1]=prev+(/[A-Za-z0-9,]$/.test(prev)&&/^[A-Za-z0-9]/.test(line)?" ":"")+line;
+      }else out.push(line);
+    }
+    s=out.join("\n");
+  }
+  if(kind==="blank"||kind==="all"){
+    s=s.split("\n").filter(l=>l.trim()!=="").join("\n");
+  }
+  return s.replace(/^\n+|\s+$/g,"");
+}
+document.querySelectorAll(".text-tools [data-fmt]").forEach(b=>b.onclick=()=>{
+  const ta=$(b.dataset.for);if(!ta)return;
+  const before=ta.value;
+  if(!before.trim()){toast("整える文章がありません");return}
+  const after=formatText(before,b.dataset.fmt);
+  if(after===before){toast("整える所はありませんでした");return}
+  ta.value=after;
+  const diff=before.length-after.length;
+  const done={space:"空白を詰めました",blank:"空白行を消しました",all:"本文を整えました"}[b.dataset.fmt]||"整えました";
+  toast(`${done}${diff>0?`（${diff}文字へりました）`:""}`,"元に戻す",()=>{ta.value=before});
+});
+
 /* =========================================================
    データをえらぶ画面（カテゴリごとにまとめて、チェックでえらぶ）
    ========================================================= */
@@ -2894,7 +3515,9 @@ function applyRestoredView(){
   $("a-c").value=state.opts.lastCat||"";
   $("bulk-c").value=state.opts.lastCat||"";
   applyTheme();
+  applyFontSize();
   applyTtsOptsUI();
+  renderSleepTimer();
   buildOrder();
   renderCard();
   setTtsUI("idle",TTS_IDLE_TEXT);
@@ -2906,7 +3529,7 @@ function applyRestoredView(){
 initMediaSession();
 applyRestoredView();
 if(syncReady())runSync(false);
-window.__narreji={state,view,tts,runSync,speakChunks,getCardSpeakChunks,mergeData};
+window.__narreji={state,view,tts,runSync,speakChunks,getCardSpeakChunks,mergeData,formatText,spokenLen,looksTruncated,splitForRetry,sleepT,setSleepTimer};
 </script>
 </body>
 </html>
