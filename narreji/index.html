@@ -415,7 +415,8 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
       <input type="file" id="pdf-file" accept="application/pdf,.pdf" hidden>
       <fieldset class="choice" id="pdf-mode">
         <legend>カードの作り方</legend>
-        <label><input type="radio" name="pdf-mode" value="page" checked><span><b>1ページ＝1枚</b><br><span class="muted small">PDFの文字をそのままカードに。PDFを読み上げてもらうときに</span></span></label>
+        <label><input type="radio" name="pdf-mode" value="all" checked><span><b>全ページを1枚に</b><br><span class="muted small">PDFの全部のページの文字を、1枚のカードにまとめます。最初から最後まで通して読み上げてもらうときに</span></span></label>
+        <label><input type="radio" name="pdf-mode" value="page"><span><b>1ページ＝1枚</b><br><span class="muted small">全部のページを、ページごとに別のカードにします</span></span></label>
         <label><input type="radio" name="pdf-mode" value="ai"><span><b>AIで単語帳にする</b><br><span class="muted small">Geminiが大事な用語と説明を抜き出します（APIキーが必要）。写真のPDFも読めます</span></span></label>
       </fieldset>
       <label class="fld" id="pdf-count-wrap" hidden>作るカードの数（目安）
@@ -1455,8 +1456,9 @@ async function pdfPagesText(buf,onProg,isCancelled){
   const pages=[];
   for(let i=1;i<=doc.numPages;i++){
     if(isCancelled())break;
-    const page=await doc.getPage(i);
-    const tc=await page.getTextContent();
+    let page,tc;
+    try{page=await doc.getPage(i);tc=await page.getTextContent()}
+    catch(e){pages.push([]);onProg&&onProg(i,doc.numPages);continue}   // 読めないページがあっても、残りのページは読み続ける
     const lines=[];let cur="",lastY=null;
     for(const it of tc.items){
       if(typeof it.str!=="string")continue;
@@ -1487,6 +1489,25 @@ function pagesToCards(pages){
     out.push({f,b:b.slice(0,20000),on:true});
   });
   return out;
+}
+/* 全ページを1枚に：ページの間は空行で区切る。とても長いときはページの切れ目で何枚かに分ける */
+const PDF_ALL_MAX=60000;
+function pagesToOneCard(pages){
+  const base=pdfBaseName(),parts=[];let cur="";
+  pages.forEach(paras=>{
+    if(!paras.length)return;
+    const t=paras.join("\n");
+    if(cur&&cur.length+t.length+2>PDF_ALL_MAX){parts.push(cur);cur=""}
+    if(t.length>PDF_ALL_MAX){for(let k=0;k<t.length;k+=PDF_ALL_MAX)parts.push(t.slice(k,k+PDF_ALL_MAX));return}
+    cur+=(cur?"\n\n":"")+t;
+  });
+  if(cur)parts.push(cur);
+  return parts.map((b,i)=>({f:parts.length>1?`${base}（${i+1}/${parts.length}）`:base,b,on:true}));
+}
+function emptyPagesNote(pages){
+  const e=[];pages.forEach((p,i)=>{if(!p.length)e.push(i+1)});
+  if(!e.length)return "";
+  return `（${e.length>8?e.slice(0,8).join("・")+"ほか":e.join("・")}ページは文字がありませんでした。写真のページは「AIで単語帳にする」で読めます）`;
 }
 function bytesToB64(u8){
   let s="";
@@ -1521,7 +1542,7 @@ async function geminiCardsFrom(part,count,signal){
   if(!Array.isArray(arr))throw ttsErr("bad_ai","AIの答えを読み取れませんでした。もう一度お試しください");
   return arr.map(x=>({f:tidyLine(x&&x.f).slice(0,500),b:String(x&&x.b||"").trim().slice(0,20000),on:true})).filter(x=>x.f||x.b);
 }
-function pdfMode(){const r=document.querySelector('input[name="pdf-mode"]:checked');return r?r.value:"page"}
+function pdfMode(){const r=document.querySelector('input[name="pdf-mode"]:checked');return r?r.value:"all"}
 function setPdfBusy(on,msg){
   pdfJob.busy=on;
   $("pdf-read").disabled=on||!pdfJob.file;
@@ -1589,14 +1610,14 @@ $("pdf-read").onclick=async()=>{
   const cancelled=()=>ctl.signal.aborted;
   resetPdfPreview();
   try{
-    if(mode==="page"){
+    if(mode==="page"||mode==="all"){
       setPdfBusy(true,"PDFを読み取っています…");
       const pages=await pdfPagesText(pdfJob.buf,(i,n)=>{if(!cancelled())$("pdf-status").textContent=`PDFを読み取っています…（${i}/${n}ページ）`},cancelled);
       if(cancelled())return;
-      const items=pagesToCards(pages);
+      const items=mode==="all"?pagesToOneCard(pages):pagesToCards(pages);
       if(!items.length){setPdfBusy(false,"文字を読み取れませんでした。写真をPDFにしたものかもしれません。「AIで単語帳にする」をためしてください。");return}
       pdfJob.items=items;
-      setPdfBusy(false,`${pages.length}ページを読み取りました。追加するカードをえらんでください。`);
+      setPdfBusy(false,`全${pages.length}ページを読み取りました${emptyPagesNote(pages)}。${mode==="all"&&items.length>1?"とても長いので"+items.length+"枚に分けました。":""}追加するカードをえらんでください。`);
     }else{
       if(!String(state.opts.apiKey||"").trim()){toast("「設定」でGemini APIキーを入れてください","設定へ",()=>tab("settings"));return}
       const count=Number($("pdf-count").value)||20;
