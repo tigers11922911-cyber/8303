@@ -119,6 +119,9 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 /* 学習タブ */
 .filters{display:flex;gap:8px}
 .filters select{flex:0 0 38%}
+.sort-row{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.sort-row span{flex:none}
+.sort-row select{flex:1;min-height:40px;padding:6px 10px;font-size:.88rem}
 .study-meta{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);font-weight:700;gap:8px}
 .card{
   background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 16px;
@@ -320,6 +323,7 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
       <select id="cat-filter" aria-label="カテゴリで絞り込む"></select>
       <input type="search" id="q" placeholder="カードを検索" aria-label="カードを検索" autocomplete="off">
     </div>
+    <label class="sort-row"><span>並び順</span><select class="sort-sel" id="sort-study" aria-label="カードの並び順"><option value="old">追加が古い順</option><option value="new">追加が新しい順</option><option value="upd">更新が新しい順</option><option value="az">名前順（あ→ん・A→Z）</option><option value="za">名前順（ん→あ・Z→A）</option><option value="cat">カテゴリ順</option><option value="ng">まだ覚えていない順</option><option value="rand">シャッフル</option></select></label>
     <div class="study-meta">
       <span id="study-pos">0 / 0</span>
       <span id="study-progress" hidden></span>
@@ -367,6 +371,7 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
   <!-- 一覧タブ -->
   <section class="tab" id="tab-list" hidden>
     <input type="search" id="lq" placeholder="一覧を検索" aria-label="一覧を検索" autocomplete="off">
+    <label class="sort-row"><span>並び順</span><select class="sort-sel" id="sort-list" aria-label="一覧の並び順"><option value="old">追加が古い順</option><option value="new">追加が新しい順</option><option value="upd">更新が新しい順</option><option value="az">名前順（あ→ん・A→Z）</option><option value="za">名前順（ん→あ・Z→A）</option><option value="cat">カテゴリ順</option><option value="ng">まだ覚えていない順</option><option value="rand">シャッフル</option></select></label>
     <div class="muted small" id="list-count"></div>
     <ul class="list" id="list"></ul>
   </section>
@@ -935,6 +940,38 @@ const categories=()=>[...new Set(liveCards().map(c=>c.c).filter(Boolean))].sort(
 // 「学習モード」「未習得だけ」のボタンはなくしたので、いつもオフにしておく（前にオンにしていても元に戻せるように）
 state.opts.studyMask=false;state.opts.onlyNew=false;
 const view={order:[],idx:0,revealed:false,studyMask:false,q:state.opts.q||"",lq:state.opts.lq||""};
+/* 並び順（学習と一覧で同じ設定を使う） */
+const SORTS=["old","new","upd","az","za","cat","ng","rand"];
+function sortMode(){return SORTS.includes(state.opts.sort)?state.opts.sort:"old"}
+const nameOf=c=>String(c.y||c.f||"").trim();
+const jaCmp=(a,b)=>a.localeCompare(b,"ja",{numeric:true,sensitivity:"base"});
+function shufKey(id){
+  let h=2166136261^(state.opts.shufSeed||1);
+  for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619)}
+  return h>>>0;
+}
+function sortCards(list){
+  const m=sortMode();
+  const byCr=(a,b)=>(a.cr-b.cr)||(a.id<b.id?-1:1);
+  const cmp={
+    old:byCr,
+    new:(a,b)=>-byCr(a,b),
+    upd:(a,b)=>((b.u||b.cr||0)-(a.u||a.cr||0))||byCr(a,b),
+    az:(a,b)=>{const x=nameOf(a),y=nameOf(b);if(!x!==!y)return x?-1:1;return jaCmp(x,y)||byCr(a,b)},
+    za:(a,b)=>{const x=nameOf(a),y=nameOf(b);if(!x!==!y)return x?-1:1;return jaCmp(y,x)||byCr(a,b)},
+    cat:(a,b)=>{const x=a.c||"",y=b.c||"";if(!x!==!y)return x?-1:1;return jaCmp(x,y)||byCr(a,b)},
+    ng:(a,b)=>((a.ok?1:0)-(b.ok?1:0))||byCr(a,b),
+    rand:(a,b)=>(shufKey(a.id)-shufKey(b.id))||byCr(a,b)
+  }[m];
+  return list.sort(cmp);
+}
+function setSort(v,fromUser){
+  if(!SORTS.includes(v))v="old";
+  if(v==="rand"&&fromUser)state.opts.shufSeed=(Math.random()*0x7fffffff|0)||1;   // 選ぶたびに混ぜ直す
+  state.opts.sort=v;saveOpts();
+  document.querySelectorAll(".sort-sel").forEach(s=>s.value=v);
+  buildOrder();renderCard();renderList();
+}
 function buildOrder(){
   const keepId=view.order[view.idx]||state.opts.curId;
   const q=view.q.trim().toLowerCase();
@@ -942,9 +979,8 @@ function buildOrder(){
   view.order=liveCards()
     .filter(c=>!cat||c.c===cat)
     .filter(c=>!state.opts.onlyNew||!c.ok)
-    .filter(c=>!q||(c.f+"\n"+(c.y||"")+"\n"+c.b+"\n"+c.c).toLowerCase().includes(q))
-    .sort((a,b)=>(a.cr-b.cr)||(a.id<b.id?-1:1))
-    .map(c=>c.id);
+    .filter(c=>!q||(c.f+"\n"+(c.y||"")+"\n"+c.b+"\n"+c.c).toLowerCase().includes(q));
+  view.order=sortCards(view.order).map(c=>c.id);
   const i=keepId?view.order.indexOf(keepId):-1;
   view.idx=i>=0?i:Math.min(view.idx,Math.max(0,view.order.length-1));
 }
@@ -1253,7 +1289,7 @@ function renderList(){
   if($("tab-list").hidden)return;
   const ul=$("list");ul.innerHTML="";
   const q=view.lq.trim().toLowerCase();
-  const items=liveCards().filter(c=>!q||(c.f+"\n"+(c.y||"")+"\n"+c.b+"\n"+c.c).toLowerCase().includes(q)).sort((a,b)=>(a.cr-b.cr)||(a.id<b.id?-1:1));
+  const items=sortCards(liveCards().filter(c=>!q||(c.f+"\n"+(c.y||"")+"\n"+c.b+"\n"+c.c).toLowerCase().includes(q)));
   $("list-count").textContent=items.length?`${items.length}件`:(liveCards().length?"見つかりませんでした":"カードがまだありません");
   const curId=view.order[view.idx];
   for(const c of items){
@@ -1272,6 +1308,10 @@ function renderList(){
     li.append(main,act);ul.append(li);
   }
 }
+document.querySelectorAll(".sort-sel").forEach(sel=>{
+  sel.value=sortMode();
+  sel.onchange=()=>{setSort(sel.value,true);toast(sel.id==="sort-study"?"並び順を変えました（一覧も同じ順になります）":"並び順を変えました（学習も同じ順になります）")};
+});
 $("lq").oninput=e=>{view.lq=e.target.value;state.opts.lq=view.lq;saveOpts();renderList()};
 function openInStudy(id){
   buildOrder();
