@@ -142,6 +142,8 @@ textarea#body{width:100%;min-height:340px;height:46vh;resize:vertical;border:1px
   .bbar .btn{flex:1;min-height:46px;font-size:15px}
   .brand p{display:none}
   .presets{grid-template-columns:repeat(3,1fr)}
+  /* iPhone は16px未満の入力欄を押すと画面を拡大してしまうため */
+  select,input[type=text],input[type=search],textarea,textarea#body{font-size:16px}
 }
 @media (max-width:520px){
   .grid2{grid-template-columns:1fr 1fr}
@@ -210,7 +212,7 @@ textarea#body{width:100%;min-height:340px;height:46vh;resize:vertical;border:1px
         <button class="btn" id="tIndent" title="段落の先頭に全角スペースを1つ入れます">段落先頭1文字空け</button>
         <button class="btn" id="tBlank" title="続いている空行を1行にまとめます（もう一度押すと空行をすべて消します）">空行を詰める</button>
         <button class="btn" id="tJoin" title="PDFなどから写した文章の、行の途中の改行をつなげます">途中改行を繋げる</button>
-        <button class="btn" id="tNorm" title="全角英数字→半角、半角カナ→全角、行末の空白を削除">表記を整える</button>
+        <button class="btn" id="tNorm" title="全角英数字→半角、半角カナ→全角、行末の空白を削除、1文字ずつの空白をつなげる、PDFのヘッダーの混入を除く">表記を整える</button>
         <button class="btn" id="tCopy">全文コピー</button>
         <button class="btn danger" id="tClear">すべてクリア</button>
       </div>
@@ -511,6 +513,47 @@ function textWidth(str, size, fam, weight){ let w=0; for (const c of str) w+=emW
 /* PDFからコピーした文に混ざる「部首の文字（⼩ ⽣ ⽅…）」や互換漢字を、ふつうの漢字に直す */
 const RE_ODDCJK=/[\u2E80-\u2FDF\u31C0-\u31EF\uF900-\uFAFF]|[\u{2F800}-\u{2FA1F}]/gu;
 function fixChars(t){ return t ? t.replace(RE_ODDCJK, c=>c.normalize('NFKC')) : t; }
+
+/* PDFからコピーした文の「か ら 直 接」のような1文字ずつの空白をつなげる（日本語を含むときだけ） */
+const RE_CJK1=/[\u3001-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uFF01-\uFF60]/;
+function fixSpaced(t){
+  return t.split('\n').map(line=>{
+    if (!/\S \S \S/.test(line)) return line;
+    const tok=line.split(' '); const out=[]; let i=0;
+    while (i<tok.length){
+      let j=i; while (j<tok.length && [...tok[j]].length===1) j++;
+      if (j-i>=3 && tok.slice(i,j).some(x=>RE_CJK1.test(x))){
+        let w=tok.slice(i,j).join('');
+        // 続きの語が日本語で始まるなら、それもつなげる（「働 き 方人間」→「働き方人間」）
+        if (j<tok.length && RE_CJK1.test(w.slice(-1)) && RE_CJK1.test(tok[j].charAt(0))) { w+=tok[j]; j++; }
+        out.push(w); i=j;
+      } else { out.push(tok[i]); i++; }
+    }
+    return out.join(' ');
+  }).join('\n');
+}
+/* 元のPDFのヘッダー（同じ題名＋「Page 1 of 11」「1 / 9」）が本文に混ざっているのを取り除く */
+function stripRunningHeads(t){
+  const MK='(?:Page\\s*\\d+\\s*of\\s*\\d+|\\d{1,3}\\s*[/／]\\s*\\d{1,3})';
+  const re=new RegExp(MK,'g'); const pre=[]; let m;
+  while ((m=re.exec(t)) && pre.length<300){ const s=t.slice(Math.max(0,m.index-90),m.index); pre.push(s.slice(s.lastIndexOf('\n')+1)); }
+  if (pre.length<2) return t;
+  const cand=new Map();
+  for (let i=0;i<pre.length;i++) for (let j=i+1;j<pre.length;j++){
+    const a=pre[i], b=pre[j]; let k=0;
+    while (k<a.length && k<b.length && a[a.length-1-k]===b[b.length-1-k]) k++;
+    const suf=a.slice(a.length-k).replace(/^[\s　]+/,'');
+    if ([...suf].length>=10) cand.set(suf,(cand.get(suf)||0)+1);
+  }
+  const titles=[...cand.keys()].sort((x,y)=>y.length-x.length).slice(0,5);
+  for (const ti of titles){
+    const r=new RegExp(ti.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[ \\t　]*'+MK,'g');
+    t=t.replace(r,'');
+  }
+  return t;
+}
+/* 貼り付け・読み込んだ文をきれいにする */
+function cleanSource(t){ return fixSpaced(stripRunningHeads(fixChars(t))); }
 
 /* ====================== 文章の解析 ====================== */
 const RE_PB = /^\s*(\[改ページ\]|［改ページ］|<<<改ページ>>>|---\s*改ページ\s*---|\f)\s*$/;
@@ -816,12 +859,12 @@ function onBodyChange(){ updateStats(); saveState(); scheduleLayout(); }
 body.addEventListener('input', ()=>{ snapTyping(); onBodyChange(); });
 body.addEventListener('paste', e=>{
   const t=e.clipboardData && e.clipboardData.getData('text/plain'); if (!t) return;
-  const f=fixChars(t); if (f===t) return;
-  e.preventDefault(); insertAtCursor(f); toast('コピー元の特殊な漢字（部首の文字）をふつうの漢字に直して貼り付けました',3500);
+  const f=cleanSource(t); if (f===t) return;
+  e.preventDefault(); insertAtCursor(f); toast('コピー元の崩れ（1文字ずつの空白・元のヘッダー・特殊な漢字）を直して貼り付けました。「↩ 戻す」で元に戻せます',4500);
 });
 $('tUndo').onclick=()=>{ if (!hist.length) return; body.value=hist.pop(); lastSnap=body.value; $('tUndo').disabled=!hist.length; onBodyChange(); toast('ひとつ前に戻しました'); };
 $('tPaste').onclick=async()=>{
-  try { const t=await navigator.clipboard.readText(); if (!t) return toast('クリップボードが空です'); insertAtCursor(fixChars(t)); toast('貼り付けました'); }
+  try { const t=await navigator.clipboard.readText(); if (!t) return toast('クリップボードが空です'); insertAtCursor(cleanSource(t)); toast('貼り付けました'); }
   catch(e){ body.focus(); toast('長押し（右クリック）→「ペースト」で貼り付けてください'); }
 };
 function insertAtCursor(t){
@@ -862,7 +905,7 @@ function joinBrokenLines(t){
 }
 $('tNorm').onclick=()=>setBody(normalizeText(body.value),'表記を整えました');
 function normalizeText(t){
-  t=fixChars(t);
+  t=cleanSource(t);
   t=t.replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
   t=t.normalize ? t.replace(/[\uFF61-\uFF9F]+/g,s=>s.normalize('NFKC')) : t;
   t=t.replace(/[ \t]+$/gm,'').replace(/\u00A0/g,' ');
@@ -951,7 +994,7 @@ async function importFiles(files){
       else if (ext==='doc'){ throw new Error('古いWord形式（.doc）は読めません。Wordで「.docx」として保存し直してください'); }
       else text=await readTextFile(f);
       if (!firstName) firstName=name.replace(/\.[^.]+$/,'');
-      parts.push(fixChars(text).replace(/\r\n?/g,'\n').replace(/\n{4,}/g,'\n\n\n').trim());
+      parts.push(cleanSource(text).replace(/\r\n?/g,'\n').replace(/\n{4,}/g,'\n\n\n').trim());
     } catch(err){ console.error(err); toast(`${f.name}：${err.message||'読み込めませんでした'}`,5000); return; }
   }
   const text=parts.filter(Boolean).join('\n\n[改ページ]\n\n');
