@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Text2PDF Studio Pro</title>
+<meta name="theme-color" content="#2d3a8c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root{
+  --ink:#1f2433;--sub:#5b6275;--line:#e2e5ee;--bg:#f3f4f8;--card:#fff;
+  --pri:#2d3a8c;--pri2:#4353c9;--pri-soft:#eef0fb;--ok:#1d7a52;--warn:#b4541a;
+  --r:14px;--sh:0 1px 2px rgba(20,30,70,.06),0 4px 16px rgba(20,30,70,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%;font-size:15px;line-height:1.5}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app-head{position:sticky;top:0;z-index:30;background:linear-gradient(120deg,#26327a,#4353c9);color:#fff;padding:10px 16px calc(10px);padding-top:max(10px,env(safe-area-inset-top));box-shadow:0 2px 10px rgba(20,30,80,.25)}
+.head-in{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.logo{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+.brand h1{margin:0;font-size:17px;letter-spacing:.02em;white-space:nowrap}
+.brand h1 .pro{font-size:10px;background:#ffd36b;color:#5a3c00;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:3px}
+.brand p{margin:0;font-size:11.5px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-btns{display:flex;gap:8px}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:8px 13px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hbtn:hover{background:rgba(255,255,255,.2)}
+.hbtn.main{background:#fff;color:var(--pri);border-color:#fff}
+.hbtn.main:hover{background:#f0f2ff}
+.tabs{display:none}
+.wrap{max-width:1400px;margin:0 auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.col-edit{display:flex;flex-direction:column;gap:14px;min-width:0}
+.col-prev{position:sticky;top:72px;min-width:0}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}
+.card>.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 8px;flex-wrap:wrap}
+.card>.ch h2{margin:0;font-size:15px;display:flex;align-items:center;gap:6px}
+.card .cb{padding:4px 14px 14px}
+.badge{font-size:11px;background:var(--pri-soft);color:var(--pri);border-radius:999px;padding:2px 8px;font-weight:700}
+details.card>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"＋";margin-left:auto;color:var(--sub);font-weight:400}
+details.card[open]>summary::after{content:"－"}
+details.card>summary .hint{font-weight:400;font-size:12px;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld>span,.lbl{font-size:12px;color:var(--sub);font-weight:700}
+select,input[type=text],input[type=search]{width:100%;border:1px solid #cfd4e2;border-radius:10px;padding:9px 10px;background:#fff;min-height:42px}
+select:focus,input:focus,textarea:focus{outline:2px solid #a9b3f2;outline-offset:0;border-color:var(--pri2)}
+.full{grid-column:1/-1}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.preset{border:1.5px solid var(--line);background:#fafbfe;border-radius:12px;padding:9px 6px;text-align:center;line-height:1.3;transition:.15s}
+.preset b{display:block;font-size:13.5px}
+.preset small{font-size:10.5px;color:var(--sub)}
+.preset:hover{border-color:#b7bfef}
+.preset.on{border-color:var(--pri2);background:var(--pri-soft);box-shadow:0 0 0 2px #dfe3fb}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px}
+.chk{display:flex;align-items:center;gap:6px;font-size:13.5px;user-select:none}
+.chk input{width:18px;height:18px;accent-color:var(--pri2)}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #cfd4e2;padding:0}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.sw.custom{background:conic-gradient(#e74c3c,#f1c40f,#2ecc71,#3498db,#9b59b6,#e74c3c);position:relative;overflow:hidden}
+.sw.custom input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid #cfd4e2;background:#fff;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;white-space:nowrap;min-height:36px}
+.btn:hover{background:#f6f7fb;border-color:#b9c0d6}
+.btn.pri{background:var(--pri2);border-color:var(--pri2);color:#fff}
+.btn.pri:hover{background:var(--pri)}
+.btn.danger{color:#b3261e;border-color:#efc4c0}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+.tools{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0}
+textarea#body{width:100%;min-height:340px;height:46vh;resize:vertical;border:1px solid #cfd4e2;border-radius:12px;padding:12px 13px;line-height:1.8;font-size:15.5px;background:#fff;tab-size:2}
+.drop-on textarea#body{outline:3px dashed var(--pri2);background:#f3f5ff}
+.stats{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);padding-top:8px}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.find{display:none;gap:6px;flex-wrap:wrap;align-items:center;background:#f6f7fb;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+.find.on{display:flex}
+.find input[type=text]{flex:1 1 140px;min-height:36px;padding:6px 9px}
+.find .cnt{font-size:12px;color:var(--sub);min-width:4em}
+.inline-fld{display:flex;gap:6px;align-items:center}
+.inline-fld input{flex:1}
+.mini{font-size:12px;color:var(--sub)}
+.insert-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1px dashed #b9c0d6;background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;color:var(--sub)}
+.chip:hover{border-style:solid;color:var(--ink)}
+.subsec{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.subsec h3{margin:0 0 8px;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid #cfd4e2;border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 11px;font-size:12.5px;border-right:1px solid #e3e6ef}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--pri2);color:#fff;font-weight:700}
+/* preview */
+.pv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.pv-head h2{margin:0;font-size:15px}
+.zoom{display:flex;align-items:center;gap:4px}
+.zoom .btn{min-width:36px;padding:5px 8px}
+.zoom span{min-width:46px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.pv-scroll{height:calc(100vh - 150px);overflow:auto;background:#d9dce6;border-radius:0 0 var(--r) var(--r);padding:16px 10px 24px;position:relative}
+.pv-state{position:absolute;top:8px;right:12px;font-size:11.5px;background:rgba(255,255,255,.9);border-radius:999px;padding:2px 9px;color:var(--sub);z-index:2;transition:opacity .3s}
+.pages{display:flex;flex-direction:column;align-items:safe center;gap:6px}
+.pgw{position:relative;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff;flex:none}
+.pgn{font-size:11.5px;color:#4b5164;margin-bottom:12px}
+.pg{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;overflow:hidden;font-kerning:none;font-synthesis:none;font-variant-ligatures:none;-webkit-font-smoothing:antialiased}
+.pg .t{position:absolute;white-space:pre;margin:0}
+.pg .l{position:absolute}
+.pg .wm{position:absolute;white-space:nowrap;line-height:1;pointer-events:none}
+.empty-pv{padding:60px 20px;text-align:center;color:#5d6375;font-size:14px}
+/* bottom bar (mobile) */
+.bbar{display:none}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(15,20,40,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:22px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
+.mbox h3{margin:0 0 6px;font-size:18px}
+.mbox p{margin:6px 0;color:var(--sub);font-size:13.5px}
+.mbox .acts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.mbox .acts .btn{padding:12px;font-size:15px;min-height:48px}
+.spin{width:42px;height:42px;border-radius:50%;border:4px solid #e2e5f4;border-top-color:var(--pri2);animation:sp 0.9s linear infinite;margin:6px auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.okmark{width:52px;height:52px;border-radius:50%;background:#e3f4ea;color:var(--ok);display:grid;place-items:center;font-size:28px;margin:0 auto 10px}
+.prog{height:6px;background:#eceef6;border-radius:9px;overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;width:0;background:var(--pri2);transition:width .2s}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1f2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.outline-list{font-size:12.5px;color:var(--sub);margin:4px 0 0;padding-left:1.2em;max-height:120px;overflow:auto}
+.kbd{font-size:11px;border:1px solid #cfd4e2;border-bottom-width:2px;border-radius:5px;padding:0 4px;background:#fff;color:var(--sub)}
+.hide{display:none!important}
+@media (max-width:999px){
+  .wrap{grid-template-columns:1fr;padding:10px 10px 90px}
+  .tabs{display:flex;position:sticky;top:57px;z-index:25;background:var(--bg);padding:8px 10px 0;gap:6px;max-width:700px;margin:0 auto}
+  .tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px 12px 0 0;padding:10px;font-weight:700;font-size:14px;color:var(--sub);border-bottom:none}
+  .tabs button.on{background:var(--pri2);color:#fff;border-color:var(--pri2)}
+  body[data-tab=edit] .col-prev{display:none}
+  body[data-tab=prev] .col-edit{display:none}
+  .col-prev{position:static}
+  .pv-scroll{height:auto;min-height:60vh;overflow-x:auto}
+  .bbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px}
+  .bbar .btn{flex:1;min-height:46px;font-size:15px}
+  .brand p{display:none}
+  .presets{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:520px){
+  .grid2{grid-template-columns:1fr 1fr}
+  .hbtn .tx{display:none}
+  .hbtn{padding:8px 11px}
+  .brand h1{font-size:16px}
+  textarea#body{font-size:16px}
+}
+@media print{
+  body{background:#fff}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  #printRoot .pg{position:relative!important;transform:none!important;page-break-after:always;break-after:page;overflow:hidden}
+  #printRoot .pg:last-child{page-break-after:auto;break-after:auto}
+}
+#printRoot{display:none}
+</style>
+<style id="pageRule"></style>
+</head>
+<body data-tab="edit">
+
+<header class="app-head">
+  <div class="head-in">
+    <div class="brand">
+      <div class="logo">T2P</div>
+      <div style="min-width:0">
+        <h1>Text2PDF Studio<span class="pro">Pro</span></h1>
+        <p>文章・Word・PDFを読み込んで、美しい文字データPDFを作成</p>
+      </div>
+    </div>
+    <div class="head-btns">
+      <button class="hbtn" id="btnOpen" title="ファイルを読み込む（.txt .md .docx .pdf）">📂<span class="tx">文章・PDF読込</span></button>
+      <button class="hbtn main" id="btnPdf" title="PDFを作成して保存（Ctrl+S）">⬇<span class="tx">PDF保存</span></button>
+    </div>
+  </div>
+</header>
+<input type="file" id="file" accept=".txt,.text,.md,.markdown,.csv,.tsv,.log,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+
+<nav class="tabs">
+  <button id="tabEdit" class="on">✏️ 文章・書式編集</button>
+  <button id="tabPrev">📄 プレビュー <span id="tabPages">1</span>枚</button>
+</nav>
+
+<main class="wrap">
+<section class="col-edit">
+
+  <!-- 文章 -->
+  <div class="card" id="cardText">
+    <div class="ch">
+      <h2>📝 文章の入力・編集</h2>
+      <div class="row"><button class="btn" id="btnSample">サンプル読込</button></div>
+    </div>
+    <div class="cb">
+      <div class="grid2">
+        <label class="fld full"><span>1ページ目の表題（任意）</span>
+          <div class="inline-fld"><input type="text" data-k="title" placeholder="例：2026年度 事業計画書"><button class="btn" id="btnTitleToHead" title="表題をヘッダーにも入れる">ヘッダーへコピー</button></div>
+        </label>
+        <label class="fld"><span>副題・作成者・日付など（任意）</span><input type="text" data-k="subtitle" placeholder="例：総務課 山田"></label>
+        <label class="fld"><span>保存ファイル名</span><input type="text" data-k="filename" placeholder="document"></label>
+      </div>
+
+      <div class="tools">
+        <button class="btn" id="tPaste">📋 貼付</button>
+        <button class="btn" id="tUndo" disabled>↩ 戻す</button>
+        <button class="btn" id="tFind">🔍 置換</button>
+        <button class="btn" id="tIndent" title="段落の先頭に全角スペースを1つ入れます">段落先頭1文字空け</button>
+        <button class="btn" id="tBlank" title="続いている空行を1行にまとめます（もう一度押すと空行をすべて消します）">空行を詰める</button>
+        <button class="btn" id="tJoin" title="PDFなどから写した文章の、行の途中の改行をつなげます">途中改行を繋げる</button>
+        <button class="btn" id="tNorm" title="全角英数字→半角、半角カナ→全角、行末の空白を削除">表記を整える</button>
+        <button class="btn" id="tCopy">全文コピー</button>
+        <button class="btn danger" id="tClear">すべてクリア</button>
+      </div>
+
+      <div class="find" id="findBox">
+        <input type="text" id="fFrom" placeholder="さがす文字">
+        <input type="text" id="fTo" placeholder="置きかえる文字（空なら削除）">
+        <label class="chk mini"><input type="checkbox" id="fRe">正規表現</label>
+        <span class="cnt" id="fCnt"></span>
+        <button class="btn" id="fNext">次へ</button>
+        <button class="btn pri" id="fAll">すべて置換</button>
+      </div>
+
+      <textarea id="body" spellcheck="false" placeholder="ここに文章を入力・貼り付けしてください。&#10;.txt / Word(.docx) / PDF ファイルをここにドロップしても読み込めます。&#10;&#10;# 大見出し　## 中見出し　■ 小見出し　【小見出し】&#10;・箇条書き　1. 番号付き　&gt; 引用　--- 区切り線　[改ページ]&#10;**太字** にもできます。"></textarea>
+      <div class="insert-row">
+        <span class="mini" style="align-self:center">挿入：</span>
+        <button class="chip" data-ins="# ">大見出し</button>
+        <button class="chip" data-ins="## ">中見出し</button>
+        <button class="chip" data-ins="■ ">小見出し</button>
+        <button class="chip" data-ins="・">箇条書き</button>
+        <button class="chip" data-ins="**" data-wrap="1">太字</button>
+        <button class="chip" data-ins="---" data-line="1">区切り線</button>
+        <button class="chip" data-ins="[改ページ]" data-line="1">改ページ</button>
+        <button class="chip" data-ins="{today}">今日の日付</button>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </div>
+
+  <!-- スタイル -->
+  <div class="card">
+    <div class="ch"><h2>✨ スタイル・レイアウト設定</h2><span class="badge">即時反映</span></div>
+    <div class="cb">
+      <div class="lbl" style="margin-bottom:6px">ワンタップ・デザインプリセット</div>
+      <div class="presets" id="presets"></div>
+      <div class="grid2">
+        <label class="fld"><span>用紙サイズ</span><select data-k="paper">
+          <option value="A4">A4 (210×297mm)</option><option value="A5">A5 (148×210mm)</option><option value="B5">B5 (182×257mm)</option><option value="B4">B4 (257×364mm)</option><option value="A3">A3 (297×420mm)</option><option value="Letter">Letter (レター)</option>
+        </select></label>
+        <label class="fld"><span>用紙の向き</span><select data-k="orient"><option value="p">縦向き</option><option value="l">横向き</option></select></label>
+        <label class="fld full"><span>字体（フォント）</span><select data-k="font" id="fontSel"></select></label>
+        <label class="fld"><span>文字サイズ</span><select data-k="size" data-num>
+          <option value="9">9 pt（極小）</option><option value="9.5">9.5 pt</option><option value="10">10 pt（小さめ）</option><option value="10.5">10.5 pt（標準・書類）</option><option value="11">11 pt（標準）</option><option value="12">12 pt（やや大きめ）</option><option value="14">14 pt（大きめ）</option><option value="16">16 pt（特大）</option><option value="18">18 pt（拡大文字）</option><option value="20">20 pt（拡大文字）</option>
+        </select></label>
+        <label class="fld"><span>行間</span><select data-k="lh" data-num>
+          <option value="1.4">詰める (1.4)</option><option value="1.5">狭め (1.5)</option><option value="1.75">標準 (1.75)</option><option value="1.9">ゆったり (1.9)</option><option value="2.1">広め (2.1)</option><option value="2.5">とても広い (2.5)</option>
+        </select></label>
+        <label class="fld"><span>段落どうしの間隔</span><select data-k="pgap" data-num>
+          <option value="0">なし（詰める）</option><option value="1">標準（少し空ける）</option><option value="2">広め（見やすく区切る）</option>
+        </select></label>
+        <label class="fld"><span>ページ余白</span><select data-k="margin" data-num>
+          <option value="12">狭い (12mm)</option><option value="15">やや狭い (15mm)</option><option value="18">少し狭い (18mm)</option><option value="20">標準 (20mm)</option><option value="25">広め (25mm)</option><option value="28">広い (28mm)</option><option value="30">とても広い (30mm)</option>
+        </select></label>
+        <label class="fld"><span>段組み</span><select data-k="cols" data-num><option value="1">1段（ふつう）</option><option value="2">2段組み</option><option value="3">3段組み</option></select></label>
+        <label class="fld"><span>透かし文字（任意）</span><input type="text" data-k="wm" list="wmList" placeholder="例：社外秘"></label>
+        <datalist id="wmList"><option value="社外秘"><option value="下書き"><option value="複製禁止"><option value="見本"><option value="DRAFT"><option value="CONFIDENTIAL"></datalist>
+        <div class="fld full"><span>見出しアクセントカラー</span>
+          <div class="row"><div class="swatches" id="swatches"></div><span class="mini" id="accentName"></span></div>
+        </div>
+      </div>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" data-k="autoHead">見出し行（■ / # / 【】）を自動装飾</label>
+        <label class="chk"><input type="checkbox" data-k="indent">段落の先頭を1文字字下げ</label>
+        <label class="chk"><input type="checkbox" data-k="justify">両端そろえ（右端をきれいに）</label>
+        <label class="chk"><input type="checkbox" data-k="outline">PDFに「しおり（目次）」を付ける</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ヘッダー・フッター -->
+  <details class="card" id="hfCard">
+    <summary>📑 ヘッダー・フッター・ページ番号 <span class="hint" id="hfHint"></span></summary>
+    <div class="cb">
+      <button class="btn" id="btnDate">＋ 今日の日付をヘッダーへ挿入</button>
+      <div class="subsec">
+        <h3>上部ヘッダー（全ページ共通） <label class="chk mini"><input type="checkbox" data-k="hLine">下線あり</label></h3>
+        <div class="grid2">
+          <input type="text" class="full" data-k="hText" placeholder="例：社外秘　／　〇〇株式会社 総務部">
+          <div class="seg full" data-seg="hAlign"><button data-v="left">左揃え</button><button data-v="center">中央揃え</button><button data-v="right">右揃え</button></div>
+        </div>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" data-k="hHideFirst">1ページ目（表紙・表題ページ）はヘッダーを隠す</label>
+      </div>
+      <div class="subsec">
+        <h3>下部フッター <label class="chk mini"><input type="checkbox" data-k="fLine">上線あり</label></h3>
+        <div class="grid2">
+          <input type="text" class="full" data-k="fText" placeholder="例：© 2026 〇〇事務所">
+          <div class="seg full" data-seg="fAlign"><button data-v="left">左揃え</button><button data-v="center">中央揃え</button><button data-v="right">右揃え</button></div>
+        </div>
+      </div>
+      <div class="subsec">
+        <h3>ページ番号</h3>
+        <div class="grid2">
+          <label class="fld"><span>形式</span><select data-k="pnum">
+            <option value="nN">1 / 3（現在 / 総数）</option><option value="page">Page 1 of 3</option><option value="dash">- 1 -</option><option value="n">1（番号のみ）</option><option value="jp">1ページ</option><option value="none">表示しない</option>
+          </select></label>
+          <label class="fld"><span>位置</span><select data-k="pnumPos"><option value="center">中央</option><option value="right">右端</option><option value="left">左端</option></select></label>
+          <label class="chk full"><input type="checkbox" data-k="pnumSkipFirst">1ページ目には番号を付けない</label>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <div class="mini" style="padding:0 4px 8px">
+    入力内容と設定はこの端末に自動で保存されます。<span class="kbd">Ctrl</span>+<span class="kbd">S</span> でPDF保存、<span class="kbd">Ctrl</span>+<span class="kbd">P</span> で印刷。
+  </div>
+</section>
+
+<section class="col-prev">
+  <div class="card">
+    <div class="pv-head">
+      <h2>仕上がりプレビュー <span class="badge" id="pvCount">全 1 ページ</span></h2>
+      <div class="row">
+        <div class="zoom"><button class="btn" id="zOut" aria-label="縮小">−</button><span id="zVal">100%</span><button class="btn" id="zIn" aria-label="拡大">＋</button></div>
+        <button class="btn" id="btnPrint">🖨 印刷</button>
+        <button class="btn pri" id="btnPdf2">PDF保存</button>
+      </div>
+    </div>
+    <div class="pv-scroll" id="pvScroll">
+      <div class="pv-state" id="pvState">更新中…</div>
+      <div class="pages" id="pages"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="bbar">
+  <button class="btn" id="bbPrev">📄 プレビューを確認</button>
+  <button class="btn pri" id="bbPdf">⬇ PDF保存</button>
+</div>
+
+<div id="printRoot"></div>
+
+<!-- PDF modal -->
+<div class="modal" id="mPdf" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <div id="mBusy" style="text-align:center">
+      <div class="spin"></div>
+      <h3>PDFを作成しています…</h3>
+      <p id="mBusyMsg">ページ数に応じて数秒かかります</p>
+      <div class="prog"><i id="mProg"></i></div>
+    </div>
+    <div id="mDone" class="hide">
+      <div class="okmark">✓</div>
+      <h3 style="text-align:center">PDFの作成が完了しました</h3>
+      <p style="text-align:center"><b id="mName">document.pdf</b>（全 <span id="mPages">1</span> ページ・<span id="mSize"></span>）</p>
+      <p id="mNote">自動で保存が始まらない場合やiPhoneをご利用の場合は、下のボタンから「ファイルに保存」または別画面表示で保存してください。</p>
+      <div class="acts">
+        <button class="btn pri" id="mShare">共有 / ファイルに保存（スマホ推奨）</button>
+        <button class="btn" id="mOpen">別画面でPDFを開いて保存</button>
+        <button class="btn" id="mDl">直接ダウンロード（PC・Android用）</button>
+        <button class="btn ghost" id="mClose">閉じる</button>
+      </div>
+    </div>
+    <div id="mErr" class="hide" style="text-align:center">
+      <h3>PDFを作成できませんでした</h3>
+      <p id="mErrMsg"></p>
+      <div class="acts"><button class="btn pri" id="mPrintAlt">代わりに印刷画面から「PDFとして保存」</button><button class="btn ghost" id="mClose2">閉じる</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- import choice modal -->
+<div class="modal" id="mImport">
+  <div class="mbox">
+    <h3>読み込んだ文章をどうしますか？</h3>
+    <p id="mImpInfo"></p>
+    <label class="chk hide" id="mImpPdfOpt" style="margin-top:8px"><input type="checkbox" id="mImpJoin" checked>行の途中の改行をつなげる（PDF向け）</label>
+    <div class="acts">
+      <button class="btn pri" id="mImpReplace">今の文章と置きかえる</button>
+      <button class="btn" id="mImpAppend">今の文章の後ろに追加する</button>
+      <button class="btn ghost" id="mImpCancel">やめる</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+/* ====================== 定数 ====================== */
+const MM = 72/25.4;
+const PAPERS = {A4:[210,297],A5:[148,210],B5:[182,257],B4:[257,364],A3:[297,420],Letter:[215.9,279.4]};
+const FONTS = {
+  gothic:  {name:'ゴシック体（標準・読みやすい）',     fam:'Zen Kaku Gothic New',q:'Zen+Kaku+Gothic+New:wght@400;700',bold:700},
+  ud:      {name:'UDゴシック体（ビジネス・報告書向け）', fam:'BIZ UDPGothic',  q:'BIZ+UDPGothic:wght@400;700',  bold:700},
+  mincho:  {name:'明朝体（フォーマル・論文向け）',     fam:'BIZ UDPMincho',  q:'BIZ+UDPMincho:wght@400;700',  bold:700},
+  shippori:{name:'しっぽり明朝（小説・エッセイ・挨拶状）',fam:'Shippori Mincho',q:'Shippori+Mincho:wght@400;700',bold:700},
+  maru:    {name:'丸ゴシック体（やさしい・案内状向け）', fam:'Zen Maru Gothic',q:'Zen+Maru+Gothic:wght@400;700',bold:700},
+  kyokasho:{name:'教科書・硬筆体（丁寧なペン字風）',   fam:'Klee One',       q:'Klee+One:wght@400;600',       bold:600},
+  tegaki:  {name:'手書きノート風（日記・メモ向け）',   fam:'Yomogi',         q:'Yomogi',                      bold:400},
+  mono:    {name:'等幅ゴシック（コード・資料向け）',   fam:'BIZ UDGothic',   q:'BIZ+UDGothic:wght@400;700',   bold:700},
+};
+const ACCENTS = {
+  indigo:{name:'ロイヤルインディゴ（企画書・標準）',c:'#33439c'},
+  slate: {name:'ダークスレート（論文・公文書）',   c:'#2f3d4f'},
+  teal:  {name:'ディープティール（モダン・案内状）',c:'#0f6f6c'},
+  wine:  {name:'クラシックワイン（広報・特集）',   c:'#8a2340'},
+  warm:  {name:'ウォームグレー（読書・エッセイ）', c:'#6a5c50'},
+};
+const PRESETS = [
+  {id:'biz',  icon:'💼',name:'ビジネス',sub:'UDゴシック・見出し',  s:{font:'ud',size:10.5,lh:1.75,pgap:1,margin:20,accent:'indigo',autoHead:true,indent:false,justify:true,cols:1,pnum:'nN',pnumPos:'center',hLine:true,hAlign:'right'}},
+  {id:'paper',icon:'🎓',name:'論文・報告',sub:'明朝体・字下げ',   s:{font:'mincho',size:10.5,lh:1.9,pgap:0,margin:25,accent:'slate',autoHead:true,indent:true,justify:true,cols:1,pnum:'dash',pnumPos:'center',hLine:true,hAlign:'right'}},
+  {id:'novel',icon:'📖',name:'小説・読書',sub:'しっぽり明朝・広余白',s:{font:'shippori',size:11,lh:1.9,pgap:0,margin:28,accent:'warm',autoHead:true,indent:true,justify:true,cols:1,pnum:'n',pnumPos:'center',hLine:false,hAlign:'center'}},
+  {id:'memo', icon:'🌿',name:'案内・メモ',sub:'丸ゴシック・柔らか', s:{font:'maru',size:11,lh:1.75,pgap:1,margin:18,accent:'teal',autoHead:true,indent:false,justify:true,cols:1,pnum:'nN',pnumPos:'center',hLine:true,hAlign:'left'}},
+  {id:'big',  icon:'👓',name:'大きな文字',sub:'UDゴシック16pt',   s:{font:'ud',size:16,lh:1.75,pgap:1,margin:18,accent:'indigo',autoHead:true,indent:false,justify:false,cols:1,pnum:'jp',pnumPos:'center',hLine:true,hAlign:'right'}},
+];
+const DEF = {paper:'A4',orient:'p',font:'gothic',size:10.5,lh:1.75,pgap:1,margin:20,cols:1,accent:'indigo',accentCustom:'#c0392b',
+  autoHead:true,indent:false,justify:true,outline:true,wm:'',
+  hText:'',hAlign:'right',hLine:true,hHideFirst:false,fText:'',fAlign:'left',fLine:false,
+  pnum:'nN',pnumPos:'center',pnumSkipFirst:false,title:'',subtitle:'',filename:'document',preset:''};
+const LS_KEY='t2p_state_v2';
+const NOSTART = new Set([...'、。，．,.）)］]｝}〕〉》」』】〙〗〟’”｠»ゝゞーァィゥェォッャュョヮヵヶぁぃぅぇぉっゃゅょゎゕゖㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ々〻‐゠–〜～？！?!‼⁇⁈⁉・：；:;…‥ヽヾ%％']);
+const NOEND = new Set([...'（(［[｛{〔〈《「『【〘〖〝‘“｟«']);
+const HANG = new Set([...'、。，．,.']);
+const LIB = {
+  pdflib:['../keikaku/lib/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'],
+  fontkit:['../keikaku/lib/fontkit.umd.min.js','https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js'],
+  pdfjs:['../keikaku/lib/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'],
+  pdfjsWorker:['../keikaku/lib/pdf.worker.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'],
+  mammoth:['lib/mammoth.browser.min.js','https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js'],
+  woff2:['lib/woff2.js'],
+};
+const FALLBACK_TTF = '../keikaku/fonts/jp.ttf';
+
+/* ====================== 小物 ====================== */
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = () => { const d=new Date(); return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; };
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+let toastT;
+function toast(msg, ms=2600){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),ms); }
+function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),ms); }; }
+const scriptCache = {};
+function loadScript(key){
+  if (scriptCache[key]) return scriptCache[key];
+  const urls = LIB[key];
+  scriptCache[key] = new Promise((res, rej) => {
+    let i=0;
+    const next = () => {
+      if (i>=urls.length) { delete scriptCache[key]; rej(new Error('ライブラリを読み込めませんでした（通信を確認してください）')); return; }
+      const s=document.createElement('script'); s.src=urls[i++]; s.onload=()=>res(); s.onerror=()=>{ s.remove(); next(); };
+      document.head.appendChild(s);
+    };
+    next();
+  });
+  return scriptCache[key];
+}
+function accentColor(){ return S.accent==='custom' ? S.accentCustom : (ACCENTS[S.accent]||ACCENTS.indigo).c; }
+
+/* ====================== 状態 ====================== */
+let S = {...DEF};
+try { const raw=localStorage.getItem(LS_KEY); if (raw) { const o=JSON.parse(raw); S={...DEF,...(o.s||{})}; } } catch(e){}
+const body = $('body');
+try { const raw=localStorage.getItem(LS_KEY); if (raw) body.value = JSON.parse(raw).body || ''; } catch(e){}
+const saveState = debounce(()=>{ try{ localStorage.setItem(LS_KEY, JSON.stringify({s:S, body:body.value})); }catch(e){ toast('端末への保存容量がいっぱいです'); } }, 400);
+
+/* ====================== フォント（画面） ====================== */
+const fontLinks = {};
+function ensureFontCss(key){
+  if (fontLinks[key]) return;
+  const l=document.createElement('link'); l.rel='stylesheet';
+  l.href=`https://fonts.googleapis.com/css2?family=${FONTS[key].q}&display=swap`;
+  document.head.appendChild(l); fontLinks[key]=l;
+}
+const fontReady = {}; // key|weight -> Set(loaded chars)
+async function loadFontChars(key, weight, chars){
+  ensureFontCss(key);
+  const k=key+'|'+weight; const done = fontReady[k] || (fontReady[k]=new Set());
+  let need=''; for (const c of chars) if (!done.has(c)) need+=c;
+  if (!need) return;
+  const spec = `${weight} 32px "${FONTS[key].fam}"`;
+  // CSSの読み込みを待つ
+  for (let i=0;i<40 && !hasFace(FONTS[key].fam);i++) await new Promise(r=>setTimeout(r,50));
+  try {
+    await Promise.race([document.fonts.load(spec, need), new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))]);
+    for (const c of need) done.add(c);
+  } catch(e){ /* 通信できない時は代わりの字体で */ }
+}
+function hasFace(fam){ for (const f of document.fonts) if (f.family.replace(/"/g,'')===fam) return true; return false; }
+
+/* 文字幅（em単位）の測定 */
+const cvs = document.createElement('canvas').getContext('2d');
+const wCache = {};
+document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', ()=>{ for (const k in wCache) delete wCache[k]; });
+function emWidth(ch, fam, weight){
+  const k=fam+'|'+weight; const m = wCache[k] || (wCache[k]=new Map());
+  let w = m.get(ch);
+  if (w===undefined){
+    cvs.font = `${weight} 100px "${fam}", "Zen Kaku Gothic New", sans-serif`;
+    w = ch==='\t' ? 2 : cvs.measureText(ch).width/100;
+    m.set(ch,w);
+  }
+  return w;
+}
+function textWidth(str, size, fam, weight){ let w=0; for (const c of str) w+=emWidth(c,fam,weight); return w*size; }
+
+/* ====================== 文章の解析 ====================== */
+const RE_PB = /^\s*(\[改ページ\]|［改ページ］|<<<改ページ>>>|---\s*改ページ\s*---|\f)\s*$/;
+const RE_HR = /^\s*(-{3,}|ー{3,}|─{3,}|━{3,}|\*{3,}|_{3,}|={3,})\s*$/;
+function parseBlocks(text){
+  const blocks=[]; const lines=text.replace(/\r\n?/g,'\n').replace(/\f/g,'\n\f\n').split('\n');
+  for (let raw of lines){
+    const line = raw.replace(/\t/g,'  ');
+    if (RE_PB.test(line)) { blocks.push({t:'pb'}); continue; }
+    if (/^\s*$/.test(line)) { blocks.push({t:'blank'}); continue; }
+    if (RE_HR.test(line)) { blocks.push({t:'hr'}); continue; }
+    let m;
+    if (S.autoHead){
+      if ((m=/^\s*#\s+(.*)$/.exec(line))) { blocks.push({t:'h',lv:1,text:m[1]}); continue; }
+      if ((m=/^\s*##\s+(.*)$/.exec(line))) { blocks.push({t:'h',lv:2,text:m[1]}); continue; }
+      if ((m=/^\s*#{3,6}\s+(.*)$/.exec(line))) { blocks.push({t:'h',lv:3,text:m[1]}); continue; }
+      if (/^\s*[■□◆◇▼▶◎]/.test(line) && line.trim().length<=60) { blocks.push({t:'h',lv:3,text:line.trim()}); continue; }
+      if (/^\s*【[^】]{1,40}】\s*$/.test(line)) { blocks.push({t:'h',lv:3,text:line.trim()}); continue; }
+    }
+    if ((m=/^\s*>\s?(.*)$/.exec(line)) || (m=/^\s*＞\s?(.*)$/.exec(line))) { blocks.push({t:'q',text:m[1]}); continue; }
+    if ((m=/^(\s*)([-*+•]\s+|・\s*|●\s*)(.*)$/.exec(line))) {
+      const mk = /^[-*+•]/.test(m[2]) ? '・' : m[2].trim();
+      blocks.push({t:'li',lv:Math.min(4,Math.floor(m[1].replace(/　/g,'  ').length/2)),mk,text:m[3]}); continue;
+    }
+    if ((m=/^(\s*)(\d{1,3}[.．)）]\s*|[(（]\d{1,3}[)）]\s*|[①-⑳㉑-㉟]\s*|[a-zａ-ｚ][.．)）]\s+)(.*)$/.exec(line)) && m[3].trim()) {
+      blocks.push({t:'li',lv:Math.min(4,Math.floor(m[1].replace(/　/g,'  ').length/2)),mk:m[2].trim(),text:m[3]}); continue;
+    }
+    blocks.push({t:'p',text:line});
+  }
+  return blocks;
+}
+// **太字** を区切る
+function inlineSegs(text, bold=false){
+  if (bold) return [{s:text.replace(/\*\*/g,''),b:true}];
+  const out=[]; const re=/\*\*(.+?)\*\*/g; let last=0, m;
+  while ((m=re.exec(text))){ if (m.index>last) out.push({s:text.slice(last,m.index),b:false}); out.push({s:m[1],b:true}); last=re.lastIndex; }
+  if (last<text.length) out.push({s:text.slice(last),b:false});
+  return out.length?out:[{s:'',b:false}];
+}
+
+/* ====================== 組版エンジン ====================== */
+function makeUnits(segs, size, F){
+  const units=[]; const re=/[!-~\u00C0-\u024F]+| +|[\s\S]/gu;
+  for (const g of segs){
+    const wt = g.b?F.bold:400; let m; re.lastIndex=0;
+    while ((m=re.exec(g.s))){ const s=m[0]; units.push({s,b:g.b,sp:s[0]===' ',w:textWidth(s,size,F.fam,wt)}); }
+  }
+  return units;
+}
+function breakLines(units, w1, w2, size, F){
+  const lines=[]; let cur=[], cw=0, avail=w1, i=0, guard=0;
+  const flush=(last)=>{ while(cur.length && cur[cur.length-1].sp) cw-=cur.pop().w; lines.push({u:cur,w:cw,avail,last}); cur=[]; cw=0; avail=w2; };
+  while (i<units.length){
+    const u=units[i];
+    if (++guard > units.length*6+200){ cur.push(u); cw+=u.w; i++; continue; }
+    if (!cur.length && u.sp && lines.length){ i++; continue; }
+    if (cw+u.w <= avail+0.01){ cur.push(u); cw+=u.w; i++; continue; }
+    if (HANG.has(u.s) && cur.length){ cur.push(u); cw+=u.w; i++; flush(false); continue; }
+    if (!u.sp && u.s.length>1 && u.w>w2){ // 長い英単語・URLは分割
+      const wt=u.b?F.bold:400;
+      units.splice(i,1,...[...u.s].map(c=>({s:c,b:u.b,sp:false,w:emWidth(c,F.fam,wt)*size}))); continue;
+    }
+    if (!cur.length){ cur.push(u); cw+=u.w; i++; flush(false); continue; }
+    const carry=[];
+    if (NOSTART.has(u.s[0])) { while (cur.length>1){ const p=cur.pop(); carry.unshift(p); if (!NOSTART.has(p.s[0])) break; } }
+    while (cur.length>1 && NOEND.has(cur[cur.length-1].s.slice(-1))) carry.unshift(cur.pop());
+    cw=cur.reduce((a,x)=>a+x.w,0);
+    flush(false);
+    for (const c of carry){ if (!cur.length && c.sp) continue; cur.push(c); cw+=c.w; }
+  }
+  if (cur.length || !lines.length) flush(true); else lines[lines.length-1].last=true;
+  return lines;
+}
+
+function layoutDoc(text){
+  const F=FONTS[S.font]; const [pw,ph]=PAPERS[S.paper]||PAPERS.A4;
+  const W=(S.orient==='l'?ph:pw)*MM, H=(S.orient==='l'?pw:ph)*MM;
+  const m=S.margin*MM, size=S.size, lineH=size*S.lh;
+  const cols=S.cols||1, gap=size*2, colW=(W-2*m-gap*(cols-1))/cols;
+  const acc=accentColor(), BODY='#1c1f26', SUB='#555b66';
+  const pgapPt = [0, size*0.55, size*1.2][S.pgap] ?? size*0.55;
+  const pages=[]; let pg, col=0, y=0;
+  const newPage=()=>{ pg={items:[],heads:[],top:m}; pages.push(pg); col=0; y=m; };
+  const nextCol=()=>{ if (col<cols-1){ col++; y=pg.top; } else newPage(); };
+  const atTop=()=> y<=pg.top+0.01;
+  const colX=()=> m+col*(colW+gap);
+  const fits=h=> y+h <= H-m+0.01;
+  newPage();
+
+  // 1行を出力
+  function emit(line, x0, yy, sz, lh, color, extra={}){
+    const n=line.u.reduce((a,u)=>a+[...u.s].length,0);
+    let tc=0;
+    if (S.justify && !line.last && n>1){ const g=line.avail-line.w; if (g>0 && g/(n-1)<sz*0.6) tc=g/(n-1); }
+    if (extra.align==='center') x0 += Math.max(0,(line.avail-line.w)/2), tc=0;
+    if (extra.align==='right') x0 += Math.max(0,line.avail-line.w), tc=0;
+    let x=x0, run=null;
+    const push=()=>{ if (run && run.s) pg.items.push(run); };
+    for (const u of line.u){
+      if (!run || run.b!==u.b){ push(); run={k:'t',x,y:yy,lh,size:sz,b:u.b||!!extra.bold,c:color,s:'',tc}; }
+      run.s+=u.s; x+=u.w+tc*[...u.s].length;
+    }
+    push();
+  }
+  function para(segs, opt){
+    const sz=opt.size||size, lh=opt.lh||lineH, indent=opt.indent||0, first=opt.first||0, hang=opt.hang||0;
+    const units=makeUnits(segs, sz, F);
+    const w=colW-indent;
+    const lines=breakLines(units, w-first, w-hang, sz, F);
+    lines.forEach((ln,i)=>{
+      if (!fits(lh)) { nextCol(); if (opt.onBreak) opt.onBreak(); }
+      if (i===0 && opt.onFirst) opt.onFirst(colX()+indent, y);
+      if (opt.bar) pg.items.push({k:'l',x1:colX()+opt.bar.x,y1:y,x2:colX()+opt.bar.x,y2:y+lh,w:opt.bar.w,c:opt.bar.c});
+      emit(ln, colX()+indent+(i===0?first:hang), y, sz, lh, opt.color||BODY, opt);
+      y+=lh;
+    });
+    return lines.length;
+  }
+
+  // 表題（1ページ目）
+  if (S.title.trim()){
+    const ts=Math.min(28,Math.max(16,size*1.9)), tlh=ts*1.45;
+    const units=makeUnits([{s:S.title.trim(),b:true}], ts, F);
+    const full=W-2*m;
+    breakLines(units, full, full, ts, F).forEach(ln=>{ emit(ln, m, y, ts, tlh, acc, {align:'center',bold:true}); y+=tlh; });
+    pg.heads.push({title:S.title.trim(),y:m,lv:0});
+    if (S.subtitle.trim()){
+      y+=size*0.2;
+      const ss=Math.max(9,size*0.95);
+      const su=makeUnits([{s:S.subtitle.trim(),b:false}], ss, F);
+      breakLines(su, full, full, ss, F).forEach(ln=>{ emit(ln, m, y, ss, ss*1.5, SUB, {align:'right'}); y+=ss*1.5; });
+    }
+    y+=size*0.5;
+    pg.items.push({k:'l',x1:m,y1:y,x2:W-m,y2:y,w:1.4,c:acc});
+    pg.items.push({k:'l',x1:m,y1:y+2.6,x2:W-m,y2:y+2.6,w:0.4,c:acc});
+    y+=size*1.8;
+    pg.top=y;
+  }
+
+  const blocks=parseBlocks(text);
+  let prev=null;
+  for (let bi=0; bi<blocks.length; bi++){
+    const b=blocks[bi];
+    if (b.t==='pb'){ if (!atTop()||col>0) newPage(); prev=b; continue; }
+    if (b.t==='blank'){ if (!atTop()) { if (fits(lineH)) y+=lineH; else nextCol(); } prev=b; continue; }
+    if (b.t==='hr'){ if (!fits(lineH)) nextCol(); pg.items.push({k:'l',x1:colX(),y1:y+lineH/2,x2:colX()+colW,y2:y+lineH/2,w:0.6,c:'#9aa0ab'}); y+=lineH; prev=b; continue; }
+    if (b.t==='h'){
+      const lv=b.lv, hs = lv===1?size*1.6:lv===2?size*1.3:size*1.1, hlh=hs*1.5;
+      const before = lv===1?size*1.4:lv===2?size*1.1:size*0.7, after = lv===1?size*0.9:lv===2?size*0.5:size*0.25;
+      const hw = lv===2?size*0.9:0;
+      const est = makeUnits([{s:b.text,b:true}], hs, F);
+      const nl = breakLines(est, colW-hw, colW-hw, hs, F).length;
+      if (!atTop()) y+=before;
+      if (!fits(nl*hlh+after+lineH*2) && !atTop()) nextCol();
+      pg.heads.push({title:b.text.replace(/\*\*/g,''),y,lv});
+      const y0=y;
+      para([{s:b.text.replace(/\*\*/g,''),b:true}], {size:hs, lh:hlh, color:acc, bold:true, first:hw, hang:hw});
+      if (lv===1){ pg.items.push({k:'l',x1:colX(),y1:y+1,x2:colX()+colW,y2:y+1,w:1.2,c:acc}); y+=3; }
+      if (lv===2){ pg.items.push({k:'r',x:colX(),y:y0+hlh*0.2,w:size*0.28,h:(y-y0)-hlh*0.4,c:acc}); }
+      y+=after; prev=b; continue;
+    }
+    if (b.t==='q'){
+      para(inlineSegs(b.text), {indent:size*1.4, color:SUB, bar:{x:size*0.45,w:2,c:'#c9ced8'}});
+      if (!(blocks[bi+1]&&blocks[bi+1].t==='q')) y+=pgapPt; prev=b; continue;
+    }
+    if (b.t==='li'){
+      const base=b.lv*size*1.2;
+      const mkW=textWidth(b.mk, size, F.fam, 400) + (b.mk==='・'?0:size*0.35);
+      const mk=b.mk;
+      para(inlineSegs(b.text), {indent:base, first:mkW, hang:mkW, onFirst:(x,yy)=>{ pg.items.push({k:'t',x,y:yy,lh:lineH,size,b:false,c:/^[・●]$/.test(mk)?acc:BODY,s:mk,tc:0}); }});
+      if (!(blocks[bi+1]&&blocks[bi+1].t==='li')) y+=pgapPt; else y+=Math.min(pgapPt,size*0.2);
+      prev=b; continue;
+    }
+    // 段落
+    let t=b.text;
+    let first=0;
+    if (S.indent && !/^[\s　「『（(〈《【“"・]/.test(t)) first=size;
+    para(inlineSegs(t), {first});
+    y+=pgapPt; prev=b;
+  }
+
+  // ヘッダー・フッター・ページ番号・透かし
+  const N=pages.length, hs=Math.max(7.5,Math.min(size*0.8,11)), hlh=hs*1.4;
+  const pnFmt = n => ({nN:`${n} / ${N}`,page:`Page ${n} of ${N}`,dash:`- ${n} -`,n:`${n}`,jp:`${n}ページ`})[S.pnum]||'';
+  pages.forEach((p,i)=>{
+    const top=[];
+    if (S.wm.trim()){
+      const ws=Math.min(W,H)*0.13; const ww=textWidth(S.wm.trim(), ws, F.fam, F.bold);
+      const sc=Math.min(1, (Math.hypot(W,H)*0.7)/ww);
+      top.push({k:'wm',s:S.wm.trim(),size:ws*sc,cx:W/2,cy:H/2,w:ww*sc,c:'#000',op:0.08,ang:-Math.atan2(H,W)*180/Math.PI});
+    }
+    p.items = top.concat(p.items);
+    const place=(str, align, yy)=>{ const w=textWidth(str,hs,F.fam,400); const x= align==='left'?m: align==='right'?W-m-w : (W-w)/2; p.items.push({k:'t',x,y:yy,lh:hlh,size:hs,b:false,c:SUB,s:str,tc:0}); };
+    if (S.hText.trim() && !(S.hHideFirst && i===0)){
+      const ly=m-hs*0.9; place(S.hText.trim(), S.hAlign, ly-2-hlh);
+      if (S.hLine) p.items.push({k:'l',x1:m,y1:ly,x2:W-m,y2:ly,w:0.5,c:'#8a909c'});
+    }
+    const ly=H-m+hs*0.9;
+    const pn = (S.pnum!=='none' && !(S.pnumSkipFirst && i===0)) ? pnFmt(i+1) : '';
+    const ft = S.fText.trim();
+    if (ft || pn){
+      if (S.fLine) p.items.push({k:'l',x1:m,y1:ly,x2:W-m,y2:ly,w:0.5,c:'#8a909c'});
+      if (ft && pn && S.fAlign===S.pnumPos) place(S.fAlign==='right'?`${ft}　　${pn}`:`${ft}　　${pn}`, S.fAlign, ly+2);
+      else { if (ft) place(ft, S.fAlign, ly+2); if (pn) place(pn, S.pnumPos, ly+2); }
+    }
+  });
+  return {W,H,pages,F,size};
+}
+
+/* ====================== プレビュー ====================== */
+let LAYOUT=null, zoom=1, layoutSeq=0;
+function allTextForFonts(){ return body.value+S.title+S.subtitle+S.hText+S.fText+S.wm+'0123456789/-Pageof ・ページ'+today(); }
+const scheduleLayout = debounce(()=>runLayout(), 260);
+async function runLayout(){
+  const seq=++layoutSeq; $('pvState').style.opacity=1; $('pvState').textContent='更新中…';
+  const F=FONTS[S.font]; const chars=new Set(allTextForFonts().replace(/\s/g,'')); const str=[...chars].join('');
+  await Promise.all([loadFontChars(S.font,400,str), F.bold!==400?loadFontChars(S.font,F.bold,str):null]);
+  if (seq!==layoutSeq) return;
+  for (const k in wCache) delete wCache[k];
+  try { LAYOUT=layoutDoc(body.value); } catch(e){ console.error(e); $('pvState').textContent='組版エラー'; return; }
+  renderPreview();
+  $('pvState').style.opacity=0;
+}
+function pageHTML(L, p){
+  const F=L.F; let h='';
+  for (const it of p.items){
+    if (it.k==='t') h+=`<div class="t" style="left:${it.x.toFixed(2)}pt;top:${it.y.toFixed(2)}pt;height:${it.lh.toFixed(2)}pt;line-height:${it.lh.toFixed(2)}pt;font-size:${it.size}pt;${it.b?`font-weight:${F.bold};`:''}color:${it.c};${it.tc?`letter-spacing:${it.tc.toFixed(3)}pt;`:''}">${esc(it.s)}</div>`;
+    else if (it.k==='l'){ const hz=Math.abs(it.y1-it.y2)<0.01; h+= hz ? `<div class="l" style="left:${it.x1}pt;top:${(it.y1-it.w/2).toFixed(2)}pt;width:${(it.x2-it.x1).toFixed(2)}pt;height:${it.w}pt;background:${it.c}"></div>` : `<div class="l" style="left:${(it.x1-it.w/2).toFixed(2)}pt;top:${it.y1.toFixed(2)}pt;width:${it.w}pt;height:${(it.y2-it.y1).toFixed(2)}pt;background:${it.c}"></div>`; }
+    else if (it.k==='r') h+=`<div class="l" style="left:${it.x}pt;top:${it.y.toFixed(2)}pt;width:${it.w.toFixed(2)}pt;height:${Math.max(0,it.h).toFixed(2)}pt;background:${it.c};border-radius:1pt"></div>`;
+    else if (it.k==='wm') h+=`<div class="wm" style="left:${it.cx}pt;top:${it.cy}pt;font-size:${it.size.toFixed(2)}pt;font-weight:${F.bold};color:${it.c};opacity:${it.op};transform:translate(-50%,-50%) rotate(${it.ang}deg)">${esc(it.s)}</div>`;
+  }
+  return `<div class="pg" style="width:${L.W.toFixed(2)}pt;height:${L.H.toFixed(2)}pt;font-family:'${F.fam}','Zen Kaku Gothic New',sans-serif">${h}</div>`;
+}
+function renderPreview(){
+  const L=LAYOUT; if (!L) return;
+  const box=$('pvScroll'); const avail=Math.max(240, box.clientWidth-24);
+  const pxW=L.W*96/72, fit=Math.min(1.25, avail/pxW), sc=fit*zoom;
+  const html=L.pages.map((p,i)=>`<div class="pgw" style="width:${(pxW*sc).toFixed(1)}px;height:${(L.H*96/72*sc).toFixed(1)}px">${pageHTML(L,p).replace('class="pg" style="','class="pg" style="transform:scale('+sc.toFixed(4)+');')}</div><div class="pgn">${i+1} / ${L.pages.length}</div>`).join('');
+  $('pages').innerHTML = body.value.trim()||S.title.trim() ? html : `<div class="empty-pv">左の欄に文章を入力するか、<br>「サンプル読込」「文章・PDF読込」で始めましょう。</div>`+html;
+  const n=L.pages.length;
+  $('pvCount').textContent=`全 ${n} ページ`; $('tabPages').textContent=n;
+  $('zVal').textContent=Math.round(zoom*100)+'%';
+  $('pageRule').textContent=`@page{size:${(L.W/MM).toFixed(1)}mm ${(L.H/MM).toFixed(1)}mm;margin:0}`;
+}
+window.addEventListener('resize', debounce(renderPreview,150));
+
+/* ====================== 統計 ====================== */
+function updateStats(){
+  const t=body.value; const chars=t.replace(/\s/g,'').length; const lines=t?t.split('\n').length:0;
+  let genko=0; for (const l of t.split('\n')) genko+=Math.max(1,Math.ceil([...l.replace(/\s+$/,'')].length/20));
+  const sheets=t.trim()?genko/20:0; const min=Math.max(1,Math.round(chars/500));
+  $('stats').innerHTML=`<span>文字数: <b>${chars.toLocaleString()}</b></span><span>行数: <b>${lines.toLocaleString()}</b></span><span>原稿用紙: <b>${sheets.toFixed(1)}</b> 枚</span><span>読了目安: <b>約${min}分</b></span>`;
+}
+
+/* ====================== 設定UI ====================== */
+const fontSel=$('fontSel'); fontSel.innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}">${f.name}</option>`).join('');
+$('presets').innerHTML=PRESETS.map(p=>`<button class="preset" data-p="${p.id}"><b>${p.icon} ${p.name}</b><small>${p.sub}</small></button>`).join('');
+function renderSwatches(){
+  $('swatches').innerHTML=Object.entries(ACCENTS).map(([k,a])=>`<button class="sw${S.accent===k?' on':''}" data-a="${k}" style="background:${a.c}" title="${a.name}" aria-label="${a.name}"></button>`).join('')+
+    `<span class="sw custom${S.accent==='custom'?' on':''}" title="好きな色"><input type="color" id="accCustom" value="${S.accentCustom}" aria-label="好きな色"></span>`;
+  $('accentName').textContent = S.accent==='custom' ? 'カスタム '+S.accentCustom : ACCENTS[S.accent]?.name||'';
+}
+function syncUI(){
+  document.querySelectorAll('[data-k]').forEach(el=>{ const k=el.dataset.k; if (el.type==='checkbox') el.checked=!!S[k]; else el.value=S[k]; });
+  document.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[g.dataset.seg])));
+  document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('on',b.dataset.p===S.preset));
+  renderSwatches();
+  const hint=[S.hText&&'ヘッダー', S.fText&&'フッター', S.pnum!=='none'&&'番号'].filter(Boolean).join('・');
+  $('hfHint').textContent = hint?`（${hint}）`:'';
+}
+function setS(patch, {keepPreset=false}={}){
+  Object.assign(S,patch); if (!keepPreset) S.preset='';
+  if (patch.font) ensureFontCss(patch.font);
+  syncUI(); saveState(); scheduleLayout();
+}
+document.addEventListener('input', e=>{
+  const el=e.target; if (!el.dataset || !el.dataset.k) return;
+  const k=el.dataset.k; let v = el.type==='checkbox'?el.checked: el.dataset.num!==undefined? parseFloat(el.value): el.value;
+  const style = !['title','subtitle','filename','hText','fText','wm'].includes(k);
+  S[k]=v; if (style) S.preset='';
+  if (k==='font') ensureFontCss(v);
+  if (el.tagName==='SELECT'||el.type==='checkbox') syncUI(); else { const hint=[S.hText&&'ヘッダー', S.fText&&'フッター', S.pnum!=='none'&&'番号'].filter(Boolean).join('・'); $('hfHint').textContent=hint?`（${hint}）`:''; document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('on',b.dataset.p===S.preset)); }
+  saveState(); scheduleLayout();
+});
+$('presets').addEventListener('click', e=>{ const b=e.target.closest('.preset'); if (!b) return; const p=PRESETS.find(x=>x.id===b.dataset.p); setS({...p.s, preset:p.id},{keepPreset:true}); toast(`「${p.name}」のデザインにしました`); });
+$('swatches').addEventListener('click', e=>{ const b=e.target.closest('[data-a]'); if (b) setS({accent:b.dataset.a}); });
+$('swatches').addEventListener('input', e=>{ if (e.target.id==='accCustom'){ S.accentCustom=e.target.value; S.accent='custom'; S.preset=''; $('accentName').textContent='カスタム '+S.accentCustom; saveState(); scheduleLayout(); } });
+$('swatches').addEventListener('change', e=>{ if (e.target.id==='accCustom') syncUI(); });
+document.querySelectorAll('[data-seg]').forEach(g=>g.addEventListener('click', e=>{ const b=e.target.closest('button'); if (b) setS({[g.dataset.seg]:b.dataset.v}); }));
+$('btnDate').onclick=()=>{ const d=today(); setS({hText: S.hText.trim()? (S.hText.includes(d)?S.hText:S.hText.trim()+'　'+d) : d}); toast('ヘッダーに今日の日付を入れました'); };
+$('btnTitleToHead').onclick=()=>{ if (!S.title.trim()) return toast('先に表題を入力してください'); setS({hText:S.title.trim()}); $('hfCard').open=true; toast('表題をヘッダーにコピーしました'); };
+
+/* ====================== 編集ツール ====================== */
+const hist=[]; let lastSnap=body.value;
+function pushHist(v){ if (hist[hist.length-1]===v) return; hist.push(v); if (hist.length>80) hist.shift(); $('tUndo').disabled=false; }
+const snapTyping = debounce(()=>{ if (body.value!==lastSnap){ pushHist(lastSnap); lastSnap=body.value; } }, 900);
+function setBody(v, msg){
+  if (v===body.value){ if (msg) toast('変更はありませんでした'); return; }
+  pushHist(body.value); body.value=v; lastSnap=v; onBodyChange(); if (msg) toast(msg);
+}
+function onBodyChange(){ updateStats(); saveState(); scheduleLayout(); }
+body.addEventListener('input', ()=>{ snapTyping(); onBodyChange(); });
+$('tUndo').onclick=()=>{ if (!hist.length) return; body.value=hist.pop(); lastSnap=body.value; $('tUndo').disabled=!hist.length; onBodyChange(); toast('ひとつ前に戻しました'); };
+$('tPaste').onclick=async()=>{
+  try { const t=await navigator.clipboard.readText(); if (!t) return toast('クリップボードが空です'); insertAtCursor(t); toast('貼り付けました'); }
+  catch(e){ body.focus(); toast('長押し（右クリック）→「ペースト」で貼り付けてください'); }
+};
+function insertAtCursor(t){
+  pushHist(body.value);
+  const a=body.selectionStart??body.value.length, b=body.selectionEnd??a;
+  body.value=body.value.slice(0,a)+t+body.value.slice(b); body.selectionStart=body.selectionEnd=a+t.length; lastSnap=body.value; onBodyChange();
+}
+$('tIndent').onclick=()=>setBody(body.value.split('\n').map(l=>{
+  if (!l.trim() || /^[\s　「『（(【〈《#■□◆◇▼▶◎・>＞\-*+•●]/.test(l) || /^\d+[.．)）]/.test(l) || RE_PB.test(l)) return l;
+  return '　'+l;
+}).join('\n'),'段落の先頭を1文字空けました');
+let blankStage=0;
+$('tBlank').onclick=()=>{
+  const v=body.value;
+  const once=v.replace(/\n[ \t　]*(\n[ \t　]*)+\n/g,'\n\n').replace(/^\s*\n/,'');
+  if (once!==v) return setBody(once,'続いている空行を1行にまとめました（もう一度押すと空行をすべて消します）');
+  setBody(v.replace(/\n[ \t　]*(?=\n)/g,'').replace(/^\s*\n/,''),'空行をすべて消しました');
+};
+$('tJoin').onclick=()=>setBody(joinBrokenLines(body.value),'行の途中の改行をつなげました');
+function joinBrokenLines(t){
+  const L=t.replace(/\r\n?/g,'\n').split('\n'); const out=[];
+  // 右端まで詰まっている行（＝途中で折り返された行）だけをつなぐ
+  const lens=L.map(l=>[...l.trim()].length).filter(n=>n>=8).sort((a,b)=>a-b);
+  const typ=lens.length>=4 ? lens[Math.floor(lens.length*0.9)] : 0;
+  const full = l => !typ || typ<16 || [...l.trim()].length >= typ*0.72;
+  let lastRaw='';
+  const isStruct = l => /^\s*$/.test(l) || /^\s*(#|■|□|◆|◇|▼|▶|◎|【|・|[-*+•●]\s|>|＞|\d{1,3}[.．)）]|[(（]\d{1,3}[)）]|[①-⑳]|---|\[改ページ\])/.test(l);
+  for (const l of L){
+    const prev=out[out.length-1];
+    if (prev!==undefined && !isStruct(l) && prev.trim() && full(lastRaw) && !/^\s*(#|■|【.*】\s*$|---|\[改ページ\])/.test(prev) && !/[。．！？!?」』）)：:]\s*$/.test(prev) && !/^[　]/.test(l)){
+      const a=prev.replace(/\s+$/,''), b=l.replace(/^\s+/,'');
+      const sp = /[A-Za-z0-9,.;:)]$/.test(a) && /^[A-Za-z0-9(]/.test(b) ? ' ' : '';
+      out[out.length-1]=a+sp+b;
+    } else out.push(l);
+    lastRaw=l;
+  }
+  return out.join('\n');
+}
+$('tNorm').onclick=()=>setBody(normalizeText(body.value),'表記を整えました');
+function normalizeText(t){
+  t=t.replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+  t=t.normalize ? t.replace(/[\uFF61-\uFF9F]+/g,s=>s.normalize('NFKC')) : t;
+  t=t.replace(/[ \t]+$/gm,'').replace(/\u00A0/g,' ');
+  return t;
+}
+$('tCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(body.value); toast('全文をコピーしました'); } catch(e){ body.select(); document.execCommand('copy'); toast('全文をコピーしました'); } };
+$('tClear').onclick=()=>{ if (!body.value) return; if (!confirm('文章をすべて消しますか？（「↩ 戻す」で元に戻せます）')) return; setBody('','すべてクリアしました'); };
+document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{
+  let ins=b.dataset.ins.replace('{today}',today());
+  const a=body.selectionStart, e=body.selectionEnd, v=body.value;
+  if (b.dataset.wrap){ pushHist(v); const sel=v.slice(a,e)||'太字'; body.value=v.slice(0,a)+'**'+sel+'**'+v.slice(e); body.focus(); body.selectionStart=a+2; body.selectionEnd=a+2+sel.length; lastSnap=body.value; return onBodyChange(); }
+  if (b.dataset.line || /^(#|##|■|・) ?$/.test(b.dataset.ins)){
+    const ls=v.lastIndexOf('\n',a-1)+1;
+    if (b.dataset.line){ const pre = (a>0 && v[a-1]!=='\n')?'\n':''; ins=pre+ins+'\n'; insertAtCursor(ins); }
+    else { pushHist(v); body.value=v.slice(0,ls)+ins+v.slice(ls); body.focus(); body.selectionStart=body.selectionEnd=a+ins.length; lastSnap=body.value; onBodyChange(); }
+    return;
+  }
+  insertAtCursor(ins); body.focus();
+});
+
+/* 置換 */
+$('tFind').onclick=()=>{ const f=$('findBox'); f.classList.toggle('on'); if (f.classList.contains('on')){ const sel=body.value.slice(body.selectionStart,body.selectionEnd); if (sel && sel.length<80) $('fFrom').value=sel; $('fFrom').focus(); countFind(); } };
+function findRe(){ const s=$('fFrom').value; if (!s) return null; try { return new RegExp($('fRe').checked?s:s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'); } catch(e){ return null; } }
+function countFind(){ const re=findRe(); if (!re){ $('fCnt').textContent=$('fFrom').value&&$('fRe').checked?'式が不正':''; return; } const n=(body.value.match(re)||[]).length; $('fCnt').textContent=`${n} 件`; }
+['fFrom','fRe'].forEach(id=>$(id).addEventListener('input',countFind));
+$('fNext').onclick=()=>{ const re=findRe(); if (!re) return; re.lastIndex=body.selectionEnd; let m=re.exec(body.value); if (!m){ re.lastIndex=0; m=re.exec(body.value); } if (!m) return toast('見つかりません'); body.focus(); body.setSelectionRange(m.index,m.index+m[0].length); const lh=parseFloat(getComputedStyle(body).lineHeight)||28; body.scrollTop=Math.max(0,body.value.slice(0,m.index).split('\n').length*lh-body.clientHeight/2); };
+$('fAll').onclick=()=>{ const re=findRe(); if (!re) return toast('さがす文字を入力してください'); const n=(body.value.match(re)||[]).length; if (!n) return toast('見つかりません'); setBody(body.value.replace(re,$('fRe').checked?$('fTo').value:()=>$('fTo').value), `${n} 件を置き換えました`); countFind(); };
+
+/* ====================== サンプル ====================== */
+const SAMPLE=`# はじめに
+この文書は、Text2PDF Studio の使い方を紹介するサンプルです。文章を入力するだけで、見出し・箇条書き・ページ番号の付いた、文字データのPDFをつくれます。PDFの文字はコピーや検索ができ、どれだけ拡大してもくっきり表示されます。
+
+## できること
+・文章、Word（.docx）、PDF、テキストファイルの読み込み
+・8種類の字体と、5つのワンタップ・デザイン
+・ヘッダー、フッター、ページ番号、透かし文字
+・行頭・行末の禁則処理（「。」や「」」が行の先頭に来ないように自動調整）
+
+## 書き方のきまり
+■ 見出し
+行の先頭に「# 」「## 」「■」を付けるか、【見出し】のように書くと、見出しとして色付き・太字になります。
+
+■ 箇条書きと番号
+1. 行の先頭に「・」や「- 」を付けると箇条書きになります。
+2. 「1.」「(1)」「①」のように書くと番号付きの段落になり、2行目以降もきれいにそろいます。
+
+■ 強調と引用
+大事なところは **このように太字** にできます。
+> 行の先頭に「>」を付けると、引用として一段下げて表示します。
+
+---
+
+## 保存のしかた
+右上の「PDF保存」を押すと、PDFが作成されます。iPhone では「共有 / ファイルに保存」から「ファイル」アプリに保存できます。
+
+[改ページ]
+
+# 付録：長い文章のテスト
+吾輩は猫である。名前はまだ無い。どこで生れたかとんと見当がつかぬ。何でも薄暗いじめじめした所でニャーニャー泣いていた事だけは記憶している。吾輩はここで始めて人間というものを見た。しかもあとで聞くとそれは書生という人間中で一番獰悪な種族であったそうだ。この書生というのは時々我々を捕えて煮て食うという話である。
+
+しかしその当時は何という考もなかったから別段恐しいとも思わなかった。ただ彼の掌に載せられてスーと持ち上げられた時何だかフワフワした感じがあったばかりである。掌の上で少し落ちついて書生の顔を見たのがいわゆる人間というものの見始であろう。`;
+$('btnSample').onclick=()=>{
+  if (body.value.trim() && !confirm('今の文章をサンプルに置きかえますか？（「↩ 戻す」で元に戻せます）')) return;
+  setBody(SAMPLE,'サンプルを読み込みました');
+  if (!S.title.trim()){ S.title='Text2PDF Studio かんたんガイド'; S.subtitle=today(); syncUI(); saveState(); scheduleLayout(); }
+};
+
+/* ====================== ファイル読み込み ====================== */
+$('btnOpen').onclick=()=>$('file').click();
+$('file').onchange=e=>{ const fs=[...e.target.files]; e.target.value=''; if (fs.length) importFiles(fs); };
+let dragN=0;
+window.addEventListener('dragenter',e=>{ if ([...(e.dataTransfer?.types||[])].includes('Files')){ e.preventDefault(); dragN++; document.body.classList.add('drop-on'); } });
+window.addEventListener('dragleave',()=>{ if (--dragN<=0){ dragN=0; document.body.classList.remove('drop-on'); } });
+window.addEventListener('dragover',e=>{ if ([...(e.dataTransfer?.types||[])].includes('Files')) e.preventDefault(); });
+window.addEventListener('drop',e=>{ dragN=0; document.body.classList.remove('drop-on'); const fs=[...(e.dataTransfer?.files||[])]; if (fs.length){ e.preventDefault(); importFiles(fs); } });
+
+async function importFiles(files){
+  const parts=[]; let hasPdf=false, firstName='';
+  toast('読み込んでいます…',10000);
+  for (const f of files){
+    try{
+      const name=f.name, ext=(name.split('.').pop()||'').toLowerCase();
+      let text;
+      if (ext==='pdf'||f.type==='application/pdf'){ text=await readPdf(f); hasPdf=true; }
+      else if (ext==='docx'){ text=await readDocx(f); }
+      else if (ext==='doc'){ throw new Error('古いWord形式（.doc）は読めません。Wordで「.docx」として保存し直してください'); }
+      else text=await readTextFile(f);
+      if (!firstName) firstName=name.replace(/\.[^.]+$/,'');
+      parts.push(text.replace(/\r\n?/g,'\n').replace(/\n{4,}/g,'\n\n\n').trim());
+    } catch(err){ console.error(err); toast(`${f.name}：${err.message||'読み込めませんでした'}`,5000); return; }
+  }
+  const text=parts.filter(Boolean).join('\n\n[改ページ]\n\n');
+  if (!text.trim()) return toast('文字が見つかりませんでした（画像だけのPDFは読み込めません）',5000);
+  $('toast').classList.remove('on');
+  const apply=(mode, join)=>{
+    let t = join ? joinBrokenLines(text) : text;
+    const v = mode==='append' ? body.value.replace(/\s+$/,'')+'\n\n'+t : t;
+    setBody(v, `${files.length>1?files.length+'個のファイル':'ファイル'}を読み込みました（${t.replace(/\s/g,'').length.toLocaleString()}文字）`);
+    if (mode==='replace' && (!S.filename || S.filename==='document' || S.filename===S.lastImport)) { S.filename=firstName; S.lastImport=firstName; syncUI(); saveState(); }
+  };
+  $('mImpPdfOpt').classList.toggle('hide',!hasPdf);
+  if (!body.value.trim()) return apply('replace', hasPdf);
+  $('mImpInfo').textContent=`${files.map(f=>f.name).join('、')}（${text.replace(/\s/g,'').length.toLocaleString()}文字）`;
+  $('mImport').classList.add('on');
+  $('mImpReplace').onclick=()=>{ $('mImport').classList.remove('on'); apply('replace', hasPdf&&$('mImpJoin').checked); };
+  $('mImpAppend').onclick=()=>{ $('mImport').classList.remove('on'); apply('append', hasPdf&&$('mImpJoin').checked); };
+  $('mImpCancel').onclick=()=>$('mImport').classList.remove('on');
+}
+async function readTextFile(f){
+  const buf=await f.arrayBuffer();
+  if (new Uint8Array(buf.slice(0,2)).join()==='255,254') return new TextDecoder('utf-16le').decode(buf);
+  try { return new TextDecoder('utf-8',{fatal:true}).decode(buf).replace(/^\uFEFF/,''); }
+  catch(e){ return new TextDecoder('shift_jis').decode(buf); }
+}
+async function readPdf(f){
+  await loadScript('pdfjs');
+  const lib=window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = new URL(LIB.pdfjsWorker[ document.querySelector('script[src*="keikaku/lib/pdf.min"]')?0:1 ], location.href).href;
+  const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+  const pages=[];
+  for (let i=1;i<=doc.numPages;i++){
+    const pg=await doc.getPage(i); const tc=await pg.getTextContent();
+    let s='', lastY=null;
+    for (const it of tc.items){
+      if (!('str' in it)) continue;
+      const y=it.transform[5];
+      if (lastY!==null && Math.abs(y-lastY)>Math.max(2,(it.height||10)*0.6) && !s.endsWith('\n')) s+='\n';
+      s+=it.str; if (it.hasEOL && !s.endsWith('\n')) s+='\n'; if (it.str) lastY=y;
+    }
+    // ページ番号だけの行（1 / 3、- 2 -、Page 1 of 3 など）は除く
+    s=s.split('\n').filter(l=>!/^\s*(-\s*)?\d{1,4}(\s*[\/／]\s*\d{1,4})?(\s*-)?\s*$/.test(l) && !/^\s*Page\s+\d+(\s+of\s+\d+)?\s*$/i.test(l) && !/^\s*\d{1,4}\s*ページ\s*$/.test(l)).join('\n');
+    pages.push(s.replace(/[ \t]+\n/g,'\n').trim());
+    if (doc.numPages>3) toast(`PDFを読み込み中… ${i} / ${doc.numPages} ページ`,10000);
+  }
+  return pages.filter(Boolean).join('\n\n');
+}
+async function readDocx(f){
+  await loadScript('mammoth');
+  const r=await window.mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
+  const d=new DOMParser().parseFromString(r.value,'text/html'); const out=[];
+  const txt=el=>{ let s=''; el.childNodes.forEach(n=>{ if (n.nodeType===3) s+=n.textContent; else if (n.nodeName==='BR') s+='\n'; else if (/^(STRONG|B)$/.test(n.nodeName)&&n.textContent.trim()) s+='**'+txt(n)+'**'; else if (n.nodeType===1) s+=txt(n); }); return s; };
+  const walk=(el,depth=0)=>{
+    for (const n of el.children){
+      const t=n.nodeName;
+      if (t==='H1') out.push('# '+n.textContent.trim());
+      else if (t==='H2') out.push('## '+n.textContent.trim());
+      else if (/^H[3-6]$/.test(t)) out.push('### '+n.textContent.trim());
+      else if (t==='P') out.push(txt(n).replace(/\*\*\s*\*\*/g,''));
+      else if (t==='UL'||t==='OL'){ let k=1; for (const li of n.children){ if (li.nodeName!=='LI') continue; const sub=[...li.children].filter(c=>c.nodeName==='UL'||c.nodeName==='OL'); sub.forEach(s=>s.remove()); out.push('  '.repeat(depth)+(t==='OL'?`${k++}. `:'・')+txt(li).trim()); sub.forEach(s=>walk({children:[s]},depth+1)); } out.push(''); }
+      else if (t==='TABLE'){ for (const tr of n.querySelectorAll('tr')) out.push([...tr.children].map(c=>c.textContent.trim().replace(/\s+/g,' ')).join('　｜　')); out.push(''); }
+      else walk(n,depth);
+    }
+  };
+  walk(d.body);
+  return out.join('\n').replace(/\n{3,}/g,'\n\n');
+}
+
+/* ====================== PDF 作成 ====================== */
+const cssFaceCache={};
+function parseRanges(s){
+  if (!s) return [[0,0x10FFFF]];
+  return s.split(',').map(r=>{ r=r.trim().replace(/^U\+/i,''); if (r.includes('?')) return [parseInt(r.replace(/\?/g,'0'),16),parseInt(r.replace(/\?/g,'F'),16)]; const [a,b]=r.split('-'); return [parseInt(a,16),parseInt(b||a,16)]; });
+}
+async function getFaces(key){
+  if (cssFaceCache[key]) return cssFaceCache[key];
+  const css=await (await fetch(`https://fonts.googleapis.com/css2?family=${FONTS[key].q}&display=swap`)).text();
+  const faces=[...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m=>{
+    const b=m[1]; const url=(/url\((['"]?)(https:[^)'"]+)\1\)/.exec(b)||[])[2];
+    return {w:+((/font-weight:\s*(\d+)/.exec(b)||[])[1]||400), url, ranges:parseRanges((/unicode-range:\s*([^;]+)/.exec(b)||[])[1])};
+  }).filter(f=>f.url);
+  if (!faces.length) throw new Error('フォント情報を取得できませんでした');
+  return (cssFaceCache[key]=faces);
+}
+const fontBytesCache={};
+// Google の woff2 はそのままだと pdf-lib で字形が空になるため、TTF に戻してから埋め込む
+function fetchBytes(url){ return fontBytesCache[url] || (fontBytesCache[url]=fetch(url).then(r=>{ if(!r.ok) throw new Error('font '+r.status); return r.arrayBuffer(); }).then(async buf=>{
+  const u=new Uint8Array(buf);
+  if (u[0]===0x77&&u[1]===0x4F&&u[2]===0x46&&u[3]===0x32){ await loadScript('woff2'); const dec=await window.WOFF2; return dec(u); }
+  return u;
+}).catch(e=>{ delete fontBytesCache[url]; throw e; })); }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return PDFLib.rgb(((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255); }
+let lastPdf=null;
+function setProg(p,msg){ $('mProg').style.width=Math.round(p*100)+'%'; if (msg) $('mBusyMsg').textContent=msg; }
+
+async function makePdf(){
+  if (!body.value.trim() && !S.title.trim()) return toast('先に文章を入力してください');
+  const M=$('mPdf'); M.classList.add('on'); $('mBusy').classList.remove('hide'); $('mDone').classList.add('hide'); $('mErr').classList.add('hide');
+  setProg(0.05,'ページ数に応じて数秒かかります');
+  try{
+    await runLayout(); const L=LAYOUT; const F=L.F;
+    setProg(0.15,'部品を準備しています…');
+    await Promise.all([loadScript('pdflib'),loadScript('fontkit')]);
+    const {PDFDocument, degrees, setCharacterSpacing, PDFName, PDFHexString, PDFString} = PDFLib;
+    const doc=await PDFDocument.create(); doc.registerFontkit(window.fontkit);
+    setProg(0.25,'字体を読み込んでいます…');
+    let faces=null, fb=null, offline=false;
+    try { faces=await getFaces(S.font); fb = S.font!=='gothic' ? await getFaces('gothic').catch(()=>null) : null; } catch(e){ offline=true; }
+    const weights = faces ? [...new Set(faces.map(f=>f.w))] : [400];
+    const nearW = w => weights.reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a, weights[0]);
+    const pickCache=new Map();
+    function pick(cp, w){
+      const key=cp*2+(w>400?1:0); if (pickCache.has(key)) return pickCache.get(key);
+      let r=null;
+      if (faces){ const ww=nearW(w); r=faces.find(f=>f.w===ww && f.ranges.some(([a,b])=>cp>=a&&cp<=b)) || null;
+        if (!r && fb){ r=fb.find(f=>f.w===(w>400?700:400) && f.ranges.some(([a,b])=>cp>=a&&cp<=b)) || null; } }
+      pickCache.set(key,r); return r;
+    }
+    // テキストを字体の区切りごとに分ける
+    const isTxt=it=>it.k==='t'||it.k==='wm';
+    const needed=new Map();
+    for (const p of L.pages) for (const it of p.items) if (isTxt(it)){
+      const w = (it.b||it.k==='wm')?F.bold:400; const runs=[]; let cur=null;
+      for (const ch of it.s){
+        const cp=ch.codePointAt(0); const face = offline? 'local' : pick(cp,w);
+        if (face && face!=='local') needed.set(face.url, face);
+        if (!cur || cur.face!==face){ cur={face,s:''}; runs.push(cur); }
+        cur.s+=ch;
+      }
+      it.runs=runs;
+    }
+    // フォント取得・埋め込み
+    const emb=new Map(); let done=0; const list=[...needed.values()];
+    if (offline || !list.length){
+      const bytes=await fetchBytes(FALLBACK_TTF); emb.set('local', await doc.embedFont(bytes,{subset:true}));
+    }
+    const queue=list.slice(); const errors=[];
+    await Promise.all(Array.from({length:Math.min(6,queue.length)},async()=>{
+      while (queue.length){ const f=queue.shift();
+        try{ emb.set(f.url, await doc.embedFont(await fetchBytes(f.url),{subset:true,features:{liga:false,kern:false,palt:false}})); }
+        catch(e){ console.warn("font", f.url, e); errors.push(e); }
+        setProg(0.25+0.45*(++done/list.length), `字体を読み込んでいます… ${done}/${list.length}`);
+      }
+    }));
+    if (errors.length && !emb.size) throw new Error('字体（フォント）を取得できませんでした。インターネット接続を確認してください。');
+    let localFont = emb.get('local');
+    const fontOf = face => face==='local' ? localFont : face ? emb.get(face.url) : null;
+    // ベースライン（行の中央に字面を合わせる）
+    const anyFont = fontOf([...needed.values()][0]) || localFont;
+    let asc=0.88, desc=0.12;
+    try { const fk=anyFont.embedder.font; asc=fk.ascent/fk.unitsPerEm; desc=-fk.descent/fk.unitsPerEm; } catch(e){}
+    setProg(0.75,'ページを組み立てています…');
+    const outlines=[];
+    for (let pi=0; pi<L.pages.length; pi++){
+      const P=L.pages[pi]; const page=doc.addPage([L.W,L.H]); const H=L.H;
+      for (const it of P.items){
+        if (it.k==='t'){
+          const base = it.y + it.lh/2 + (asc-desc)*it.size/2;
+          let x=it.x; const col=hexRgb(it.c);
+          if (it.tc) page.pushOperators(setCharacterSpacing(it.tc));
+          for (const r of it.runs){
+            const font=fontOf(r.face); const n=[...r.s].length;
+            if (font){ try{ page.drawText(r.s,{x,y:H-base,size:it.size,font,color:col}); x+=font.widthOfTextAtSize(r.s,it.size)+it.tc*n; continue; }catch(e){} }
+            x+=textWidth(r.s,it.size,F.fam,it.b?F.bold:400)+it.tc*n;
+          }
+          if (it.tc) page.pushOperators(setCharacterSpacing(0));
+        } else if (it.k==='l'){
+          page.drawLine({start:{x:it.x1,y:H-it.y1},end:{x:it.x2,y:H-it.y2},thickness:it.w,color:hexRgb(it.c)});
+        } else if (it.k==='r'){
+          if (it.h>0) page.drawRectangle({x:it.x,y:H-it.y-it.h,width:it.w,height:it.h,color:hexRgb(it.c)});
+        } else if (it.k==='wm'){
+          const a=-it.ang*Math.PI/180, cs=Math.cos(a), sn=Math.sin(a);
+          let total=0; for (const r of it.runs){ const f=fontOf(r.face); total += f? f.widthOfTextAtSize(r.s,it.size) : 0; }
+          const capH=it.size*0.36;
+          let ox=it.cx - cs*total/2 + sn*capH, oy=(H-it.cy) - sn*total/2 - cs*capH;
+          for (const r of it.runs){ const f=fontOf(r.face); if (!f) continue; page.drawText(r.s,{x:ox,y:oy,size:it.size,font:f,color:hexRgb(it.c),opacity:it.op,rotate:degrees(-it.ang)}); const w=f.widthOfTextAtSize(r.s,it.size); ox+=cs*w; oy+=sn*w; }
+        }
+      }
+      for (const h of P.heads) outlines.push({title:h.title,page,y:H-h.y+4});
+      if (pi%5===4) setProg(0.75+0.2*(pi/L.pages.length));
+    }
+    if (S.outline && outlines.length) addOutline(doc, outlines);
+    const name=(S.filename||'document').replace(/[\\/:*?"<>|]/g,'_').replace(/\.pdf$/i,'')+'.pdf';
+    doc.setTitle(S.title.trim()||name.replace(/\.pdf$/,''), {showInWindowTitleBar:true});
+    doc.setCreator('Text2PDF Studio Pro'); doc.setProducer('Text2PDF Studio Pro (pdf-lib)'); doc.setLanguage('ja-JP');
+    if (S.subtitle.trim()) doc.setSubject(S.subtitle.trim());
+    setProg(0.97,'仕上げています…');
+    const bytes=await doc.save();
+    if (lastPdf) URL.revokeObjectURL(lastPdf.url);
+    const blob=new Blob([bytes],{type:'application/pdf'});
+    lastPdf={blob,name,url:URL.createObjectURL(blob)};
+    setProg(1);
+    $('mName').textContent=name; $('mPages').textContent=L.pages.length; $('mSize').textContent= blob.size>1048576 ? (blob.size/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(blob.size/1024))+' KB';
+    $('mShare').classList.toggle('hide', !(navigator.canShare && navigator.canShare({files:[new File([blob],name,{type:'application/pdf'})]})));
+    $('mBusy').classList.add('hide'); $('mDone').classList.remove('hide');
+    $('mNote').textContent = errors.length ? '一部の文字の字体を取得できなかったため、その文字が表示されない場合があります。' : (isIOS ? 'iPhone・iPad では「共有 / ファイルに保存」から「“ファイル”に保存」を選んでください。' : 'ダウンロードが始まらない場合は、下のボタンから保存してください。');
+    if (!isIOS && !/Android/.test(navigator.userAgent)) download();
+  } catch(e){
+    console.error(e);
+    $('mBusy').classList.add('hide'); $('mErr').classList.remove('hide');
+    $('mErrMsg').textContent = e.message || String(e);
+  }
+}
+function addOutline(doc, list){
+  const {PDFName, PDFHexString, PDFNumber, PDFNull} = PDFLib; const ctx=doc.context;
+  const root=ctx.nextRef(); const refs=list.map(()=>ctx.nextRef());
+  list.forEach((o,i)=>{
+    const d=ctx.obj({}); d.set(PDFName.of('Title'),PDFHexString.fromText(o.title)); d.set(PDFName.of('Parent'),root);
+    d.set(PDFName.of('Dest'), ctx.obj([o.page.ref, PDFName.of('XYZ'), PDFNull, PDFNumber.of(Math.round(o.y)), PDFNull]));
+    if (i>0) d.set(PDFName.of('Prev'),refs[i-1]); if (i<list.length-1) d.set(PDFName.of('Next'),refs[i+1]);
+    ctx.assign(refs[i], d);
+  });
+  const r=ctx.obj({}); r.set(PDFName.of('Type'),PDFName.of('Outlines')); r.set(PDFName.of('First'),refs[0]); r.set(PDFName.of('Last'),refs[refs.length-1]); r.set(PDFName.of('Count'),PDFNumber.of(list.length));
+  ctx.assign(root, r);
+  doc.catalog.set(PDFName.of('Outlines'), root);
+  doc.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
+}
+function download(){ if (!lastPdf) return; const a=document.createElement('a'); a.href=lastPdf.url; a.download=lastPdf.name; document.body.appendChild(a); a.click(); a.remove(); }
+$('mDl').onclick=download;
+$('mOpen').onclick=()=>{ if (lastPdf) { const w=window.open(lastPdf.url,'_blank'); if (!w) location.href=lastPdf.url; } };
+$('mShare').onclick=async()=>{ if (!lastPdf) return; try{ await navigator.share({files:[new File([lastPdf.blob],lastPdf.name,{type:'application/pdf'})],title:lastPdf.name}); }catch(e){ if (e.name!=='AbortError') toast('共有できませんでした。「別画面で開く」をお試しください'); } };
+$('mClose').onclick=$('mClose2').onclick=()=>$('mPdf').classList.remove('on');
+$('mPrintAlt').onclick=()=>{ $('mPdf').classList.remove('on'); doPrint(); };
+['btnPdf','btnPdf2','bbPdf'].forEach(id=>$(id).onclick=makePdf);
+
+/* 印刷 */
+async function doPrint(){
+  await runLayout(); const L=LAYOUT;
+  $('printRoot').innerHTML=L.pages.map(p=>pageHTML(L,p)).join('');
+  await document.fonts.ready;
+  setTimeout(()=>window.print(),60);
+}
+$('btnPrint').onclick=doPrint;
+window.addEventListener('afterprint',()=>{ $('printRoot').innerHTML=''; });
+
+/* ====================== 画面切替・ズーム ====================== */
+function setTab(t){ document.body.dataset.tab=t; $('tabEdit').classList.toggle('on',t==='edit'); $('tabPrev').classList.toggle('on',t==='prev'); window.scrollTo({top:0}); if (t==='prev') requestAnimationFrame(renderPreview); $('bbPrev').textContent = t==='prev' ? '✏️ 編集にもどる' : '📄 プレビューを確認'; }
+$('tabEdit').onclick=()=>setTab('edit'); $('tabPrev').onclick=()=>setTab('prev');
+$('bbPrev').onclick=()=>setTab(document.body.dataset.tab==='prev'?'edit':'prev');
+const ZOOMS=[0.5,0.67,0.8,1,1.25,1.5,2];
+$('zIn').onclick=()=>{ zoom=ZOOMS.find(z=>z>zoom+0.001)||zoom; renderPreview(); };
+$('zOut').onclick=()=>{ zoom=[...ZOOMS].reverse().find(z=>z<zoom-0.001)||zoom; renderPreview(); };
+document.addEventListener('keydown',e=>{
+  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); makePdf(); }
+  else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='p'){ e.preventDefault(); doPrint(); }
+  else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='h' && document.activeElement===body){ e.preventDefault(); $('tFind').click(); }
+  else if (e.key==='Escape'){ $('mPdf').classList.remove('on'); $('mImport').classList.remove('on'); }
+});
+
+/* ====================== 開始 ====================== */
+ensureFontCss(S.font); ensureFontCss('gothic');
+syncUI(); updateStats(); runLayout();
+})();
+</script>
+</body>
+</html>

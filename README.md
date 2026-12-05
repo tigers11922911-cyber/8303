@@ -8,6 +8,7 @@
 | ナレジ 朗読カード（単語帳） | [`narreji/`](narreji/) | `/8303/narreji/` |
 | 計画相談データ転記・反映アプリ（PWA） | [`keikaku-soudan/`](keikaku-soudan/) | `/8303/keikaku-soudan/` |
 | 計画相談 様式アプリ | [`keikaku/`](keikaku/) | `/8303/keikaku/` |
+| Text2PDF Studio Pro（文章・Word・PDF → 文字データPDF） | [`text2pdf/`](text2pdf/) | `/8303/text2pdf/` |
 
 📖 GitHubでアプリをネットに公開するしかた（小学生向けマニュアル）：スマホ版 `manual/github.html`／MacBook版 `manual/github-mac.html`
 
@@ -91,3 +92,20 @@
 相談支援従事者初任者研修の提出課題①〜⑨・送付票・同意書・実習報告書を、1回の入力から作るアプリです。Googleドライブの入力フォーム付きPDFに書き込みます。詳しくは [keikaku/CLAUDE.md](keikaku/CLAUDE.md)。
 
 ※ 様式のPDFは claude.ai のアーティファクト経由で Googleドライブから読み込むため、GitHub Pages 版では入力・保存・データの書き出しはできますが、PDFの作成はできません。
+
+---
+
+# Text2PDF Studio Pro（`text2pdf/`）
+
+文章・Word（.docx）・PDF・テキストを読み込んで、**文字データのPDF**（コピー・検索できる）を作るアプリ（`text2pdf/index.html` 単一ファイル）。
+
+- プレビューとPDFは同じ組版エンジンで作るので、画面の見た目どおりにPDFになります（禁則処理・ぶら下げ・両端そろえ・英単語やURLの折り返し）
+- 書き方：`# 大見出し` `## 中見出し` `■ 小見出し` `【見出し】` `・箇条書き` `1. 番号` `> 引用` `---` 区切り線 `[改ページ]` `**太字**`
+- 字体8種（Google Fonts）、デザインプリセット5種（ビジネス・論文・小説・案内・大きな文字）、用紙 A3〜A5/B4/B5/Letter・縦横、2段・3段組み
+- 1ページ目の表題、ヘッダー・フッター・ページ番号（1ページ目は隠す設定あり）、透かし文字、PDFのしおり（見出しから自動）
+- 文章ツール：貼付・戻す・置換（正規表現可）・段落先頭1文字空け・空行を詰める・途中改行を繋げる（右端まで詰まった行だけ）・表記を整える
+- 読み込み：.txt（UTF-8 / Shift_JIS 自動判定）・.md・.docx（見出し・箇条書き・太字・表も）・.pdf（ページ番号の行は除く）。ドラッグ＆ドロップ可
+- 保存：iPhone は「共有 / ファイルに保存」、PCは自動ダウンロード。印刷画面から「PDFとして保存」も可
+- 入力と設定は端末（localStorage）に自動保存
+
+仕組み：PDFは pdf-lib + fontkit（`keikaku/lib` を共用）。Google Fonts の woff2 を `text2pdf/lib/woff2.js`（wawoff2・MIT）で TTF に戻してから、使う文字だけ埋め込みます。Word の読み込みは `text2pdf/lib/mammoth.browser.min.js`（BSD-2）。
