@@ -1031,6 +1031,37 @@ function fetchBytes(url){ return fontBytesCache[url] || (fontBytesCache[url]=fet
   if (u[0]===0x77&&u[1]===0x4F&&u[2]===0x46&&u[3]===0x32){ await loadScript('woff2'); const dec=await window.WOFF2; return dec(u); }
   return u;
 }).catch(e=>{ delete fontBytesCache[url]; throw e; })); }
+// pdf-lib(fontkit) が作る部分フォントは表の位置が4バイト境界からずれることがあり、
+// iPhone・Mac（プレビュー/ファイル）ではその字体の文字が表示されなくなる。表を4バイト境界に並べ直す。
+function alignTTF(src){
+  const u=src instanceof Uint8Array?src:new Uint8Array(src);
+  const dv=new DataView(u.buffer,u.byteOffset,u.byteLength);
+  const n=dv.getUint16(4); const tabs=[];
+  for (let i=0;i<n;i++){ const o=12+i*16; tabs.push({tag:dv.getUint32(o),off:dv.getUint32(o+8),len:dv.getUint32(o+12)}); }
+  tabs.sort((a,b)=>a.tag-b.tag);
+  const pad=x=>(x+3)&~3;
+  let off=12+16*n; for (const t of tabs){ t.noff=off; off+=pad(t.len); }
+  const out=new Uint8Array(off); const ov=new DataView(out.buffer);
+  out.set(u.subarray(0,12),0);
+  let es=0; while ((2<<es)<=n) es++; const sr=(1<<es)*16;
+  ov.setUint16(4,n); ov.setUint16(6,sr); ov.setUint16(8,es); ov.setUint16(10,n*16-sr);
+  const sum=(o,len)=>{ let s=0; for (let i=0;i<pad(len);i+=4) s=(s+ov.getUint32(o+i))>>>0; return s; };
+  const HEAD=0x68656164; let headOff=-1;
+  tabs.forEach((t,i)=>{
+    out.set(u.subarray(t.off,t.off+t.len),t.noff);
+    if (t.tag===HEAD){ headOff=t.noff; ov.setUint32(t.noff+8,0); }
+    const o=12+i*16; ov.setUint32(o,t.tag); ov.setUint32(o+4,sum(t.noff,t.len)); ov.setUint32(o+8,t.noff); ov.setUint32(o+12,t.len);
+  });
+  if (headOff>=0) ov.setUint32(headOff+8,(0xB1B0AFBA-sum(0,off))>>>0);
+  return out;
+}
+function patchSubsetFont(pdfFont){
+  const e=pdfFont && pdfFont.embedder;
+  if (!e || typeof e.serializeFont!=='function' || e.__aligned) return pdfFont;
+  const orig=e.serializeFont.bind(e);
+  e.serializeFont=async()=>{ const b=await orig(); try { return alignTTF(b); } catch(err){ console.warn('align',err); return b; } };
+  e.__aligned=true; return pdfFont;
+}
 function hexRgb(h){ const n=parseInt(h.slice(1),16); return PDFLib.rgb(((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255); }
 let lastPdf=null;
 function setProg(p,msg){ $('mProg').style.width=Math.round(p*100)+'%'; if (msg) $('mBusyMsg').textContent=msg; }
@@ -1074,12 +1105,12 @@ async function makePdf(){
     // フォント取得・埋め込み
     const emb=new Map(); let done=0; const list=[...needed.values()];
     if (offline || !list.length){
-      const bytes=await fetchBytes(FALLBACK_TTF); emb.set('local', await doc.embedFont(bytes,{subset:true}));
+      const bytes=await fetchBytes(FALLBACK_TTF); emb.set('local', patchSubsetFont(await doc.embedFont(bytes,{subset:true})));
     }
     const queue=list.slice(); const errors=[];
     await Promise.all(Array.from({length:Math.min(6,queue.length)},async()=>{
       while (queue.length){ const f=queue.shift();
-        try{ emb.set(f.url, await doc.embedFont(await fetchBytes(f.url),{subset:true,features:{liga:false,kern:false,palt:false}})); }
+        try{ emb.set(f.url, patchSubsetFont(await doc.embedFont(await fetchBytes(f.url),{subset:true,features:{liga:false,kern:false,palt:false}}))); }
         catch(e){ console.warn("font", f.url, e); errors.push(e); }
         setProg(0.25+0.45*(++done/list.length), `字体を読み込んでいます… ${done}/${list.length}`);
       }
