@@ -511,8 +511,15 @@ function emWidth(ch, fam, weight){
 function textWidth(str, size, fam, weight){ let w=0; for (const c of str) w+=emWidth(c,fam,weight); return w*size; }
 
 /* PDFからコピーした文に混ざる「部首の文字（⼩ ⽣ ⽅…）」や互換漢字を、ふつうの漢字に直す */
-const RE_ODDCJK=/[\u2E80-\u2FDF\u31C0-\u31EF\uF900-\uFAFF]|[\u{2F800}-\u{2FA1F}]/gu;
-function fixChars(t){ return t ? t.replace(RE_ODDCJK, c=>c.normalize('NFKC')) : t; }
+// 部首の文字 → ふつうの漢字（Unicode EquivalentUnifiedIdeograph.txt より。⺌→小、⻑→長 など）
+const RADICAL_MAP=(()=>{ const m=new Map(), a=[...'⺁厂⺂乛⺃乚⺄乙⺅亻⺆冂⺇𠘨⺈刀⺉刂⺊卜⺋㔾⺌小⺍小⺎兀⺏尣⺐尢⺑𡯂⺒巳⺓幺⺔彑⺕𫜹⺖忄⺗心⺘扌⺙攵⺛旡⺜日⺝月⺞歺⺟母⺠民⺡氵⺢氺⺣灬⺤爫⺥爫⺦丬⺧牛⺨犭⺩王⺪𤴔⺫目⺬示⺭礻⺮𥫗⺯糹⺰纟⺱罓⺲罒⺳㓁⺴冗⺵𦉫⺶羊⺷𦍌⺸𦍋⺹耂⺺肀⺻聿⺼肉⺽𦥑⺾艹⺿艹⻀艹⻁虎⻂衤⻃覀⻄西⻅见⻆角⻇𧢲⻈讠⻉贝⻊𧾷⻋车⻌辶⻍辶⻎辶⻏邑⻐钅⻑長⻒镸⻓长⻔门⻕𨸏⻖阝⻗雨⻘青⻙韦⻚页⻛风⻜飞⻝食⻞𩙿⻟飠⻠饣⻡𩠐⻢马⻣骨⻤鬼⻥鱼⻦鸟⻧卤⻨麦⻩黄⻪黾⻫斉⻬齐⻭歯⻮齿⻯竜⻰龙⻱龜⻲亀⻳龟⼀一⼁丨⼂丶⼃丿⼄乙⼅亅⼆二⼇亠⼈人⼉儿⼊入⼋八⼌冂⼍冖⼎冫⼏几⼐凵⼑刀⼒力⼓勹⼔匕⼕匚⼖匸⼗十⼘卜⼙卩⼚厂⼛厶⼜又⼝口⼞囗⼟土⼠士⼡夂⼢夊⼣夕⼤大⼥女⼦子⼧宀⼨寸⼩小⼪尢⼫尸⼬屮⼭山⼮巛⼯工⼰己⼱巾⼲干⼳幺⼴广⼵廴⼶廾⼷弋⼸弓⼹彐⼺彡⼻彳⼼心⼽戈⼾戶⼿手⽀支⽁攴⽂文⽃斗⽄斤⽅方⽆无⽇日⽈曰⽉月⽊木⽋欠⽌止⽍歹⽎殳⽏毋⽐比⽑毛⽒氏⽓气⽔水⽕火⽖爪⽗父⽘爻⽙爿⽚片⽛牙⽜牛⽝犬⽞玄⽟玉⽠瓜⽡瓦⽢甘⽣生⽤用⽥田⽦疋⽧疒⽨癶⽩白⽪皮⽫皿⽬目⽭矛⽮矢⽯石⽰示⽱禸⽲禾⽳穴⽴立⽵竹⽶米⽷糸⽸缶⽹网⽺羊⽻羽⽼老⽽而⽾耒⽿耳⾀聿⾁肉⾂臣⾃自⾄至⾅臼⾆舌⾇舛⾈舟⾉艮⾊色⾋艸⾌虍⾍虫⾎血⾏行⾐衣⾑襾⾒見⾓角⾔言⾕谷⾖豆⾗豕⾘豸⾙貝⾚赤⾛走⾜足⾝身⾞車⾟辛⾠辰⾡辵⾢邑⾣酉⾤釆⾥里⾦金⾧長⾨門⾩阜⾪隶⾫隹⾬雨⾭靑⾮非⾯面⾰革⾱韋⾲韭⾳音⾴頁⾵風⾶飛⾷食⾸首⾹香⾺馬⾻骨⾼高⾽髟⾾鬥⾿鬯⿀鬲⿁鬼⿂魚⿃鳥⿄鹵⿅鹿⿆麥⿇麻⿈黃⿉黍⿊黑⿋黹⿌黽⿍鼎⿎鼓⿏鼠⿐鼻⿑齊⿒齒⿓龍⿔龜⿕龠']; for (let i=0;i<a.length;i+=2) m.set(a[i],a[i+1]); return m; })();
+const RE_ODDCJK=/[\u2E80-\u2FDF\uF900-\uFAFF]|[\u{2F800}-\u{2FA1F}]/gu;
+function fixChars(t){ return t ? t.replace(RE_ODDCJK, c=>RADICAL_MAP.get(c)||c.normalize('NFKC')) : t; }
+// 絵文字（⭕️ 👍🏻 👨‍👩‍👧 🇯🇵 1️⃣ など）は1文字としてあつかう
+const EMOJI_SRC='[0-9#*]\\uFE0F?\\u20E3|[\\u{1F1E6}-\\u{1F1FF}]{2}|\\p{Extended_Pictographic}(?:\\uFE0F|\\p{Emoji_Modifier})?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|\\p{Emoji_Modifier})?)*';
+let RE_CLUSTER; try { RE_CLUSTER=new RegExp(EMOJI_SRC+'|[\\s\\S]','gu'); } catch(e){ RE_CLUSTER=/[\s\S]/gu; }
+const clusters = s => s.match(RE_CLUSTER)||[];
+const isMultiCluster = c => [...c].length>1;
 
 /* PDFからコピーした文の「か ら 直 接」のような1文字ずつの空白をつなげる（日本語を含むときだけ） */
 const RE_CJK1=/[\u3001-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uFF01-\uFF60]/;
@@ -596,10 +603,10 @@ function inlineSegs(text, bold=false){
 
 /* ====================== 組版エンジン ====================== */
 function makeUnits(segs, size, F){
-  const units=[]; const re=/[!-~\u00C0-\u024F]+| +|[\s\S]/gu;
+  const units=[]; let re; try { re=new RegExp(EMOJI_SRC+'|[!-~\\u00C0-\\u024F]+| +|[\\s\\S]','gu'); } catch(e){ re=/[!-~\u00C0-\u024F]+| +|[\s\S]/gu; }
   for (const g of segs){
     const wt = g.b?F.bold:400; let m; re.lastIndex=0;
-    while ((m=re.exec(g.s))){ const s=m[0]; units.push({s,b:g.b,sp:s[0]===' ',w:textWidth(s,size,F.fam,wt)}); }
+    while ((m=re.exec(g.s))){ const s=m[0]; units.push({s,b:g.b,sp:s[0]===' ',w: isMultiCluster(s)&&!/^[!-~]+$/.test(s) ? emWidth(s,F.fam,wt)*size : textWidth(s,size,F.fam,wt)}); }
   }
   return units;
 }
@@ -1148,9 +1155,9 @@ async function makePdf(){
     const needed=new Map();
     for (const p of L.pages) for (const it of p.items) if (isTxt(it)){
       const w = (it.b||it.k==='wm')?F.bold:400; const runs=[]; let cur=null;
-      for (const ch of it.s){
-        const cp=ch.codePointAt(0); const face = offline? 'local' : pick(cp,w);
-        if (face && face!=='local') needed.set(face.url, face);
+      for (const ch of clusters(it.s)){
+        const cp=ch.codePointAt(0); const face = isMultiCluster(ch) ? 'raster' : offline? 'local' : pick(cp,w);
+        if (face && face!=='local' && face!=='raster') needed.set(face.url, face);
         if (!cur || cur.face!==face){ cur={face,s:''}; runs.push(cur); }
         cur.s+=ch;
       }
@@ -1177,11 +1184,12 @@ async function makePdf(){
     let needLocal=false;
     for (const p of L.pages) for (const it of p.items) if (it.runs){
       const out=[];
+      let cur=null;
       for (const r of it.runs){
-        const font=fontOf(r.face); let cur=null;
-        for (const ch of r.s){
+        const font=fontOf(r.face);
+        for (const ch of (r.face==='raster'?[r.s]:clusters(r.s))){
           const cp=ch.codePointAt(0);
-          const face = (cp>32 && (!font || !hasG(font,cp))) ? 'local' : r.face;
+          const face = r.face==='raster' ? 'raster' : (cp>32 && (!font || !hasG(font,cp))) ? 'local' : r.face;
           if (face==='local' && r.face!=='local') needLocal=true;
           if (!cur || cur.face!==face){ cur={face,s:''}; out.push(cur); }
           cur.s+=ch;
@@ -1191,6 +1199,28 @@ async function makePdf(){
     }
     if (needLocal && !localFont){
       try { localFont=patchSubsetFont(await doc.embedFont(await fetchBytes(FALLBACK_TTF),{subset:true})); emb.set('local',localFont); } catch(e){ console.warn('fallback font',e); }
+    }
+    // 予備のゴシック体にもない字（絵文字・記号など）は、端末の表示をそのまま画像にして入れる（空白にしない）
+    for (const p of L.pages) for (const it of p.items) if (it.runs){
+      const out=[]; let cur=null;
+      for (const r of it.runs){
+        for (const ch of (r.face==='local'?clusters(r.s):[r.s])){
+          const face = r.face==='local' && (!localFont || (ch.codePointAt(0)>32 && !hasG(localFont,ch.codePointAt(0)))) ? 'raster' : r.face;
+          if (!cur || cur.face!==face){ cur={face,s:''}; out.push(cur); }
+          cur.s+=ch;
+        }
+      }
+      it.runs=out;
+    }
+    const rasterCache=new Map();
+    async function raster(cl, size, color, wt){
+      const key=cl+'|'+size+'|'+color+'|'+wt; if (rasterCache.has(key)) return rasterCache.get(key);
+      const K=8, font=`${wt} ${size*K}px "${F.fam}", "Zen Kaku Gothic New", sans-serif`;
+      const c=document.createElement('canvas'); let g=c.getContext('2d'); g.font=font;
+      const w=Math.max(1,g.measureText(cl).width), h=size*K*1.35;
+      c.width=Math.ceil(w); c.height=Math.ceil(h); g=c.getContext('2d'); g.font=font; g.fillStyle=color; g.textBaseline='middle'; g.fillText(cl,0,h/2);
+      let r; try { r={img:await doc.embedPng(c.toDataURL('image/png')), w:w/K, h:h/K}; } catch(e){ r={img:null,w:w/K,h:h/K}; }
+      rasterCache.set(key,r); return r;
     }
     // ベースライン（行の中央に字面を合わせる）
     const anyFont = fontOf([...needed.values()][0]) || localFont;
@@ -1206,6 +1236,14 @@ async function makePdf(){
           let x=it.x; const col=hexRgb(it.c);
           if (it.tc) page.pushOperators(setCharacterSpacing(it.tc));
           for (const r of it.runs){
+            if (r.face==='raster'){
+              for (const cl of clusters(r.s)){
+                const R=await raster(cl, it.size, it.c, it.b?F.bold:400);
+                if (R.img) page.drawImage(R.img,{x, y:H-(it.y+it.lh/2+R.h/2), width:R.w, height:R.h});
+                x+=R.w+it.tc;
+              }
+              continue;
+            }
             const font=fontOf(r.face); const n=[...r.s].length;
             if (font){ try{ page.drawText(r.s,{x,y:H-base,size:it.size,font,color:col}); x+=font.widthOfTextAtSize(r.s,it.size)+it.tc*n; continue; }catch(e){} }
             x+=textWidth(r.s,it.size,F.fam,it.b?F.bold:400)+it.tc*n;
