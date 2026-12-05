@@ -508,6 +508,10 @@ function emWidth(ch, fam, weight){
 }
 function textWidth(str, size, fam, weight){ let w=0; for (const c of str) w+=emWidth(c,fam,weight); return w*size; }
 
+/* PDFからコピーした文に混ざる「部首の文字（⼩ ⽣ ⽅…）」や互換漢字を、ふつうの漢字に直す */
+const RE_ODDCJK=/[\u2E80-\u2FDF\u31C0-\u31EF\uF900-\uFAFF]|[\u{2F800}-\u{2FA1F}]/gu;
+function fixChars(t){ return t ? t.replace(RE_ODDCJK, c=>c.normalize('NFKC')) : t; }
+
 /* ====================== 文章の解析 ====================== */
 const RE_PB = /^\s*(\[改ページ\]|［改ページ］|<<<改ページ>>>|---\s*改ページ\s*---|\f)\s*$/;
 const RE_HR = /^\s*(-{3,}|ー{3,}|─{3,}|━{3,}|\*{3,}|_{3,}|={3,})\s*$/;
@@ -582,6 +586,7 @@ function breakLines(units, w1, w2, size, F){
 }
 
 function layoutDoc(text){
+  text=fixChars(text);
   const F=FONTS[S.font]; const [pw,ph]=PAPERS[S.paper]||PAPERS.A4;
   const W=(S.orient==='l'?ph:pw)*MM, H=(S.orient==='l'?pw:ph)*MM;
   const m=S.margin*MM, size=S.size, lineH=size*S.lh;
@@ -627,16 +632,16 @@ function layoutDoc(text){
   }
 
   // 表題（1ページ目）
-  if (S.title.trim()){
+  if (fixChars(S.title).trim()){
     const ts=Math.min(28,Math.max(16,size*1.9)), tlh=ts*1.45;
-    const units=makeUnits([{s:S.title.trim(),b:true}], ts, F);
+    const units=makeUnits([{s:fixChars(S.title).trim(),b:true}], ts, F);
     const full=W-2*m;
     breakLines(units, full, full, ts, F).forEach(ln=>{ emit(ln, m, y, ts, tlh, acc, {align:'center',bold:true}); y+=tlh; });
-    pg.heads.push({title:S.title.trim(),y:m,lv:0});
-    if (S.subtitle.trim()){
+    pg.heads.push({title:fixChars(S.title).trim(),y:m,lv:0});
+    if (fixChars(S.subtitle).trim()){
       y+=size*0.2;
       const ss=Math.max(9,size*0.95);
-      const su=makeUnits([{s:S.subtitle.trim(),b:false}], ss, F);
+      const su=makeUnits([{s:fixChars(S.subtitle).trim(),b:false}], ss, F);
       breakLines(su, full, full, ss, F).forEach(ln=>{ emit(ln, m, y, ss, ss*1.5, SUB, {align:'right'}); y+=ss*1.5; });
     }
     y+=size*0.5;
@@ -693,20 +698,20 @@ function layoutDoc(text){
   const pnFmt = n => ({nN:`${n} / ${N}`,page:`Page ${n} of ${N}`,dash:`- ${n} -`,n:`${n}`,jp:`${n}ページ`})[S.pnum]||'';
   pages.forEach((p,i)=>{
     const top=[];
-    if (S.wm.trim()){
-      const ws=Math.min(W,H)*0.13; const ww=textWidth(S.wm.trim(), ws, F.fam, F.bold);
+    if (fixChars(S.wm).trim()){
+      const ws=Math.min(W,H)*0.13; const ww=textWidth(fixChars(S.wm).trim(), ws, F.fam, F.bold);
       const sc=Math.min(1, (Math.hypot(W,H)*0.7)/ww);
-      top.push({k:'wm',s:S.wm.trim(),size:ws*sc,cx:W/2,cy:H/2,w:ww*sc,c:'#000',op:0.08,ang:-Math.atan2(H,W)*180/Math.PI});
+      top.push({k:'wm',s:fixChars(S.wm).trim(),size:ws*sc,cx:W/2,cy:H/2,w:ww*sc,c:'#000',op:0.08,ang:-Math.atan2(H,W)*180/Math.PI});
     }
     p.items = top.concat(p.items);
     const place=(str, align, yy)=>{ const w=textWidth(str,hs,F.fam,400); const x= align==='left'?m: align==='right'?W-m-w : (W-w)/2; p.items.push({k:'t',x,y:yy,lh:hlh,size:hs,b:false,c:SUB,s:str,tc:0}); };
-    if (S.hText.trim() && !(S.hHideFirst && i===0)){
-      const ly=m-hs*0.9; place(S.hText.trim(), S.hAlign, ly-2-hlh);
+    if (fixChars(S.hText).trim() && !(S.hHideFirst && i===0)){
+      const ly=m-hs*0.9; place(fixChars(S.hText).trim(), S.hAlign, ly-2-hlh);
       if (S.hLine) p.items.push({k:'l',x1:m,y1:ly,x2:W-m,y2:ly,w:0.5,c:'#8a909c'});
     }
     const ly=H-m+hs*0.9;
     const pn = (S.pnum!=='none' && !(S.pnumSkipFirst && i===0)) ? pnFmt(i+1) : '';
-    const ft = S.fText.trim();
+    const ft = fixChars(S.fText).trim();
     if (ft || pn){
       if (S.fLine) p.items.push({k:'l',x1:m,y1:ly,x2:W-m,y2:ly,w:0.5,c:'#8a909c'});
       if (ft && pn && S.fAlign===S.pnumPos) place(S.fAlign==='right'?`${ft}　　${pn}`:`${ft}　　${pn}`, S.fAlign, ly+2);
@@ -809,9 +814,14 @@ function setBody(v, msg){
 }
 function onBodyChange(){ updateStats(); saveState(); scheduleLayout(); }
 body.addEventListener('input', ()=>{ snapTyping(); onBodyChange(); });
+body.addEventListener('paste', e=>{
+  const t=e.clipboardData && e.clipboardData.getData('text/plain'); if (!t) return;
+  const f=fixChars(t); if (f===t) return;
+  e.preventDefault(); insertAtCursor(f); toast('コピー元の特殊な漢字（部首の文字）をふつうの漢字に直して貼り付けました',3500);
+});
 $('tUndo').onclick=()=>{ if (!hist.length) return; body.value=hist.pop(); lastSnap=body.value; $('tUndo').disabled=!hist.length; onBodyChange(); toast('ひとつ前に戻しました'); };
 $('tPaste').onclick=async()=>{
-  try { const t=await navigator.clipboard.readText(); if (!t) return toast('クリップボードが空です'); insertAtCursor(t); toast('貼り付けました'); }
+  try { const t=await navigator.clipboard.readText(); if (!t) return toast('クリップボードが空です'); insertAtCursor(fixChars(t)); toast('貼り付けました'); }
   catch(e){ body.focus(); toast('長押し（右クリック）→「ペースト」で貼り付けてください'); }
 };
 function insertAtCursor(t){
@@ -852,6 +862,7 @@ function joinBrokenLines(t){
 }
 $('tNorm').onclick=()=>setBody(normalizeText(body.value),'表記を整えました');
 function normalizeText(t){
+  t=fixChars(t);
   t=t.replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
   t=t.normalize ? t.replace(/[\uFF61-\uFF9F]+/g,s=>s.normalize('NFKC')) : t;
   t=t.replace(/[ \t]+$/gm,'').replace(/\u00A0/g,' ');
@@ -940,7 +951,7 @@ async function importFiles(files){
       else if (ext==='doc'){ throw new Error('古いWord形式（.doc）は読めません。Wordで「.docx」として保存し直してください'); }
       else text=await readTextFile(f);
       if (!firstName) firstName=name.replace(/\.[^.]+$/,'');
-      parts.push(text.replace(/\r\n?/g,'\n').replace(/\n{4,}/g,'\n\n\n').trim());
+      parts.push(fixChars(text).replace(/\r\n?/g,'\n').replace(/\n{4,}/g,'\n\n\n').trim());
     } catch(err){ console.error(err); toast(`${f.name}：${err.message||'読み込めませんでした'}`,5000); return; }
   }
   const text=parts.filter(Boolean).join('\n\n[改ページ]\n\n');
@@ -1118,6 +1129,26 @@ async function makePdf(){
     if (errors.length && !emb.size) throw new Error('字体（フォント）を取得できませんでした。インターネット接続を確認してください。');
     let localFont = emb.get('local');
     const fontOf = face => face==='local' ? localFont : face ? emb.get(face.url) : null;
+    // 字体に字形がない文字は、予備のゴシック体で書く（空白にしない）
+    const hasG=(font,cp)=>{ try{ return font.embedder.font.hasGlyphForCodePoint(cp); }catch(e){ return true; } };
+    let needLocal=false;
+    for (const p of L.pages) for (const it of p.items) if (it.runs){
+      const out=[];
+      for (const r of it.runs){
+        const font=fontOf(r.face); let cur=null;
+        for (const ch of r.s){
+          const cp=ch.codePointAt(0);
+          const face = (cp>32 && (!font || !hasG(font,cp))) ? 'local' : r.face;
+          if (face==='local' && r.face!=='local') needLocal=true;
+          if (!cur || cur.face!==face){ cur={face,s:''}; out.push(cur); }
+          cur.s+=ch;
+        }
+      }
+      it.runs=out;
+    }
+    if (needLocal && !localFont){
+      try { localFont=patchSubsetFont(await doc.embedFont(await fetchBytes(FALLBACK_TTF),{subset:true})); emb.set('local',localFont); } catch(e){ console.warn('fallback font',e); }
+    }
     // ベースライン（行の中央に字面を合わせる）
     const anyFont = fontOf([...needed.values()][0]) || localFont;
     let asc=0.88, desc=0.12;
