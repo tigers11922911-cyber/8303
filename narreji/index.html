@@ -405,7 +405,6 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
       </div>
       <div class="row" id="edit-del-row" hidden>
         <button class="btn danger grow" id="a-del" type="button">このカードを削除</button>
-        <button class="btn danger grow" id="a-del-all" type="button">すべて削除</button>
       </div>
     </div>
     <div class="panel">
@@ -1325,7 +1324,11 @@ function openInStudy(id){
 }
 function confirmRemove(id,after){
   const c=byId(id);if(!c)return;
-  ask(`「${c.f||"（見出しなし）"}」を削除してよろしいですか？`,"削除する",()=>{removeCard(id);after&&after()},true);
+  const name=c.f||"（見出しなし）";
+  ask(`「${name}」を削除してよろしいですか？`,"削除する",()=>{
+    // もう一度だけ確かめる
+    ask(`本当に「${name}」を削除しますか？`,"はい、削除する",()=>{removeCard(id);after&&after()},true);
+  },true);
 }
 function confirmRemoveAll(after){
   const n=liveCards().length;
@@ -1360,11 +1363,10 @@ function startEdit(id){
 function endEdit(){
   editingId=null;
   $("a-f").value="";$("a-b").value="";$("a-y").value="";
-  $("a-c").value=state.opts.lastCat||"";
+  $("a-c").value="";
   $("add-head").textContent="カードを追加";$("a-save").textContent="追加する";$("a-cancel").hidden=true;$("edit-del-row").hidden=true;
 }
 $("a-del").onclick=()=>{if(editingId)confirmRemove(editingId,()=>{endEdit();tab("list")})};
-$("a-del-all").onclick=()=>confirmRemoveAll(()=>{endEdit();tab("list")});
 $("a-cancel").onclick=()=>{endEdit();tab("study")};
 $("a-save").onclick=()=>{
   const f=$("a-f").value.trim(),b=$("a-b").value.replace(/\r/g,"").trim(),c=$("a-c").value.trim(),y=$("a-y").value.trim();
@@ -1386,7 +1388,7 @@ $("a-save").onclick=()=>{
   const nc={id:uid(),f,b,c,ok:false,cr:t,u:t};if(y)nc.y=y;
   state.cards.push(nc);
   save();buildOrder();renderCard();
-  $("a-f").value="";$("a-b").value="";$("a-y").value="";$("a-f").focus();
+  $("a-f").value="";$("a-b").value="";$("a-y").value="";$("a-c").value="";$("a-f").focus();
   toast("追加しました");
 };
 function parseBulk(text){
@@ -1418,7 +1420,7 @@ $("bulk-add").onclick=()=>{
   let t=now();
   for(const it of items){state.cards.push({id:uid(),f:it.f,b:it.b,c,ok:false,cr:t,u:t});t++}
   save();buildOrder();renderCard();
-  $("bulk-text").value="";
+  $("bulk-text").value="";$("bulk-c").value="";
   toast(`${items.length}件のカードを追加しました`);
 };
 
@@ -1650,7 +1652,6 @@ $("pdf-file").onchange=async e=>{
   pdfJob.file=f;pdfJob.buf=await f.arrayBuffer();
   const mb=f.size/1024/1024;
   $("pdf-name").textContent=`${f.name}（${mb<1?Math.max(1,Math.round(f.size/1024))+"KB":mb.toFixed(1)+"MB"}）`;
-  if(!$("pdf-c").value.trim())$("pdf-c").value=state.opts.lastCat||"";
   resetPdfPreview();
   setPdfBusy(false,"カードの作り方をえらんで「読み取る」をおしてください");
   showPdfPanel();
@@ -1722,7 +1723,7 @@ $("pdf-add").onclick=()=>{
   const firstId=uid();
   items.forEach((it,i)=>{state.cards.push({id:i?uid():firstId,f:it.f,b:it.b,c,ok:false,cr:t,u:t});t++});
   save();buildOrder();renderCard();
-  resetPdfPreview();
+  resetPdfPreview();$("pdf-c").value="";
   $("pdf-status").textContent=`${items.length}枚のカードを追加しました`;
   toast(`PDFから${items.length}枚のカードを追加しました`,"学習で見る",()=>openInStudy(firstId));
 };
@@ -2832,7 +2833,7 @@ function renderDict(){
     const ar=document.createElement("span");ar.className="dict-arrow";ar.textContent="→";
     const b=document.createElement("span");b.className="to";b.textContent=x.b||"（読まない）";
     const del=document.createElement("button");del.type="button";del.className="ibtn";del.textContent="削除";del.style.color="var(--danger)";
-    del.onclick=()=>{state.prefs.dict=readingDict().filter(y=>y.a!==x.a);savePrefs();renderDict();toast(`「${x.a}」の読み方を削除しました`)};
+    del.onclick=()=>ask(`「${x.a}」の読み方を削除してよろしいですか？`,"削除する",()=>ask(`本当に「${x.a}」の読み方を削除しますか？`,"はい、削除する",()=>{state.prefs.dict=readingDict().filter(y=>y.a!==x.a);savePrefs();renderDict();toast(`「${x.a}」の読み方を削除しました`)},true),true);
     li.append(a,ar,b,del);ul.append(li);
   });
 }
@@ -3648,8 +3649,8 @@ setInterval(()=>{if(document.visibilityState==="visible"&&syncReady()&&!sync.bus
 function applyRestoredView(){
   view.q=state.opts.q||"";$("q").value=view.q;
   view.lq=state.opts.lq||"";$("lq").value=view.lq;
-  $("a-c").value=state.opts.lastCat||"";
-  $("bulk-c").value=state.opts.lastCat||"";
+  $("a-c").value="";
+  $("bulk-c").value="";
   applyTheme();
   applyFontSize();
   applyTtsOptsUI();
