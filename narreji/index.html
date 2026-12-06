@@ -323,7 +323,7 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
       <select id="cat-filter" aria-label="カテゴリで絞り込む"></select>
       <input type="search" id="q" placeholder="カードを検索" aria-label="カードを検索" autocomplete="off">
     </div>
-    <label class="sort-row"><span>並び順</span><select class="sort-sel" id="sort-study" aria-label="カードの並び順"><option value="old">追加が古い順</option><option value="new">追加が新しい順</option><option value="upd">更新が新しい順</option><option value="az">名前順（あ→ん・A→Z）</option><option value="za">名前順（ん→あ・Z→A）</option><option value="cat">カテゴリ順</option><option value="ng">まだ覚えていない順</option><option value="rand">シャッフル</option></select></label>
+    <label class="sort-row"><span>並び順</span><select class="sort-sel" id="sort-study" aria-label="カードの並び順"><option value="old">追加が古い順</option><option value="new">追加が新しい順</option><option value="upd">更新が新しい順</option><option value="az">名前順（あ→ん・A→Z）</option><option value="za">名前順（ん→あ・Z→A）</option><option value="cat">カテゴリ順</option></select></label>
     <div class="study-meta">
       <span id="study-pos">0 / 0</span>
       <span id="study-progress" hidden></span>
@@ -371,7 +371,7 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
   <!-- 一覧タブ -->
   <section class="tab" id="tab-list" hidden>
     <input type="search" id="lq" placeholder="一覧を検索" aria-label="一覧を検索" autocomplete="off">
-    <label class="sort-row"><span>並び順</span><select class="sort-sel" id="sort-list" aria-label="一覧の並び順"><option value="old">追加が古い順</option><option value="new">追加が新しい順</option><option value="upd">更新が新しい順</option><option value="az">名前順（あ→ん・A→Z）</option><option value="za">名前順（ん→あ・Z→A）</option><option value="cat">カテゴリ順</option><option value="ng">まだ覚えていない順</option><option value="rand">シャッフル</option></select></label>
+    <label class="sort-row"><span>並び順</span><select class="sort-sel" id="sort-list" aria-label="一覧の並び順"><option value="old">追加が古い順</option><option value="new">追加が新しい順</option><option value="upd">更新が新しい順</option><option value="az">名前順（あ→ん・A→Z）</option><option value="za">名前順（ん→あ・Z→A）</option><option value="cat">カテゴリ順</option></select></label>
     <div class="muted small" id="list-count"></div>
     <ul class="list" id="list"></ul>
   </section>
@@ -396,6 +396,10 @@ fieldset.choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--a
       <div class="row">
         <button class="btn ghost grow" id="a-cancel" type="button" hidden>編集をやめる</button>
         <button class="btn primary grow" id="a-save" type="button">追加する</button>
+      </div>
+      <div class="row" id="edit-del-row" hidden>
+        <button class="btn danger grow" id="a-del" type="button">このカードを削除</button>
+        <button class="btn danger grow" id="a-del-all" type="button">すべて削除</button>
       </div>
     </div>
     <div class="panel">
@@ -941,15 +945,10 @@ const categories=()=>[...new Set(liveCards().map(c=>c.c).filter(Boolean))].sort(
 state.opts.studyMask=false;state.opts.onlyNew=false;
 const view={order:[],idx:0,revealed:false,studyMask:false,q:state.opts.q||"",lq:state.opts.lq||""};
 /* 並び順（学習と一覧で同じ設定を使う） */
-const SORTS=["old","new","upd","az","za","cat","ng","rand"];
+const SORTS=["old","new","upd","az","za","cat"];
 function sortMode(){return SORTS.includes(state.opts.sort)?state.opts.sort:"old"}
 const nameOf=c=>String(c.y||c.f||"").trim();
 const jaCmp=(a,b)=>a.localeCompare(b,"ja",{numeric:true,sensitivity:"base"});
-function shufKey(id){
-  let h=2166136261^(state.opts.shufSeed||1);
-  for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619)}
-  return h>>>0;
-}
 function sortCards(list){
   const m=sortMode();
   const byCr=(a,b)=>(a.cr-b.cr)||(a.id<b.id?-1:1);
@@ -959,15 +958,12 @@ function sortCards(list){
     upd:(a,b)=>((b.u||b.cr||0)-(a.u||a.cr||0))||byCr(a,b),
     az:(a,b)=>{const x=nameOf(a),y=nameOf(b);if(!x!==!y)return x?-1:1;return jaCmp(x,y)||byCr(a,b)},
     za:(a,b)=>{const x=nameOf(a),y=nameOf(b);if(!x!==!y)return x?-1:1;return jaCmp(y,x)||byCr(a,b)},
-    cat:(a,b)=>{const x=a.c||"",y=b.c||"";if(!x!==!y)return x?-1:1;return jaCmp(x,y)||byCr(a,b)},
-    ng:(a,b)=>((a.ok?1:0)-(b.ok?1:0))||byCr(a,b),
-    rand:(a,b)=>(shufKey(a.id)-shufKey(b.id))||byCr(a,b)
+    cat:(a,b)=>{const x=a.c||"",y=b.c||"";if(!x!==!y)return x?-1:1;return jaCmp(x,y)||byCr(a,b)}
   }[m];
   return list.sort(cmp);
 }
 function setSort(v,fromUser){
   if(!SORTS.includes(v))v="old";
-  if(v==="rand"&&fromUser)state.opts.shufSeed=(Math.random()*0x7fffffff|0)||1;   // 選ぶたびに混ぜ直す
   state.opts.sort=v;saveOpts();
   document.querySelectorAll(".sort-sel").forEach(s=>s.value=v);
   buildOrder();renderCard();renderList();
@@ -1303,7 +1299,7 @@ function renderList(){
     const act=document.createElement("div");act.className="li-act";
     const ed=document.createElement("button");ed.type="button";ed.className="ibtn";ed.textContent="編集";ed.onclick=()=>startEdit(c.id);
     const del=document.createElement("button");del.type="button";del.className="ibtn";del.textContent="削除";del.style.color="var(--danger)";
-    del.onclick=()=>ask(`「${c.f||"（見出しなし）"}」を削除しますか？`,"削除する",()=>removeCard(c.id),true);
+    del.onclick=()=>confirmRemove(c.id);
     act.append(ed,del);
     li.append(main,act);ul.append(li);
   }
@@ -1320,6 +1316,18 @@ function openInStudy(id){
   view.revealed=false;
   if(i>=0){view.idx=i;state.opts.curId=id;saveOpts()}
   tab("study");renderCard();
+}
+function confirmRemove(id,after){
+  const c=byId(id);if(!c)return;
+  ask(`「${c.f||"（見出しなし）"}」を削除してよろしいですか？`,"削除する",()=>{removeCard(id);after&&after()},true);
+}
+function confirmRemoveAll(after){
+  const n=liveCards().length;
+  if(!n){toast("削除するカードがありません");return}
+  ask(`登録されているすべてのカード（${n}件）を削除してよろしいですか？\n同期している他の端末からも消えます。`,"すべて削除する",()=>{
+    // 念のため、もう一度だけ確かめる
+    ask(`本当に${n}件のカードをすべて削除しますか？`,"はい、すべて削除",()=>{removeAllCards();after&&after()},true);
+  },true);
 }
 function removeCard(id){
   const i=state.cards.findIndex(c=>c.id===id&&!c.del);if(i<0)return;
@@ -1340,15 +1348,17 @@ function startEdit(id){
   const c=byId(id);if(!c)return;
   editingId=id;
   $("a-f").value=c.f;$("a-b").value=c.b;$("a-c").value=c.c;$("a-y").value=c.y||"";
-  $("add-head").textContent="カードを編集";$("a-save").textContent="変更を保存";$("a-cancel").hidden=false;
+  $("add-head").textContent="カードを編集";$("a-save").textContent="変更を保存";$("a-cancel").hidden=false;$("edit-del-row").hidden=false;
   tab("add");
 }
 function endEdit(){
   editingId=null;
   $("a-f").value="";$("a-b").value="";$("a-y").value="";
   $("a-c").value=state.opts.lastCat||"";
-  $("add-head").textContent="カードを追加";$("a-save").textContent="追加する";$("a-cancel").hidden=true;
+  $("add-head").textContent="カードを追加";$("a-save").textContent="追加する";$("a-cancel").hidden=true;$("edit-del-row").hidden=true;
 }
+$("a-del").onclick=()=>{if(editingId)confirmRemove(editingId,()=>{endEdit();tab("list")})};
+$("a-del-all").onclick=()=>confirmRemoveAll(()=>{endEdit();tab("list")});
 $("a-cancel").onclick=()=>{endEdit();tab("study")};
 $("a-save").onclick=()=>{
   const f=$("a-f").value.trim(),b=$("a-b").value.replace(/\r/g,"").trim(),c=$("a-c").value.trim(),y=$("a-y").value.trim();
@@ -3414,10 +3424,7 @@ function importCardsData(data,label){
     }
   });
 }
-$("clear-all-data").onclick=()=>{
-  const n=liveCards().length;
-  if(!n){toast("消去するカードがありません");return}
-  ask(`登録されているすべてのカード（${n}件）を消去しますか？\n同期している他の端末からも消えます。`,"すべて消去する",()=>{
+function removeAllCards(){
     if(tts.active)stopSpeak();
     const t=now();
     state.cards=state.cards.map(c=>c.del?c:{id:c.id,del:1,u:t,cr:c.cr});
@@ -3426,9 +3433,9 @@ $("clear-all-data").onclick=()=>{
     save();
     clearAudioCache();
     buildOrder();renderCard();renderList();
-    toast("すべて消去しました");
-  },true);
-};
+    toast("すべて削除しました");
+}
+$("clear-all-data").onclick=()=>confirmRemoveAll();
 
 /* =========================================================
    同期（Google Apps Script ＋ Googleドライブ）
