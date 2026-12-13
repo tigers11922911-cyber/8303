@@ -1,0 +1,17 @@
+{
+  "name": "計画相談 管理PRO",
+  "short_name": "計画相談PRO",
+  "description": "計画相談支援・障害児相談支援の業務と経営の管理アプリ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2ebe1",
+  "theme_color": "#0f3d7a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -175,7 +175,12 @@ rep(".nav{z-index:5;position:fixed;inset:auto 0 0 0;display:grid;grid-template-c
 rep(".view[hidden]{display:none}\n</style>",
     ".view[hidden]{display:none}\n"
     "@media(max-width:600px){.top{padding:9px 12px;gap:8px}.top .logo{width:30px;height:30px;font-size:16px}.top h1{font-size:16px}.top h1 .pro{display:none}.palDot{width:17px;height:17px}.fy{gap:5px}.nav a{font-size:10px;padding:0 1px}.nav a b{font-size:16px}.fyb .btn{white-space:nowrap;padding-inline:9px}}\n"
-    "@media(max-width:460px){.top{flex-wrap:wrap}.top .brand{flex:1 1 100%}.top .fy{flex:1 1 100%;justify-content:space-between}}\n</style>")
+    "@media(max-width:900px){.top .bsub{display:none}.top .brand{flex:1 1 auto}.top .fy{flex:none}.top .fy>*{flex:none}.top select{min-width:7.5em}}\n"
+    "@media(max-width:560px){.top{flex-wrap:wrap}.top .brand{flex:1 1 100%}.top .fy{flex:1 1 100%;justify-content:space-between}}\n</style>")
+
+# ---------------------------------------------------------------- 10. iPad 幅の見出し（色ボタンとボタンが重なる）
+rep("@media(max-width:600px){.lawBtn span,.prtBtn span{display:none}.fy>label{display:none}}",
+    "@media(max-width:900px){.lawBtn span,.prtBtn span{display:none}.fy>label{display:none}}")
 
 open(dst, 'w', encoding='utf-8').write(head + sep + bundle)
 print('ok', len(head + sep + bundle))
