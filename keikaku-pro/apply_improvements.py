@@ -182,5 +182,9 @@ rep(".view[hidden]{display:none}\n</style>",
 rep("@media(max-width:600px){.lawBtn span,.prtBtn span{display:none}.fy>label{display:none}}",
     "@media(max-width:900px){.lawBtn span,.prtBtn span{display:none}.fy>label{display:none}}")
 
+# ---------------------------------------------------------------- 11. 利用者の詳細画面から「まとめ入力」を開く
+rep('data-ftab="ichiran">様式①〜⑧（HTML/PDF）</button>',
+    'data-ftab="ichiran">様式①〜⑧（HTML/PDF）</button><button type="button" class="btn pri" data-a="forms" data-id="${esc(id)}" data-ftab="master" title="全部の項目を1画面で入力（入力した内容は様式①〜⑧・計画案・会議録などに反映）">✏️ まとめ入力</button>')
+
 open(dst, 'w', encoding='utf-8').write(head + sep + bundle)
 print('ok', len(head + sep + bundle))
