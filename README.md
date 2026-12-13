@@ -9,6 +9,7 @@
 | 計画相談データ転記・反映アプリ（PWA） | [`keikaku-soudan/`](keikaku-soudan/) | `/8303/keikaku-soudan/` |
 | 計画相談 様式アプリ | [`keikaku/`](keikaku/) | `/8303/keikaku/` |
 | Text2PDF Studio Pro（文章・Word・PDF → 文字データPDF） | [`text2pdf/`](text2pdf/) | `/8303/text2pdf/` |
+| 計画相談 管理PRO（改善スクリプト・評価レポート。アプリ本体は非公開） | [`keikaku-pro/`](keikaku-pro/) | — |
 
 📖 GitHubでアプリをネットに公開するしかた（小学生向けマニュアル）：スマホ版 `manual/github.html`／MacBook版 `manual/github-mac.html`
 
