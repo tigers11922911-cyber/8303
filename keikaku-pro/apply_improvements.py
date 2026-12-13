@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """計画相談 管理PRO（外側アプリ）に法令・報酬の修正と機能改善を当てる。
 使い方: python3 -I apply_improvements.py <入力html> <出力html>
-埋め込みバンドル（最終の <script type=application/json>）には触れない。"""
+埋め込みバンドル（最終の <script type=application/json>）は、中の様式アプリ（core.html）だけを直す（14）。"""
+import base64
+import gzip
+import json
 import sys
 
 src, dst = sys.argv[1], sys.argv[2]
@@ -185,6 +188,211 @@ rep("@media(max-width:600px){.lawBtn span,.prtBtn span{display:none}.fy>label{di
 # ---------------------------------------------------------------- 11. 利用者の詳細画面から「まとめ入力」を開く
 rep('data-ftab="ichiran">様式①〜⑧（HTML/PDF）</button>',
     'data-ftab="ichiran">様式①〜⑧（HTML/PDF）</button><button type="button" class="btn pri" data-a="forms" data-id="${esc(id)}" data-ftab="master" title="全部の項目を1画面で入力（入力した内容は様式①〜⑧・計画案・会議録などに反映）">✏️ まとめ入力</button>')
+
+# ---------------------------------------------------------------- 12. サービスをプルダウンで選ぶ（一覧にないものは「その他」で手入力）
+rep("""function svRow(n){return`<div class="svr"><input class="svn" list="svcDL" value="${esc(n||'')}" placeholder="サービス名を選ぶ・入力" autocomplete="off"><span class="svp"></span><button type="button" class="svx" data-a="delsvc" aria-label="このサービスを削除">×</button></div>`}""",
+    """function svRow(n){n=typeof n==='string'?n.trim():'';const known=SVA.includes(n)||SVC.includes(n);const o=x=>`<option value="${esc(x)}"${x===n?' selected':''}>${esc(x)}</option>`;
+  return`<div class="svr"><select class="svn" aria-label="サービス"><option value="">サービスを選ぶ</option>${n&&!known?`<optgroup label="今の登録（一覧にない名前）"><option value="${esc(n)}" selected>${esc(n)}</option></optgroup>`:''}<optgroup label="障害福祉サービス・地域相談支援（者）">${SVA.map(o).join('')}</optgroup><optgroup label="障害児通所支援（児）">${SVC.map(o).join('')}</optgroup><option value="__other__">その他（一覧にないサービスを入力）</option></select><span class="svp"></span><button type="button" class="svx" data-a="delsvc" aria-label="このサービスを削除">×</button></div>`}""")
+rep("  if(e.target.name==='city'||e.target.name==='area'||e.target.name==='freq'||e.target.name==='isNew'||e.target.name==='careDup'||e.target.name==='kind'||e.target.name==='status'||e.target.classList.contains('svn')){formAuto(true);return}",
+    "  if(e.target.classList.contains('svn')&&e.target.value==='__other__'){const inp=document.createElement('input');inp.className='svn';inp.type='text';inp.placeholder='サービス名を入力';inp.autocomplete='off';e.target.replaceWith(inp);inp.focus();formAuto(true);return}\n"
+    "  if(e.target.name==='city'||e.target.name==='area'||e.target.name==='freq'||e.target.name==='isNew'||e.target.name==='careDup'||e.target.name==='kind'||e.target.name==='status'||e.target.classList.contains('svn')){formAuto(true);return}")
+
+# ---------------------------------------------------------------- 13. まとめ入力の「台帳」ブロック：メイン側で台帳の項目を読み書きする
+# 計算（終期・特別地域・区分・サービスの最長期間・法令ヒント）はメイン側だけで行い、様式アプリには結果を渡す
+LEDGER_JS = r"""
+// ---- まとめ入力（様式アプリ）の「台帳」ブロック用：台帳の項目を渡す・受け取る ----
+function ledgerTerm(c){const mo=c.start&&c.end?(mk(c.end)-mk(c.start)+(c.start.endsWith('-01')?1:0)):12;return mo>0?mo:12}
+function ledgerDesc(id){const c=S.clients.find(x=>x.id===id);if(!c)return null;
+  const term=!c.start?12:ledgerTerm(c),city=c.city||'常陸大宮市',ar=SPA[city],st=c.start||'',O=(v,l)=>[String(v),l];
+  const a=ageRef(c.birth||'',st||null),gfy=grad18FY(c.birth||''),inHigh3=a===18&&gfy!=null&&gfy>=curFY,ag=c.birth?ages(c.birth):null;
+  const sp=ar==='ALL'?['対象',city+'は全域が中山間地域等']:Array.isArray(ar)?(spaOn(city,c.area||'')?['対象',(c.area||'')+'（'+spaCat(city,c.area||'')+'）']:['対象外','住んでいる地区が一覧にあれば選んでください']):['対象外',city+'には中山間地域等がありません'];
+  const svs=svList(c);
+  const F=[
+    {k:'seiKana',l:'ふりがな（せい）',t:'text',v:c.seiKana||'',ph:'ひらがなのみ'},
+    {k:'meiKana',l:'ふりがな（めい）',t:'text',v:c.meiKana||'',ph:'ひらがなのみ'},
+    {k:'sei',l:'名字',t:'text',v:c.sei??c.name??''},
+    {k:'mei',l:'名前',t:'text',v:c.mei||''},
+    {k:'certNo',l:'受給者証番号（任意）',t:'text',v:c.certNo||'',ph:'10桁など',im:'numeric'},
+    {k:'shienKubun',l:'障害支援区分',t:'sel',v:c.shienKubun||'',opts:[O('','未設定'),...SHIEN_KUBUN.map(x=>O(x,x))]},
+    {k:'staffName',l:'担当相談支援専門員（任意）',t:'text',v:c.staffName||'',list:staffList(),ph:'担当者名を選択または入力'},
+    {k:'birth',l:'生年月日',t:'date',v:c.birth||'',note:ag?`満${ag.n}歳（年度内に${ag.e}歳）`:''},
+    {k:'kind',l:'区分（18歳到達年度末まで児の継続可）',t:'sel',v:c.kind||'者',opts:[O('者','者（計画相談）'),O('児','児（障害児相談）')],note:a!=null?`${st?'開始日':'今日'}の時点で${a}歳${inHigh3?'（18歳到達年度末まで児の継続可）':a<18?'（18歳未満）':'（18歳以上）'}。生年月日・開始日を変えると自動で決まります`:'生年月日を入れると自動で決まります'},
+    {k:'city',l:'支給決定を受けている市町村',t:'sel',v:city,opts:[...CITIES.map(x=>O(x,x)),O('その他','その他（県外など）')]},
+    Array.isArray(ar)?{k:'area',l:'特別地域の地区（平成21年告示第176号）',t:'sel',v:c.area||'',opts:[O('','対象の地区ではない（対象外）'),...ar.map(x=>O(x,x+'（'+spaCat(city,x)+'）'))],note:'特別地域：'+sp[0]+'　'+sp[1]}
+      :{k:'area',l:'特別地域（市町村から自動・平成21年告示第176号）',t:'info',v:sp[0],note:sp[1]},
+    {k:'term',l:'支給期間',t:'sel',v:String(term),opts:[O(1,'1か月（就労選択支援）'),O(3,'3か月'),O(6,'6か月'),O(12,'1年（通常）'),O(36,'3年（施設入所・生介等）'),...([1,3,6,12,36].includes(term)?[]:[O(term,term+'か月（今の期間）')])]},
+    {k:'freq',l:'モニタリング頻度（施行規則第6条の16）',t:'sel',v:String(+c.freq||6),opts:[O(1,'毎月（新規当初3か月・集中）'),O(2,'2か月ごと'),O(3,'3か月ごと'),O(6,'6か月ごと（在宅標準）'),O(12,'12か月ごと（年1回・施設入所標準）')]},
+    {k:'start',l:'支給決定期間の開始日',t:'date',v:st,note:c.end?'終期：〜'+jd(c.end)+'（開始日と支給期間から自動）':'終期は、開始日と支給期間から自動で決まります'},
+    {k:'isNew',l:'新規の利用者',t:'sel',v:c.isNew?'1':'0',opts:[O(1,'はい（初回加算あり）'),O(0,'いいえ（継続）')]},
+    {k:'status',l:'状態',t:'sel',v:c.status||'利用中',opts:[O('利用中','利用中'),O('終了','終了')]},
+    {k:'careDup',l:'介護保険の居宅介護支援と一体提供（重複減算・者のみ）',t:'sel',v:String(+c.careDup||0),opts:[O(0,'なし（通常の計画相談）'),O(1,'重複減算Ⅰ（要介護1・2：計画-582／モ-633単位）'),O(2,'重複減算Ⅱ（要介護3〜5：計画-894／モ-945単位）')],w:1},
+    {k:'services',l:'サービス（右は支給決定の最長期間・自動）',t:'svc',v:svs,per:svs.map(n=>{const m=svMonths(n);return[m===36?'3年':m===12?'1年':m+'か月',st?'〜'+eraS(endOf(st,m)):'開始日待ち']}),groups:[['障害福祉サービス・地域相談支援（者）',SVA],['障害児通所支援（児）',SVC]],w:1},
+    {k:'note',l:'備考',t:'text',v:c.note||'',w:1}
+  ];
+  return{id,name:dname(c),fields:F,hints:clientLawFlags(c).map(x=>({b:x.badge,m:x.msg,warn:x.type==='a18'||x.type==='a65'}))}}
+// 1項目ずつ台帳へ書き込む（利用者の編集画面の「保存」と同じ決まりで直す）。だめなときは理由を返す
+function ledgerSet(id,k,v){const c=S.clients.find(x=>x.id===id);if(!c)return'この利用者は台帳にありません';
+  const s=x=>String(x==null?'':x).trim(),iso=x=>/^\d{4}-\d{2}-\d{2}$/.test(x);
+  const autoKind=()=>{const a=ageRef(c.birth||'',c.start||null);if(a==null)return;const gfy=grad18FY(c.birth);if(!(a===18&&gfy!=null&&gfy>=curFY))c.kind=a<18?'児':'者'};
+  if(c.sei==null)c.sei=c.name||'';
+  switch(k){
+    case'seiKana':case'meiKana':{const r=toHira(s(v));if(!KANA_OK.test(r))return'ふりがなは、ひらがなだけで入れてください（漢字・英字・数字は入れられません）';c[k]=cleanKana(r);break}
+    case'sei':if(!s(v))return'名字は空にできません';c.sei=s(v);break;
+    case'mei':c.mei=s(v);break;
+    case'certNo':case'staffName':case'note':c[k]=s(v);break;
+    case'shienKubun':if(v&&!SHIEN_KUBUN.includes(v))return'障害支援区分を一覧から選んでください';c.shienKubun=v||'';break;
+    case'birth':if(v&&!iso(v))return'生年月日の形が正しくありません';c.birth=v||'';autoKind();break;
+    case'kind':if(v!=='者'&&v!=='児')return'区分を選んでください';c.kind=v;break;
+    case'city':if(!CITIES.includes(v)&&v!=='その他')return'市町村を一覧から選んでください';c.city=v;c.area='';c.special=spaOn(v,'');break;
+    case'area':{const ar=SPA[c.city];if(v&&!(Array.isArray(ar)&&ar.includes(v)))return'地区を一覧から選んでください';c.area=v||'';c.special=spaOn(c.city,c.area);break}
+    case'term':{const n=+v;if(!c.start)return'先に支給決定期間の開始日を入れてください';if(!n||n<1||n>36)return'支給期間を選んでください';c.end=endOf(c.start,n);break}
+    case'start':{if(!iso(v))return'支給決定期間の開始日は空にできません';const n=c.start?ledgerTerm(c):12;c.start=v;c.end=endOf(v,n);autoKind();break}
+    case'freq':{const n=+v;if(![1,2,3,6,12].includes(n))return'モニタリング頻度を選んでください';c.freq=n;break}
+    case'isNew':c.isNew=String(v)==='1';break;
+    case'status':if(v!=='利用中'&&v!=='終了')return'状態を選んでください';c.status=v;break;
+    case'careDup':{const n=+v;if(![0,1,2].includes(n))return'重複減算を選んでください';c.careDup=n;break}
+    case'services':{const a=(Array.isArray(v)?v:[]).map(s).filter(Boolean).map(x=>x.replace(/[・、,]/g,' ').trim()).filter(Boolean);c.services=[...new Set(a)];c.service=c.services.join('・');break}
+    default:return'この項目はここでは変えられません'}
+  c.name=(s(c.sei)+' '+s(c.mei)).trim();delete c.sample;return''}
+"""
+rep('function formsClientsPayload(){', LEDGER_JS.strip() + '\nfunction formsClientsPayload(){')
+rep("""  }else if(m.type==='KS_OPEN_MAIN'){""",
+    """  }else if(m.type==='KS_LEDGER_GET'||m.type==='KS_LEDGER_SET'){
+    const fr=$('#formsFrame');if(!fr||e.source!==fr.contentWindow)return;
+    const pl=m.payload||{};let err='';
+    if(m.type==='KS_LEDGER_SET'){try{err=ledgerSet(pl.clientId,pl.k,pl.v)}catch(x){err='保存できませんでした（'+(x&&x.message||x)+'）'}if(!err){skipFormsPush=true;save();render();skipFormsPush=false}}
+    let desc=null;try{desc=ledgerDesc(pl.clientId)}catch(x){err=err||'台帳の内容を読み込めませんでした'}
+    try{fr.contentWindow.postMessage({type:'KS_LEDGER',payload:{clientId:pl.clientId,desc,client:formsClientsPayload().find(x=>x.id===pl.clientId)||null,settings:S.settings,err,k:pl.k||'',set:m.type==='KS_LEDGER_SET'}},'*')}catch(x){}
+  }else if(m.type==='KS_OPEN_MAIN'){""")
+
+# ---------------------------------------------------------------- 14. 様式アプリのまとめ入力に「台帳」ブロック（請求・管理の項目）を足す
+bpos = bundle.find('</script>')
+assert bpos > 0
+bjson = json.loads(bundle[:bpos])
+core = gzip.decompress(base64.b64decode(bjson['core.html'])).decode('utf-8')
+
+def crep(old, new):
+    global core
+    n = core.count(old)
+    if n != 1:
+        raise SystemExit(f'core: expected 1 match, found {n}: {old[:90]!r}')
+    core = core.replace(old, new)
+
+crep("""    ['kihon', '共通', '基本情報',""",
+     """    ...(IN_MAIN ? [['daicho', '請求', '台帳', '受給者証・支給決定期間・サービス・状態など（請求・予定の計算に使う台帳の項目）', ldgHTML]] : []),
+    ['kihon', '共通', '基本情報',""")
+CORE_LDG = r"""
+// ---- まとめ入力：台帳（請求・管理）の項目。値と計算はメイン管理アプリが持ち、変えるとすぐ台帳へ保存する ----
+var LDG = {}, LDG_PEND = {}, ldgMsg = { cid: '', text: '', err: false };
+document.head.insertAdjacentHTML('beforeend', '<style>.ldg-svr{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}.ldg-svr select,.ldg-svr input{flex:1 1 auto;min-width:0}.ldg-svp{flex:none;min-width:88px;padding:4px 8px;border-radius:8px;background:var(--sunk);font-size:12px;line-height:1.35;display:flex;flex-direction:column;justify-content:center}.ldg-svr .btn{flex:none}.ldg-info{padding:6px 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}#ldgMsg:empty{display:none}#ldgMsg.ok{color:var(--accent);font-weight:700}.ldg-hints{margin-top:10px;display:grid;gap:4px}</style>');
+function ldgReq(cid) { if (!IN_MAIN || !cid || LDG_PEND[cid]) return; LDG_PEND[cid] = 1; postToMain('KS_LEDGER_GET', { clientId: cid }); }
+function ldgOpts(opts, v) { return opts.map(o => `<option value="${esc(o[0])}"${String(o[0]) === String(v) ? ' selected' : ''}>${esc(o[1])}</option>`).join(''); }
+function ldgSvRow(n, per, groups) {
+  n = String(n || '').trim();
+  const known = groups.some(g => g[1].includes(n)), o = x => `<option value="${esc(x)}"${x === n ? ' selected' : ''}>${esc(x)}</option>`;
+  const sel = `<select data-ld="svc" aria-label="サービス"><option value="">サービスを選ぶ</option>${n && !known ? `<optgroup label="今の登録（一覧にない名前）"><option value="${esc(n)}" selected>${esc(n)}</option></optgroup>` : ''}${groups.map(g => `<optgroup label="${esc(g[0])}">${g[1].map(o).join('')}</optgroup>`).join('')}<option value="__other__">その他（一覧にないサービスを入力）</option></select>`;
+  return `<div class="ldg-svr">${sel}<span class="ldg-svp">${per ? `<b>${esc(per[0])}</b><small>${esc(per[1])}</small>` : '<small>—</small>'}</span><button type="button" class="btn small" data-ldact="svdel" aria-label="このサービスを削除">×</button></div>`;
+}
+function ldgField(f) {
+  const id = 'ld-' + f.k, cls = f.w ? ' wide' : '', note = f.note ? `<span class="hint">${esc(f.note)}</span>` : '', lab = `<label for="${id}">${esc(f.l)}</label>`;
+  if (f.t === 'info') return `<div class="f${cls}"><span class="lab">${esc(f.l)}</span><div class="ldg-info"><b>${esc(f.v)}</b>${note}</div></div>`;
+  if (f.t === 'sel') return `<div class="f${cls}">${lab}<select id="${id}" data-ld="${f.k}">${ldgOpts(f.opts, f.v)}</select>${note}</div>`;
+  if (f.t === 'date') return `<div class="f${cls}">${lab}<input type="date" id="${id}" data-ld="${f.k}" value="${esc(f.v)}" min="1900-01-01" max="2100-12-31">${note}</div>`;
+  if (f.t === 'svc') return `<div class="f${cls}"><span class="lab">${esc(f.l)}</span><div id="ldgSvc">${(f.v.length ? f.v : ['']).map((n, i) => ldgSvRow(n, f.per[i], f.groups)).join('')}</div><div class="row"><button type="button" class="btn small" data-ldact="svadd">＋ サービスを追加</button></div>${note}</div>`;
+  const dl = f.list && f.list.length ? `<datalist id="${id}-dl">${f.list.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : '';
+  return `<div class="f${cls}">${lab}<input type="text" id="${id}" data-ld="${f.k}" value="${esc(f.v)}"${f.ph ? ` placeholder="${esc(f.ph)}"` : ''}${f.im ? ` inputmode="${f.im}"` : ''}${dl ? ` list="${id}-dl"` : ''} autocomplete="off">${dl}${note}</div>`;
+}
+function ldgInner(L, cid) {
+  const m = ldgMsg.cid === cid ? ldgMsg : { text: '', err: false };
+  const hints = L.hints && L.hints.length ? `<div class="ldg-hints">${L.hints.map(h => `<p class="note${h.warn ? ' warn' : ''}">⚖ <b>${esc(h.b)}</b>：${esc(h.m)}</p>`).join('')}</div>` : '';
+  return `<header><h2>台帳（請求・管理）：${esc(L.name)}</h2></header><p class="lead">利用者の台帳と同じ項目です。ここで変えると、すぐ台帳に保存され、請求・予定の計算に使われます（「確定する」を押さなくても保存されます）。</p><p class="note${m.err ? ' warn' : m.text ? ' ok' : ''}" id="ldgMsg" role="status">${esc(m.text)}</p><div class="fields">${L.fields.map(ldgField).join('')}</div>${hints}`;
+}
+function ldgHTML() {
+  const cs = cur();
+  if (!cs || !cs.clientId) return '<section class="card"><p class="note">台帳の項目は、メイン管理アプリの利用者のシートを開いているときに入力できます。</p></section>';
+  const L = LDG[cs.clientId];
+  if (!L) { ldgReq(cs.clientId); return `<section class="card" id="ldgBox" data-cid="${esc(cs.clientId)}"><p class="note">台帳の内容を読み込んでいます…</p></section>`; }
+  return `<section class="card" id="ldgBox" data-cid="${esc(cs.clientId)}">${ldgInner(L, cs.clientId)}</section>`;
+}
+function ldgFocusKey() {
+  const a = document.activeElement; if (!a || !a.closest || a === document.body) return null;
+  if (a.closest('#ldgBox')) { if (a.dataset.ld === 'svc') return { svc: [...document.querySelectorAll('#ldgBox [data-ld="svc"]')].indexOf(a) }; if (a.dataset.ld) return { ld: a.dataset.ld }; return null; }
+  return a.id ? { id: a.id } : null;
+}
+function ldgFocusRestore(fk) {
+  if (!fk) return;
+  const t = fk.svc != null ? document.querySelectorAll('#ldgBox [data-ld="svc"]')[fk.svc] : fk.ld ? document.querySelector(`#ldgBox [data-ld="${fk.ld}"]`) : document.getElementById(fk.id);
+  if (t && t !== document.activeElement) try { t.focus({ preventScroll: true }); } catch (e) { }
+}
+function ldgPaint(cid) { const box = document.getElementById('ldgBox'); if (!box || box.dataset.cid !== cid || !LDG[cid]) return; const fk = ldgFocusKey(); box.innerHTML = ldgInner(LDG[cid], cid); ldgFocusRestore(fk); }
+function ldgSend(cid, k, v) {
+  ldgMsg = { cid, text: '保存しています…', err: false };
+  const m = document.getElementById('ldgMsg'); if (m) { m.textContent = ldgMsg.text; m.className = 'note'; }
+  postToMain('KS_LEDGER_SET', { clientId: cid, k, v });
+}
+function ldgSvcValues() { return [...document.querySelectorAll('#ldgSvc [data-ld="svc"]')].map(x => x.value.trim()).filter(x => x && x !== '__other__'); }
+// 台帳ブロックの入力は、様式の「未確定の変更」に数えない（ほかの入力処理へ渡さない）
+['input', 'change'].forEach(type => document.addEventListener(type, e => {
+  const el = e.target; if (!el || !el.closest || !el.closest('#ldgBox')) return;
+  e.stopPropagation();
+  const k = el.dataset && el.dataset.ld, cid = el.closest('#ldgBox').dataset.cid;
+  if (type === 'input' || !k || !cid) return;
+  if (k === 'svc') {
+    if (el.value === '__other__') { const inp = document.createElement('input'); inp.type = 'text'; inp.dataset.ld = 'svc'; inp.placeholder = 'サービス名を入力'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'サービス名'); el.replaceWith(inp); inp.focus(); return; }
+    ldgSend(cid, 'services', ldgSvcValues()); return;
+  }
+  ldgSend(cid, k, el.value);
+}, true));
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#ldgBox [data-ldact]'); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  const cid = b.closest('#ldgBox').dataset.cid, L = LDG[cid];
+  if (b.dataset.ldact === 'svadd') {
+    const f = L && L.fields.find(x => x.k === 'services'), wrap = document.getElementById('ldgSvc');
+    if (f && wrap) { wrap.insertAdjacentHTML('beforeend', ldgSvRow('', null, f.groups)); const s = wrap.lastElementChild.querySelector('select'); if (s) s.focus(); }
+  } else if (b.dataset.ldact === 'svdel') {
+    const row = b.closest('.ldg-svr'), inp = row && row.querySelector('[data-ld="svc"]'), had = inp && inp.value.trim();
+    if (row) row.remove();
+    if (had && had !== '__other__') ldgSend(cid, 'services', ldgSvcValues());
+    else if (!document.querySelector('#ldgSvc .ldg-svr')) ldgPaint(cid);
+  }
+}, true);
+window.addEventListener('message', e => {
+  const msg = e.data; if (!IN_MAIN || !msg || typeof msg !== 'object' || e.source !== window.parent) return;
+  if (msg.type === 'KS_LEDGER') {
+    const pl = msg.payload || {}, cid = pl.clientId; if (!cid) return;
+    delete LDG_PEND[cid];
+    if (pl.desc) LDG[cid] = pl.desc; else delete LDG[cid];
+    if (pl.set) ldgMsg = { cid, text: pl.err ? '⚠ ' + pl.err : '✓ 台帳に保存しました', err: !!pl.err };
+    else if (pl.err) ldgMsg = { cid, text: '⚠ ' + pl.err, err: true };
+    const cs = S.cases.find(c => c.clientId === cid);
+    if (pl.set && !pl.err && pl.client && cs) {
+      // 台帳の値（氏名・生年月日・市町村・区分・頻度・開始年月・サービス）を、様式の入力にも反映する
+      const before = JSON.stringify(cs.data), wasUnsaved = unsaved;
+      applyMainClientToCase(cs, pl.client, pl.settings || {});
+      if (JSON.stringify(cs.data) !== before) {
+        if (wasUnsaved && snap && cs.id === S.cur) { const sc = JSON.parse(snap); applyMainClientToCase(sc, pl.client, pl.settings || {}); snap = JSON.stringify(sc); }
+        persistS();
+        if (!wasUnsaved) postToMain('KS_COMMIT', { cases: S.cases, cur: S.cur, tab: S.tab, tplMap: S.tplMap || {}, stampOff: !!S.stampOff, outMode: S.outMode || 'pdf', reason: 'ledger' });
+        if (S.tab === 'master' && cs.id === S.cur) {
+          const y = window.scrollY, fk = ldgFocusKey();
+          renderAll(); if (!wasUnsaved) takeSnap();
+          window.scrollTo(0, y); ldgFocusRestore(fk);
+          return;
+        }
+      }
+    }
+    ldgPaint(cid);
+  } else if (msg.type === 'KS_INIT_SYNC' || msg.type === 'KS_NAVIGATE') {
+    // メイン側で台帳が変わったかもしれないので、読み直す
+    Object.keys(LDG).forEach(k => delete LDG[k]);
+    if (S && S.tab === 'master') { const c = cur(); if (c && c.clientId && document.getElementById('ldgBox')) ldgReq(c.clientId); }
+  }
+});
+"""
+crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
+bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
+bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]
 
 open(dst, 'w', encoding='utf-8').write(head + sep + bundle)
 print('ok', len(head + sep + bundle))
