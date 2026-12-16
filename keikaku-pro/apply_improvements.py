@@ -217,6 +217,55 @@ function kpiGo(v){
 $('#kpis').addEventListener('click',e=>{const k=e.target.closest('[data-kgo]');if(k)kpiGo(k.dataset.kgo)});
 $('#kpis').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const k=e.target.closest('[data-kgo]');if(k){e.preventDefault();kpiGo(k.dataset.kgo)}});""")
 
+# ---------------------------------------------------------------- 16. 試算：どこに・いつ・いくら払うか（会社の税金・社会保険・役員の手取り）
+# 計算と画面の中身は tax_section.js（税金＆手取りシミュレーターと同じ式）。売上は年度の売上見込みを使う
+import os
+TAX_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tax_section.js'), encoding='utf-8').read()
+TAX_CSS = r"""<style>
+.txJump{margin:0 0 12px}
+#txSec{scroll-margin-top:110px}
+#txBox{display:grid;gap:12px;margin-bottom:22px}
+.txSet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:var(--sh)}
+.txSet>summary,.txSet2>summary{cursor:pointer;font-weight:800;padding:4px 0;color:var(--ink)}
+.txSet2{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.txSet2>summary{font-size:13px;color:var(--sub)}
+.txGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 14px;margin:8px 0}
+.txGrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.txGrid input,.txGrid select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:600}
+.txGrid input[inputmode]{text-align:right}.txGrid small{font-weight:500;font-size:11.5px;color:var(--sub)}
+.txGrid label.txChk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}.txChk input{min-height:0;width:20px;height:20px}
+.txPre{font-size:12.5px;font-weight:700;color:var(--ink);background:var(--priSoft);border-radius:10px;padding:8px 12px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
+.txHero{background:linear-gradient(135deg,#0f766e,#1e293b);color:#fff;border-radius:18px;padding:14px;display:grid;gap:10px}
+.txHeroH{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:12.5px;color:#ccfbf1}.txHeroH b{color:#fff;font-size:15px}
+.txTwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.txTwo{grid-template-columns:1fr}}
+.txCol{background:rgba(255,255,255,.1);border-radius:14px;padding:12px;display:grid;gap:6px;align-content:start}
+.txColT{margin:0;font-size:17px;font-weight:800}.txBig{margin:0;font-size:clamp(22px,3.6vw,30px);font-weight:800;line-height:1.1}.txSub{margin:0;font-size:12.5px;color:#ccfbf1}
+.txLine{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;margin-top:4px}.txLine b{font-size:14.5px}.txLine small{grid-column:2/4;font-size:11.5px;color:#ccfbf1}
+.txPay{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 5px;border-radius:6px;font-size:11px;font-weight:800;color:#fff}.txPay.pm{background:#14b8a6}.txPay.py{background:#7c3aed}.txPay.py2{background:#d97706}
+.txLeg{margin:0;font-size:11.5px;color:#ccfbf1}
+.txCard{background:var(--card);border:2px solid color-mix(in srgb,var(--tc) 35%,var(--line));border-radius:18px;padding:12px;display:grid;gap:10px}
+.txCardH{display:flex;gap:10px;align-items:center}.txIc{font-size:30px;line-height:1}.txCardH small{display:block;font-size:11px;font-weight:800;color:var(--tc)}.txCardH b{display:block;font-size:17px}.txCardH small.addr{color:var(--sub);font-weight:500}
+.txCardB{background:color-mix(in srgb,var(--tc) 6%,transparent);border-radius:14px;padding:10px;display:grid;gap:8px}
+.txWho{margin:0 0 6px;text-align:center;font-size:12.5px;font-weight:800;border-radius:8px;padding:4px}.txWho.c{background:#ccfbf1;color:#115e59}.txWho.p{background:#dbeafe;color:#1e40af}
+.txItem{background:var(--card);border-radius:12px;padding:9px 11px;display:grid;gap:2px;margin-bottom:6px}.txItem>small{color:var(--sub);font-size:11.5px}.txItem p{margin:0;font-size:13.5px}.txItem u{text-decoration-color:#fbbf24;text-decoration-thickness:2px}
+.txItem .txAmt{font-size:19px;font-weight:800}.txAmt span{font-size:12.5px;font-weight:600;color:var(--sub)}.txItem.none{background:transparent;border:1px dashed var(--line);color:var(--sub);font-size:12px}
+.txWarn{margin:0;font-size:12px;font-weight:700;color:#b45309}
+.txCal{display:grid;gap:6px}.txCalM{display:flex;gap:10px;background:var(--plane);border-radius:12px;padding:8px 10px}.txCalM.big{background:color-mix(in srgb,#7c3aed 9%,var(--card));border:1px solid color-mix(in srgb,#7c3aed 30%,transparent)}
+.txCalL{flex:none;width:64px;text-align:center}.txCalL b{display:block;font-size:19px}.txCalL b small{font-size:12px}.txCalL>small{font-size:11px;color:var(--sub)}
+.txCalE{flex:1;display:grid;gap:2px;font-size:12.5px;min-width:0}.txCalE>div{display:flex;justify-content:space-between;gap:8px}.txCalE i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.txOk,.txNg{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6}.txOk{background:#ecfdf5}.txOk b{color:#047857}.txNg{background:#fffbeb}.txNg>b{color:#92400e}.txOk p{margin:2px 0 0}.txNg ul{margin:4px 0;padding-left:20px}
+.txRows{background:var(--card);border-radius:10px;padding:6px 10px;display:grid;gap:3px}.txRow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}.txRow span{color:var(--sub)}.txRow b{text-align:right}
+:root[data-theme="dark"] .txOk,:root[data-theme="dark"] .txNg{color:#1f2937}
+@media print{.txSet{display:none}}
+</style>
+"""
+rep('<section class="view" id="v-advice" hidden>', TAX_CSS + '<section class="view" id="v-advice" hidden>')
+rep('  <div id="advHero"></div>\n',
+    '  <div id="advHero"></div>\n  <p class="txJump"><button type="button" class="btn sm" data-txjump="1">💴 税金・社会保険の支払い（どこに・いつ・いくら）へ</button></p>\n')
+rep('<div class="advCards" id="advList"></div>\n</section>',
+    '<div class="advCards" id="advList"></div>\n  <h2 class="sec" id="txSec">💴 どこに・いつ・いくら払うか（会社の税金・社会保険）</h2>\n  <div id="txBox"></div>\n</section>')
+rep('renderAdvice(R);', 'renderAdvice(R);if(typeof renderTax===\'function\')renderTax(R);')
+rep('\nfunction save(){', '\n' + TAX_JS.strip() + "\ndocument.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-txjump]')){const h=$('#txSec');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}});\nfunction save(){")
+
 # ---------------------------------------------------------------- 13. まとめ入力の「台帳」ブロック：メイン側で台帳の項目を読み書きする
 # 計算（終期・特別地域・区分・サービスの最長期間・法令ヒント）はメイン側だけで行い、様式アプリには結果を渡す
 LEDGER_JS = r"""
