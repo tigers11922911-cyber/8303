@@ -219,6 +219,9 @@ main{max-width:1600px;margin:0 auto;padding:18px max(3.5vw,14px) 28px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
 @media(max-width:920px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;box-shadow:var(--sh);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+.kpi[data-kgo]{cursor:pointer;transition:transform .12s,box-shadow .15s,border-color .15s;-webkit-tap-highlight-color:transparent}.kpi[data-kgo]:hover{border-color:color-mix(in srgb,var(--pri) 45%,var(--line))}.kpi[data-kgo]:active{transform:scale(.985)}.kpi[data-kgo]:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+.kpi[data-kgo]::after{content:'›';position:absolute;right:14px;top:9px;font-size:22px;font-weight:700;line-height:1;opacity:.45}
+#v-home h2.sec{scroll-margin-top:110px}.panel.kgoFlash{animation:kgoFlash 1.6s ease}@keyframes kgoFlash{0%,60%{box-shadow:0 0 0 3px var(--pri)}100%{box-shadow:var(--sh)}}
 .kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--ka,var(--pri))}
 .kpi .l{font-size:12.5px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:6px}
 .kpi .v{font-size:clamp(20px,3.2vw,28px);font-weight:800;line-height:1.15;letter-spacing:-.01em}
@@ -1423,22 +1426,22 @@ function renderHome(R){
   const ovrCnt=R.cols.filter(c=>c.n2>0).length;
   const maxTori=Math.max(0,...R.cols.map(c=>c.tori));
   $('#kpis').innerHTML=`
-    <div class="kpi main">
+    <div class="kpi main" data-kgo="all" role="button" tabindex="0" title="押すと年度の金額の内訳が開きます" aria-label="${fyl(st.fy)}の売上見込みの内訳を開く">
       <div class="l">${fyl(st.fy)} 売上見込み</div>
       <div class="v num">${yen(R.total)}</div>
       <div class="sub"><span class="pill">年間 ${TALL}件</span><span>${st.tier==='std'?'通常区分':tier.name}${ts?`・体制+${ts}単位`:''}</span></div>
     </div>
-    <div class="kpi k-mo">
+    <div class="kpi k-mo" data-kgo="${nowCol?nowCol.M:'bars'}" role="button" tabindex="0" title="${nowCol?'押すと今月の金額の内訳が開きます':'押すと月別の表へ移ります'}" aria-label="${nowCol?'今月の見込みの内訳を開く':'月別の売上見込みの表へ移る'}">
       <div class="l">${nowCol?`今月（${ml(nowCol.M)}）の見込み`:'月平均の売上見込み'}</div>
       <div class="v num">${yen(nowCol?nowCol.y:R.total/12)}</div>
       <div class="sub">${nowCol?`<span class="pill m">モ ${nowCol.m}</span><span class="pill u">更 ${nowCol.u}</span><span class="pill n">新 ${nowCol.n}</span>`:`<span class="pill">モ${TM}・更${TU}・新${TN}</span>`}</div>
     </div>
-    <div class="kpi k-us">
+    <div class="kpi k-us" data-kgo="people" role="button" tabindex="0" title="押すと台帳（利用者の一覧）へ移ります" aria-label="台帳（利用者の一覧）へ移る">
       <div class="l">利用中の利用者</div>
       <div class="v num">${actList.length}<small style="font-size:.58em;font-weight:700;margin-left:2px">人</small></div>
       <div class="sub">${kb('者')} <b>${actA}人</b>　${kb('児')} <b>${actC}人</b></div>
     </div>
-    <div class="kpi k-av">
+    <div class="kpi k-av" data-kgo="bars" role="button" tabindex="0" title="押すと月別の件数の表へ移ります" aria-label="月別の売上見込みと件数の表へ移る">
       <div class="l">月平均の件数</div>
       <div class="v num">${(TALL/12).toFixed(1)}<small style="font-size:.55em;font-weight:700;margin-left:2px">件/月</small></div>
       <div class="sub">${ovrCnt?`<span class="pill w">逓減(Ⅱ) ${ovrCnt}か月（最大${maxTori.toFixed(1)}件/人）</span>`:maxTori>=35?`<span class="pill">最大 ${maxTori.toFixed(1)}件/人（40件接近）</span>`:`<span class="pill ok">全月（Ⅰ）対象（最大${maxTori.toFixed(1)}件/人）</span>`}</div>
@@ -2508,6 +2511,12 @@ function breakdown(sel){
 const askBk=v=>ask('内訳に進みますか？',`<p>${v==='all'?fyl(S.settings.fy)+'全体':lab(+v)}の金額の内訳を開きます。</p>`,'進む',()=>breakdown(v));
 $('#bars').addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(b)askBk(b.dataset.mm)});
 $('#bars').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest('[data-mm]');if(b){e.preventDefault();askBk(b.dataset.mm)}});
+function kpiGo(v){
+  if(v==='people'){location.hash='#people';return}
+  if(v==='bars'){const sw=$('#swp'),h=sw&&sw.previousElementSibling,pn=$('#bars').closest('.panel');(h||sw).scrollIntoView({behavior:'smooth',block:'start'});if(pn){pn.classList.remove('kgoFlash');void pn.offsetWidth;pn.classList.add('kgoFlash')}return}
+  breakdown(v)}
+$('#kpis').addEventListener('click',e=>{const k=e.target.closest('[data-kgo]');if(k)kpiGo(k.dataset.kgo)});
+$('#kpis').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const k=e.target.closest('[data-kgo]');if(k){e.preventDefault();kpiGo(k.dataset.kgo)}});
 $('#sheet').addEventListener('click',e=>{const cp=e.target.closest('[data-cp]');if(cp){askLedger(cp.dataset.cp);return}});
 $('#sheet').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
