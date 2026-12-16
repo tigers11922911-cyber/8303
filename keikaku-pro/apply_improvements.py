@@ -197,6 +197,26 @@ rep("  if(e.target.name==='city'||e.target.name==='area'||e.target.name==='freq'
     "  if(e.target.classList.contains('svn')&&e.target.value==='__other__'){const inp=document.createElement('input');inp.className='svn';inp.type='text';inp.placeholder='サービス名を入力';inp.autocomplete='off';e.target.replaceWith(inp);inp.focus();formAuto(true);return}\n"
     "  if(e.target.name==='city'||e.target.name==='area'||e.target.name==='freq'||e.target.name==='isNew'||e.target.name==='careDup'||e.target.name==='kind'||e.target.name==='status'||e.target.classList.contains('svn')){formAuto(true);return}")
 
+# ---------------------------------------------------------------- 15. まとめ画面の4つの数字（カード）を押すと、その中身へ移る
+# 売上見込み→年度の内訳、今月の見込み→今月の内訳、利用中の利用者→台帳、月平均の件数→月別の表
+rep('<div class="kpi main">',
+    '<div class="kpi main" data-kgo="all" role="button" tabindex="0" title="押すと年度の金額の内訳が開きます" aria-label="${fyl(st.fy)}の売上見込みの内訳を開く">')
+rep('<div class="kpi k-mo">',
+    '<div class="kpi k-mo" data-kgo="${nowCol?nowCol.M:\'bars\'}" role="button" tabindex="0" title="${nowCol?\'押すと今月の金額の内訳が開きます\':\'押すと月別の表へ移ります\'}" aria-label="${nowCol?\'今月の見込みの内訳を開く\':\'月別の売上見込みの表へ移る\'}">')
+rep('<div class="kpi k-us">',
+    '<div class="kpi k-us" data-kgo="people" role="button" tabindex="0" title="押すと台帳（利用者の一覧）へ移ります" aria-label="台帳（利用者の一覧）へ移る">')
+rep('<div class="kpi k-av">',
+    '<div class="kpi k-av" data-kgo="bars" role="button" tabindex="0" title="押すと月別の件数の表へ移ります" aria-label="月別の売上見込みと件数の表へ移る">')
+rep(".kpi::before{", ".kpi[data-kgo]{cursor:pointer;transition:transform .12s,box-shadow .15s,border-color .15s;-webkit-tap-highlight-color:transparent}.kpi[data-kgo]:hover{border-color:color-mix(in srgb,var(--pri) 45%,var(--line))}.kpi[data-kgo]:active{transform:scale(.985)}.kpi[data-kgo]:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}\n.kpi[data-kgo]::after{content:'›';position:absolute;right:14px;top:9px;font-size:22px;font-weight:700;line-height:1;opacity:.45}\n#v-home h2.sec{scroll-margin-top:110px}.panel.kgoFlash{animation:kgoFlash 1.6s ease}@keyframes kgoFlash{0%,60%{box-shadow:0 0 0 3px var(--pri)}100%{box-shadow:var(--sh)}}\n.kpi::before{")
+rep("""$('#bars').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest('[data-mm]');if(b){e.preventDefault();askBk(b.dataset.mm)}});""",
+    """$('#bars').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest('[data-mm]');if(b){e.preventDefault();askBk(b.dataset.mm)}});
+function kpiGo(v){
+  if(v==='people'){location.hash='#people';return}
+  if(v==='bars'){const sw=$('#swp'),h=sw&&sw.previousElementSibling,pn=$('#bars').closest('.panel');(h||sw).scrollIntoView({behavior:'smooth',block:'start'});if(pn){pn.classList.remove('kgoFlash');void pn.offsetWidth;pn.classList.add('kgoFlash')}return}
+  breakdown(v)}
+$('#kpis').addEventListener('click',e=>{const k=e.target.closest('[data-kgo]');if(k)kpiGo(k.dataset.kgo)});
+$('#kpis').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const k=e.target.closest('[data-kgo]');if(k){e.preventDefault();kpiGo(k.dataset.kgo)}});""")
+
 # ---------------------------------------------------------------- 13. まとめ入力の「台帳」ブロック：メイン側で台帳の項目を読み書きする
 # 計算（終期・特別地域・区分・サービスの最長期間・法令ヒント）はメイン側だけで行い、様式アプリには結果を渡す
 LEDGER_JS = r"""
