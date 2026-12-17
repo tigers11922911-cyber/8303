@@ -234,6 +234,8 @@ TAX_CSS = r"""<style>
 .txPLbig{margin:2px 0 8px;font-size:30px;font-weight:900;color:#0f766e;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.txPLbig.neg{color:#dc2626}.txPLbig small{font-size:13px;font-weight:700;color:var(--sub)}
 .txPLt{display:grid;gap:2px;font-size:13px}.txPLr{display:flex;justify-content:space-between;gap:10px;padding:3px 2px}.txPLr span{color:var(--sub)}.txPLr.sum{border-top:1px solid var(--line);font-weight:800}.txPLr.sum span{color:var(--ink)}.txPLr.fin{border-top:2px solid #0d9488;font-weight:900;font-size:14.5px}.txPLr.fin span{color:var(--ink)}.txPLr.fin b{color:#0f766e}.txPLr.fin.neg b{color:#dc2626}
 .txPLn{margin:8px 0 0;font-size:11.5px;color:var(--sub)}
+.hcItem.txHc{cursor:pointer;background:rgb(255 255 255/.2);border-color:rgb(255 255 255/.45);font-size:12.5px;padding:6px 12px}.txHc .hcVals b{font-size:15px}.txHc .hcVals b.neg{color:#fecaca}.txHc small{opacity:.85}.txHc::after{content:"›";font-weight:900;margin-left:2px}
+.txPLbadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#fef08a;color:#713f12;font-size:11px;font-weight:800;vertical-align:middle}
 .txGrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--sub)}
 .txGrid input,.txGrid select{width:100%;min-width:0;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:600}
 .txGrid input[inputmode]{text-align:right}.txGrid small{font-weight:500;font-size:11.5px;color:var(--sub)}
@@ -269,6 +271,13 @@ rep('  <div id="advHero"></div>\n',
 rep('<div class="advCards" id="advList"></div>\n</section>',
     '<div class="advCards" id="advList"></div>\n  <h2 class="sec" id="txSec">💴 どこに・いつ・いくら払うか（会社の税金・社会保険）</h2>\n  <div id="txBox"></div>\n</section>')
 rep('renderAdvice(R);', 'renderAdvice(R);if(typeof renderTax===\'function\')renderTax(R);')
+# 受入試算（何月にあと何人）の増収を、税金・利益の計算と上の色つきの欄に反映
+rep('const planRevTotal=R.total+SS.addRev;',
+    "const planRevTotal=R.total+SS.addRev;txSimAdd=SS.addRev;txSimPeople=addPeople;const txHc=typeof txHeroItem==='function'?txHeroItem(R,SS.addRev,addPeople):'';")
+rep('（+${yen(SS.addRev)}）`:\'\'}</b></span></div></div>`;',
+    '（+${yen(SS.addRev)}）`:\'\'}</b></span></div>${txHc}</div>`;')
+rep('if(rstEl)rstEl.hidden=!SS.active;',
+    "if(rstEl)rstEl.hidden=!SS.active;if(typeof renderTax==='function')renderTax();")
 rep('\nfunction save(){', '\n' + TAX_JS.strip() + "\ndocument.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-txjump]')){const h=$('#txSec');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}});\nfunction save(){")
 
 # ---------------------------------------------------------------- 13. まとめ入力の「台帳」ブロック：メイン側で台帳の項目を読み書きする
