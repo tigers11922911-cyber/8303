@@ -42,10 +42,10 @@ function txCalc(R,add){if(add==null)add=txSimAdd;add=Math.max(0,Math.round(+add|
 // 試算の上の欄に出す「収支」と「税金・社会保険の一覧」（受入試算をしているときは現在と計画）
 function txHeroPanel(R,add,people){const c0=txCalc(R,0),c=add>0?txCalc(R,add):c0,t=c.t,o=t.office,ho=t.homeOffice,tk=!!t.tokurei,fe=+t.fyEnd||3,dueM=(fe+1)%12+1,sim=add>0;
   const Y=v=>(v<0?'▲':'')+Math.round(Math.abs(v)).toLocaleString('ja-JP')+'円',a0=c0.profit-c0.ct.total,a1=c.profit-c.ct.total;
-  const D=v=>v<0?'−'+Math.round(-v).toLocaleString('ja-JP')+'円':Y(v);   // 差し引く行は「−」、利益のマイナスは「▲」
-  const r=(k,v0,v1,cls,d)=>{const f=d?D:Y,ng=v=>!d&&v<0?' neg':'';return`<tr${cls?` class="${cls}"`:''}><td>${k}</td>${sim?`<td class="num${ng(v0)}">${f(v0)}</td><td class="num add${ng(v1)}">${f(v1)}</td>`:`<td class="num${ng(v1)}">${f(v1)}</td>`}</tr>`};
+  const H=x=>`<tr class="hd"><td colspan="${sim?3:2}">${x}</td></tr>`;   // 収入・支出の見出し行
+  const r=(k,v0,v1,cls)=>{const f=Y,ng=v=>v<0?' neg':'';return`<tr${cls?` class="${cls}"`:''}><td>${k}</td>${sim?`<td class="num${ng(v0)}">${f(v0)}</td><td class="num add${ng(v1)}">${f(v1)}</td>`:`<td class="num${ng(v1)}">${f(v1)}</td>`}</tr>`};
   const pl=`<div><div class="ahTxH"><span>💰 収支（年間・見込み）</span><button type="button" data-txjump="1">くわしく ›</button></div><table class="ahSumTbl"><thead><tr><th>項目</th>${sim?'<th>現在</th><th>計画</th>':'<th>金額</th>'}</tr></thead><tbody>
-    ${r('年間見込み報酬',c0.rev,c.rev)}${r('経費',-c0.exp,-c.exp,'',1)}${r('役員報酬',-c0.salY,-c.salY,'',1)}${r('会社の社会保険',-c0.siC,-c.siC,'',1)}${r('税金を払う前の利益',c0.profit,c.profit,'tot')}${r('法人税・県税・市税',-c0.ct.total,-c.ct.total,'',1)}${r('税金を払ったあとの利益',a0,a1,'fin')}</tbody></table>
+    ${H('【収入】')}${r('年間見込み報酬',c0.rev,c.rev)}${H('【支出】')}${r('経費',c0.exp,c.exp)}${r('役員報酬',c0.salY,c.salY)}${r('会社の社会保険',c0.siC,c.siC)}${r('支出合計',c0.exp+c0.salY+c0.siC,c.exp+c.salY+c.siC,'tot')}${H('【差引】')}${r('収支差額（税金を払う前の利益）',c0.profit,c.profit)}${r('法人税・県税・市税',c0.ct.total,c.ct.total)}${r('税金を払ったあとの利益',a0,a1,'fin')}</tbody></table>
     ${!+t.sal&&!+t.expM?'<p class="ahTxN">※ 経費・役員報酬が未入力です（「くわしく」から入力）</p>':''}</div>`;
   const due=`${dueM}月末`,mon=tk?'年2回':'毎月10日';
   const tr=(k,who,when,v,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${k}<small>${esc(who)}</small></td><td>${when}</td><td class="num">${Y(v)}</td></tr>`;
@@ -136,7 +136,7 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
   const pl=(k,v,cls)=>`<div class="txPLr${cls?' '+cls:''}"><span>${k}</span><b class="num">${v}</b></div>`;
   return`<div class="txTop"><section class="txPL"><p class="txPLh">🏢 ${esc(fyl(c.fy))}の会社の利益（見込み・税金を払ったあと）${c.add?'<span class="txPLbadge">受入試算を反映中</span>':''}</p>
     <p class="txPLbig num${after<0?' neg':''}">${neg(after)}<small>月平均 ${neg(after/12)}</small></p>
-    <div class="txPLt">${pl('年間見込み報酬（いまの利用者）',txY(c.base))}${c.add?pl(`＋ 受入試算の増収（あと${txSimPeople}人）`,txY(c.add),'sim'):''}${c.other?pl('＋ 給付費以外の収入',txY(c.other)):''}${pl('− 経費',txY(c.exp))}${pl('− 役員報酬',txY(c.salY))}${pl('− 会社の社会保険',txY(c.siC))}${pl('＝ 税金を払う前の利益',neg(c.profit),'sum')}${pl(`− 法人税・県税・市税（${dueText}に払う）`,txY(c.ct.total))}${pl('＝ 税金を払ったあとの利益',neg(after),after<0?'fin neg':'fin')}</div>
+    <div class="txPLt">${pl('【収入】','','hd')}${pl('年間見込み報酬（いまの利用者）',txY(c.base))}${c.add?pl(`受入試算の増収（あと${txSimPeople}人）`,txY(c.add),'sim'):''}${c.other?pl('給付費以外の収入',txY(c.other)):''}${pl('収入合計',txY(c.rev),'sum')}${pl('【支出】','','hd')}${pl('経費',txY(c.exp))}${pl('役員報酬',txY(c.salY))}${pl('会社の社会保険',txY(c.siC))}${pl('支出合計',txY(c.exp+c.salY+c.siC),'sum')}${pl('収支差額（税金を払う前の利益）',neg(c.profit),'sum')}${pl(`法人税・県税・市税（${dueText}に払う）`,txY(c.ct.total))}${pl('税金を払ったあとの利益',neg(after),after<0?'fin neg':'fin')}</div>
     <p class="txPLn">${c.profit<0?'赤字でも県民税・市民税の均等割はかかります。':`利益にかかる税金の割合は ${c.profit>0?(c.ct.total/c.profit*100).toFixed(1):'0'}%（均等割を含む）。`}${after<0?'この金額だけ会社のお金が減る目安です（運転資金に気をつけてください）。':'これが会社に残るお金（内部留保）の目安です。'}売上は、この年度（4月〜3月）の請求済みの月とこれからの予定を合わせた年間見込み報酬です${c.add?'。上の「何月にあと何人受入れできる？」で足した人の分も入っています':''}。</p></section>
   <section class="txHero"><div class="txHeroH"><span>1年間に払うお金（税金＋社会保険）</span><span>合計 <b class="num">${txY(cT+pT)}</b>（月平均 <b class="num">${txY((cT+pT)/12)}</b>）</span></div>
     <div class="txTwo">${col('🏢','会社が払う',comp,cT)}${col('👤','個人が払う',per,pT)}</div>
