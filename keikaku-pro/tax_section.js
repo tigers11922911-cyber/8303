@@ -3,7 +3,7 @@
 // 売上は、この年度の売上見込み（給付費）を使う。計画相談支援の報酬は消費税が非課税。
 const TX_OFFICES={
   '常陸大宮市':{zeimusho:'太田税務署',zeimushoAddr:'常陸太田市金井町3662',kenzei:'常陸太田県税事務所',kenzeiAddr:'常陸太田市山下町4119',nenkin:'水戸北年金事務所',nenkinAddr:'水戸市大町2-3-32',yakusho:'常陸大宮市役所',cityRate:6.0,cityKinto:50000,src:'常陸大宮市税条例（法人税割6.0%）・市の案内（均等割 資本金等1千万円以下・従業者50人以下 5万円）'},
-  '那珂市':{zeimusho:'太田税務署',zeimushoAddr:'常陸太田市金井町3662',kenzei:'常陸太田県税事務所',kenzeiAddr:'常陸太田市山下町4119',nenkin:'水戸北年金事務所',nenkinAddr:'水戸市大町2-3-32',yakusho:'那珂市役所',cityRate:8.4,cityKinto:60000,src:'税金＆手取りシミュレーターと同じ値（市の税率は要確認）'},
+  '那珂市':{zeimusho:'太田税務署',zeimushoAddr:'常陸太田市金井町3662',kenzei:'常陸太田県税事務所',kenzeiAddr:'常陸太田市山下町4119',nenkin:'水戸北年金事務所',nenkinAddr:'水戸市大町2-3-32',yakusho:'那珂市役所',cityRate:8.4,cityKinto:60000,src:'那珂市の案内（法人税割8.4%、令和元年10月1日以後に開始する事業年度から）・総務省 令和6年度 税率一覧表（均等割 資本金等1千万円以下・従業者50人以下 6万円）'},
   '水戸市':{zeimusho:'水戸税務署',zeimushoAddr:'水戸市北見町1-17',kenzei:'水戸県税事務所',kenzeiAddr:'水戸市柵町1-3-1',nenkin:'水戸北年金事務所または水戸南年金事務所（町名で決まります）',nenkinAddr:'',yakusho:'水戸市役所',cityRate:8.4,cityKinto:60000,src:'税金＆手取りシミュレーターと同じ値（市の税率は要確認）'}
 };
 const TX_DEF={corpType:'llc',city:'常陸大宮市',homeCity:'常陸大宮市',fyEnd:3,sal:0,age40:true,expM:0,otherY:0,tokurei:false,office:null,homeOffice:null};
