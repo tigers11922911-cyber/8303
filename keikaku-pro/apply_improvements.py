@@ -241,6 +241,8 @@ TAX_CSS = r"""<style>
 .ahTx .ahSumTbl td{white-space:normal}.ahTx .ahSumTbl td small{display:block;font-size:10.5px;font-weight:600;opacity:.8}.ahTx .ahSumTbl td.neg{color:#fecaca}.ahTx .ahSumTbl tr.fin td{border-top:1px solid rgb(255 255 255/.4);border-bottom:0;font-size:13px;color:#fff}.ahTx .ahSumTbl tr.fin td.add{color:#fde047}
 .ahTxN{margin:4px 0 0;font-size:11px;color:rgb(255 255 255/.85)}
 .advHeroBot{grid-template-columns:1fr}
+.cal tr.calSim td{background:color-mix(in srgb,#facc15 10%,var(--card))}.cal tr.calSim td:first-child{background:color-mix(in srgb,#facc15 16%,var(--card))}.cal tr.calSim .simDot{outline:2px dashed #ca8a04;outline-offset:1px;opacity:.9}.cal .simN{display:block;font-size:10.5px;font-weight:800;color:#ca8a04;line-height:1.1}
+.cal tr.calSimHd td{background:color-mix(in srgb,#facc15 22%,var(--card));font-size:12.5px;font-weight:800;color:var(--ink);text-align:left;padding:6px 10px;position:static}.cal tr.calSimTot td{background:color-mix(in srgb,#facc15 14%,var(--card))}.cal tr.calSimTot td small{display:block;font-size:10.5px;color:#a16207}
 .txPLbadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#fef08a;color:#713f12;font-size:11px;font-weight:800;vertical-align:middle}
 .txGrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--sub)}
 .txGrid input,.txGrid select{width:100%;min-width:0;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:600}
@@ -286,7 +288,31 @@ rep('const planRevTotal=R.total+SS.addRev;',
 rep('（+${yen(SS.addRev)}）`:\'\'}</b></span></div></div>`;',
     '（+${yen(SS.addRev)}）`:\'\'}</b></span></div>${txHc}</div>`;')
 rep('if(rstEl)rstEl.hidden=!SS.active;',
-    "if(rstEl)rstEl.hidden=!SS.active;if(typeof renderTax==='function')renderTax();")
+    "if(rstEl)rstEl.hidden=!SS.active;if(typeof renderTax==='function')renderTax();if(typeof calSimRows==='function')renderCal(R);")
+# 受入試算（何月にあと何人）で足した人を、年間予定表にも「試算」の行として出す
+CAL_SIM_JS = r"""
+// 年間予定表：受入試算で足した人を、開始月に「新」、その後の頻度ごとに「モ」として表示（実在の利用者とは別の行）
+function calSimRows(R,ckf,C,ev,E){
+  const ms=R.ms,groups=[];
+  const kinds=[['a','者'],['c','児']].filter(([,k])=>ckf==='all'||ckf===k);
+  SIM_FQS.forEach(fq=>kinds.forEach(([kd,k])=>(sim.months[fq][kd]||[]).forEach((n,i0)=>{if(n>0)groups.push({fq,k,n,i0})})));
+  if(sim.m1>0&&ckf!=='児')groups.push({fq:1,k:'者',n:sim.m1,i0:0});
+  if(!groups.length)return'';
+  const per=ms.map(()=>({m:0,n:0,y:0}));let tM=0,tN=0,tY=0;
+  const fqL=fq=>fq===1?'毎月':fq===12?'年1回':fq+'か月ごと';
+  const rows=groups.map(g=>{const yP=unitDetail({kind:g.k,special:false,careDup:0},'計',false).yen,yM=unitDetail({kind:g.k,special:false,careDup:0},'●',false).yen;let cm=0,cn=0,cy=0;
+    const cells=ms.map((M,i)=>{if(((i-g.i0)%g.fq+g.fq)%g.fq!==0)return`<td class="${ev(M)}"></td>`;const isN=i===g.i0,y=(isN?yP:yM)*g.n;cy+=y;per[i].y+=y;if(isN){cn+=g.n;per[i].n+=g.n}else{cm+=g.n;per[i].m+=g.n}
+      return`<td class="${ev(M)}" title="${ml(M)}：試算 ${g.k} ${g.n}人の${isN?'新規（計画作成）':'モニタリング'}"><span class="dot ${isN?'n':'m'} simDot">${isN?'新':'モ'}</span>${g.n>1?`<small class="simN">×${g.n}</small>`:''}</td>`}).join('');
+    tM+=cm;tN+=cn;tY+=cy;const z=v=>v?v:'<i class="zero">·</i>';
+    return`<tr class="calSim"><td title="試算：${g.k} ＋${g.n}人（${fqL(g.fq)}・${ml(ms[g.i0])}開始）"><div class="rw"><span class="no nk ${g.k==='児'?'c':'a'}">試</span><span class="cy">${fqL(g.fq)}</span><span class="k2"></span><span class="nm">${g.k} ＋${g.n}人</span><span></span></div></td>${cells}<td class="tc">${z(cm)}</td>${E}<td class="tc">${z(cn)}</td><td class="tc b">${cm+cn}</td><td class="num yt act z0">${yen(0)}</td><td class="num yt est">${yen(cy)}</td></tr>`}).join('');
+  const head=`<tr class="calSimHd"><td colspan="${ms.length+7}">🧪 受入試算（「受入試算・助言」で足した人。まだ決まっていない予定です）　<button type="button" class="btn sm" data-gov="advice">試算を変える ›</button></td></tr>`;
+  const tot=`<tr class="calSum calSumTot calSimTot"><td>試算を入れた合計件数</td>${C.map((c,i)=>`<td class="${ev(c.M)}">${c.p+c.m+per[i].m+per[i].n}</td>`).join('')}<td class="tc">${C.reduce((a,c)=>a+c.m,0)+tM}</td><td class="tc">${C.reduce((a,c)=>a+c.u,0)}</td><td class="tc">${C.reduce((a,c)=>a+c.n,0)+tN}</td><td class="tc">${C.reduce((a,c)=>a+c.p+c.m,0)+tM+tN}</td><td class="num yt act" colspan="2" title="年度合計（実績＋見込み）＋試算">${yen(C.reduce((a,c)=>a+c.y,0)+tY)}<small>（試算 ＋${yen(tY)}）</small></td></tr>`;
+  return head+rows+tot}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.calSimHd [data-gov]');if(b){location.hash='#'+b.dataset.gov}});
+"""
+rep("  const b='<tbody>'+sumRows+(ckf!=='児'?grp('者'):'')+(ckf!=='者'?grp('児'):'')+'</tbody>';",
+    "  const b='<tbody>'+sumRows+(typeof calSimRows==='function'?calSimRows(R,ckf,C,ev,E):'')+(ckf!=='児'?grp('者'):'')+(ckf!=='者'?grp('児'):'')+'</tbody>';")
+rep('\nfunction save(){', CAL_SIM_JS.rstrip('\n') + '\nfunction save(){')
 # 試算の上の欄：「受入上限人数」「月間受入余力」の箱をなくし、収支と税金の一覧を出す。グラフは小さく。
 _i = head.index('            <div class="ahCapRow">')
 _j = head.index('          <div class="advHeroSum" id="advHeroSum">', _i)
