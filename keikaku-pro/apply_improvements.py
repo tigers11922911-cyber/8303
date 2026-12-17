@@ -235,6 +235,14 @@ TAX_CSS = r"""<style>
 .txPLt{display:grid;gap:2px;font-size:13px}.txPLr{display:flex;justify-content:space-between;gap:10px;padding:3px 2px}.txPLr span{color:var(--sub)}.txPLr.sum{border-top:1px solid var(--line);font-weight:800}.txPLr.sum span{color:var(--ink)}.txPLr.fin{border-top:2px solid #0d9488;font-weight:900;font-size:14.5px}.txPLr.fin span{color:var(--ink)}.txPLr.fin b{color:#0f766e}.txPLr.fin.neg b{color:#dc2626}
 .txPLn{margin:8px 0 0;font-size:11.5px;color:var(--sub)}
 .hcItem.txHc{cursor:pointer;background:rgb(255 255 255/.2);border-color:rgb(255 255 255/.45);font-size:12.5px;padding:6px 12px}.txHc .hcVals b{font-size:15px}.txHc .hcVals b.neg{color:#fecaca}.txHc small{opacity:.85}.txHc::after{content:"›";font-weight:900;margin-left:2px}
+#advHeroGauge .gaugeHd{font-size:11px;margin-bottom:3px}#advHeroGauge .gauge{height:7px}#advHeroGauge .gaugeMk{top:-3px;bottom:-3px}#advHeroGauge .gaugeMk span{top:11px;font-size:9px}#advHeroGauge .gaugeScale{height:10px}#advHeroGauge{gap:6px}
+.ahTx{display:grid;grid-template-columns:1fr;gap:10px;padding-top:8px;border-top:1px solid rgb(255 255 255/.16);min-width:0}
+.ahTxH{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;font-weight:800;color:#fff;margin-bottom:2px}.ahTxH button{background:none;border:0;color:#fde047;font-size:11.5px;font-weight:800;cursor:pointer;padding:0}
+.ahTx .ahSumTbl td{white-space:normal}.ahTx .ahSumTbl td small{display:block;font-size:10.5px;font-weight:600;opacity:.8}.ahTx .ahSumTbl td.neg{color:#fecaca}.ahTx .ahSumTbl tr.fin td{border-top:1px solid rgb(255 255 255/.4);border-bottom:0;font-size:13px;color:#fff}.ahTx .ahSumTbl tr.fin td.add{color:#fde047}
+.ahTxN{margin:4px 0 0;font-size:11px;color:rgb(255 255 255/.85)}
+.advHeroBot{grid-template-columns:1fr}
+.cal tr.calSim td{background:color-mix(in srgb,#facc15 10%,var(--card))}.cal tr.calSim td:first-child{background:color-mix(in srgb,#facc15 16%,var(--card))}.cal tr.calSim .simDot{outline:2px dashed #ca8a04;outline-offset:1px;opacity:.9}.cal .simN{display:block;font-size:10.5px;font-weight:800;color:#ca8a04;line-height:1.1}
+.cal tr.calSimHd td{background:color-mix(in srgb,#facc15 22%,var(--card));font-size:12.5px;font-weight:800;color:var(--ink);text-align:left;padding:6px 10px;position:static}.cal tr.calSimTot td{background:color-mix(in srgb,#facc15 14%,var(--card))}.cal tr.calSimTot td small{display:block;font-size:10.5px;color:#a16207}
 .txPLbadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#fef08a;color:#713f12;font-size:11px;font-weight:800;vertical-align:middle}
 .txGrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--sub)}
 .txGrid input,.txGrid select{width:100%;min-width:0;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:600}
@@ -242,7 +250,7 @@ TAX_CSS = r"""<style>
 .txGrid label.txChk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}.txChk input{min-height:0;width:20px;height:20px}
 .txHero{background:linear-gradient(135deg,#0f766e,#1e293b);color:#fff;border-radius:18px;padding:14px;display:grid;gap:10px}
 .txHeroH{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:12.5px;color:#ccfbf1}.txHeroH b{color:#fff;font-size:15px}
-.txTwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.txTwo{grid-template-columns:1fr}}
+.txTwo{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.txCard,.txCardB,.txItem{min-width:0;overflow-wrap:anywhere}
 .txCol{background:rgba(255,255,255,.1);border-radius:14px;padding:12px;display:grid;gap:6px;align-content:start}
 .txColT{margin:0;font-size:17px;font-weight:800}.txBig{margin:0;font-size:clamp(22px,3.6vw,30px);font-weight:800;line-height:1.1}.txSub{margin:0;font-size:12.5px;color:#ccfbf1}
 .txLine{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;margin-top:4px}.txLine b{font-size:14.5px}.txLine small{grid-column:2/4;font-size:11.5px;color:#ccfbf1}
@@ -251,7 +259,7 @@ TAX_CSS = r"""<style>
 .txCard{background:var(--card);border:2px solid color-mix(in srgb,var(--tc) 35%,var(--line));border-radius:18px;padding:12px;display:grid;gap:10px}
 .txCardH{display:flex;gap:10px;align-items:center}.txIc{font-size:30px;line-height:1}.txCardH small{display:block;font-size:11px;font-weight:800;color:var(--tc)}.txCardH b{display:block;font-size:17px}.txCardH small.addr{color:var(--sub);font-weight:500}
 .txCardB{background:color-mix(in srgb,var(--tc) 6%,transparent);border-radius:14px;padding:10px;display:grid;gap:8px}
-.txWho{margin:0 0 6px;text-align:center;font-size:12.5px;font-weight:800;border-radius:8px;padding:4px}.txWho.c{background:#ccfbf1;color:#115e59}.txWho.p{background:#dbeafe;color:#1e40af}
+.txWho{margin:0 0 6px;text-align:center;font-size:12.5px;font-weight:800;border-radius:8px;padding:4px}.txWho.c{background:#ccfbf1;color:#115e59}.txWho.p{background:#dbeafe;color:#1e40af}:root[data-theme="dark"] .txWho.c{color:#115e59!important}:root[data-theme="dark"] .txWho.p{color:#1e40af!important}
 .txItem{background:var(--card);border-radius:12px;padding:9px 11px;display:grid;gap:2px;margin-bottom:6px}.txItem>small{color:var(--sub);font-size:11.5px}.txItem p{margin:0;font-size:13.5px}.txItem u{text-decoration-color:#fbbf24;text-decoration-thickness:2px}
 .txItem .txAmt{font-size:19px;font-weight:800}.txAmt span{font-size:12.5px;font-weight:600;color:var(--sub)}.txItem.none{background:transparent;border:1px dashed var(--line);color:var(--sub);font-size:12px}
 .txWarn{margin:0;font-size:12px;font-weight:700;color:#b45309}
@@ -268,8 +276,11 @@ TAX_CSS = r"""<style>
 rep('<section class="view" id="v-advice" hidden>', TAX_CSS + '<section class="view" id="v-advice" hidden>')
 rep('  <div id="advHero"></div>\n',
     '  <div id="advHero"></div>\n  <p class="txJump"><button type="button" class="btn sm" data-txjump="1">💴 税金・社会保険の支払い（どこに・いつ・いくら）へ</button></p>\n')
-rep('<div class="advCards" id="advList"></div>\n</section>',
-    '<div class="advCards" id="advList"></div>\n  <h2 class="sec" id="txSec">💴 どこに・いつ・いくら払うか（会社の税金・社会保険）</h2>\n  <div id="txBox"></div>\n</section>')
+# 税金の欄はアドバイスの前に入れ、アドバイス（自動診断）はいちばん下に1列で出す
+rep('  <h2 class="sec">収益アップ＆法令対策アドバイス（自動診断）</h2>\n  <div class="advCards" id="advList"></div>\n</section>',
+    '  <h2 class="sec" id="txSec">💴 どこに・いつ・いくら払うか（会社の税金・社会保険）</h2>\n  <div id="txBox"></div>\n  <h2 class="sec">収益アップ＆法令対策アドバイス（自動診断）</h2>\n  <div class="advCards" id="advList"></div>\n</section>')
+rep('.advCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}',
+    '.advCards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}')
 rep('renderAdvice(R);', 'renderAdvice(R);if(typeof renderTax===\'function\')renderTax(R);')
 # 受入試算（何月にあと何人）の増収を、税金・利益の計算と上の色つきの欄に反映
 rep('const planRevTotal=R.total+SS.addRev;',
@@ -277,7 +288,45 @@ rep('const planRevTotal=R.total+SS.addRev;',
 rep('（+${yen(SS.addRev)}）`:\'\'}</b></span></div></div>`;',
     '（+${yen(SS.addRev)}）`:\'\'}</b></span></div>${txHc}</div>`;')
 rep('if(rstEl)rstEl.hidden=!SS.active;',
-    "if(rstEl)rstEl.hidden=!SS.active;if(typeof renderTax==='function')renderTax();")
+    "if(rstEl)rstEl.hidden=!SS.active;if(typeof renderTax==='function')renderTax();if(typeof calSimRows==='function')renderCal(R);")
+# 受入試算（何月にあと何人）で足した人を、年間予定表にも「試算」の行として出す
+CAL_SIM_JS = r"""
+// 年間予定表：受入試算で足した人を、開始月に「新」、その後の頻度ごとに「モ」として表示（実在の利用者とは別の行）
+function calSimRows(R,ckf,C,ev,E){
+  const ms=R.ms,groups=[];
+  const kinds=[['a','者'],['c','児']].filter(([,k])=>ckf==='all'||ckf===k);
+  SIM_FQS.forEach(fq=>kinds.forEach(([kd,k])=>(sim.months[fq][kd]||[]).forEach((n,i0)=>{if(n>0)groups.push({fq,k,n,i0})})));
+  if(sim.m1>0&&ckf!=='児')groups.push({fq:1,k:'者',n:sim.m1,i0:0});
+  if(!groups.length)return'';
+  const per=ms.map(()=>({m:0,n:0,y:0}));let tM=0,tN=0,tY=0;
+  const fqL=fq=>fq===1?'毎月':fq===12?'年1回':fq+'か月ごと';
+  const rows=groups.map(g=>{const yP=unitDetail({kind:g.k,special:false,careDup:0},'計',false).yen,yM=unitDetail({kind:g.k,special:false,careDup:0},'●',false).yen;let cm=0,cn=0,cy=0;
+    const cells=ms.map((M,i)=>{if(((i-g.i0)%g.fq+g.fq)%g.fq!==0)return`<td class="${ev(M)}"></td>`;const isN=i===g.i0,y=(isN?yP:yM)*g.n;cy+=y;per[i].y+=y;if(isN){cn+=g.n;per[i].n+=g.n}else{cm+=g.n;per[i].m+=g.n}
+      return`<td class="${ev(M)}" title="${ml(M)}：試算 ${g.k} ${g.n}人の${isN?'新規（計画作成）':'モニタリング'}"><span class="dot ${isN?'n':'m'} simDot">${isN?'新':'モ'}</span>${g.n>1?`<small class="simN">×${g.n}</small>`:''}</td>`}).join('');
+    tM+=cm;tN+=cn;tY+=cy;const z=v=>v?v:'<i class="zero">·</i>';
+    return`<tr class="calSim"><td title="試算：${g.k} ＋${g.n}人（${fqL(g.fq)}・${ml(ms[g.i0])}開始）"><div class="rw"><span class="no nk ${g.k==='児'?'c':'a'}">試</span><span class="cy">${fqL(g.fq)}</span><span class="k2"></span><span class="nm">${g.k} ＋${g.n}人</span><span></span></div></td>${cells}<td class="tc">${z(cm)}</td>${E}<td class="tc">${z(cn)}</td><td class="tc b">${cm+cn}</td><td class="num yt act z0">${yen(0)}</td><td class="num yt est">${yen(cy)}</td></tr>`}).join('');
+  const head=`<tr class="calSimHd"><td colspan="${ms.length+7}">🧪 受入試算（「受入試算・助言」で足した人。まだ決まっていない予定です）　<button type="button" class="btn sm" data-gov="advice">試算を変える ›</button></td></tr>`;
+  const tot=`<tr class="calSum calSumTot calSimTot"><td>試算を入れた合計件数</td>${C.map((c,i)=>`<td class="${ev(c.M)}">${c.p+c.m+per[i].m+per[i].n}</td>`).join('')}<td class="tc">${C.reduce((a,c)=>a+c.m,0)+tM}</td><td class="tc">${C.reduce((a,c)=>a+c.u,0)}</td><td class="tc">${C.reduce((a,c)=>a+c.n,0)+tN}</td><td class="tc">${C.reduce((a,c)=>a+c.p+c.m,0)+tM+tN}</td><td class="num yt act" colspan="2" title="年度合計（実績＋見込み）＋試算">${yen(C.reduce((a,c)=>a+c.y,0)+tY)}<small>（試算 ＋${yen(tY)}）</small></td></tr>`;
+  return head+rows+tot}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.calSimHd [data-gov]');if(b){location.hash='#'+b.dataset.gov}});
+"""
+rep("  const b='<tbody>'+sumRows+(ckf!=='児'?grp('者'):'')+(ckf!=='者'?grp('児'):'')+'</tbody>';",
+    "  const b='<tbody>'+sumRows+(typeof calSimRows==='function'?calSimRows(R,ckf,C,ev,E):'')+(ckf!=='児'?grp('者'):'')+(ckf!=='者'?grp('児'):'')+'</tbody>';")
+rep('\nfunction save(){', CAL_SIM_JS.rstrip('\n') + '\nfunction save(){')
+# 試算の上の欄：「受入上限人数」「月間受入余力」の箱をなくし、収支と税金の一覧を出す。グラフは小さく。
+_i = head.index('            <div class="ahCapRow">')
+_j = head.index('          <div class="advHeroSum" id="advHeroSum">', _i)
+assert head[_i:_j].endswith('<div class="advHeroBig" id="advHeroBig">${bigHtml}</div>\n            </div>\n          </div>\n')
+head = head[:_i] + "            <div class=\"ahTx\" id=\"advHeroTx\">${typeof txHeroPanel==='function'?txHeroPanel(R,SS.addRev,addPeople):''}</div>\n          </div>\n" + head[_j:]
+rep("if(!$('#capPeopleIn')){", "if(!$('#advHeroTx')){")
+rep("    $('#capPeopleSub').innerHTML=capSubTxt;\n    $('#advHeroBig').innerHTML=bigHtml;\n",
+    "    const txp=$('#advHeroTx');if(txp&&typeof txHeroPanel==='function')txp.innerHTML=txHeroPanel(R,SS.addRev,addPeople);\n")
+# 受入上限人数は「設定」の事業所体制へ移す
+rep('data-k="staff"></div>',
+    'data-k="staff"></div>\n    <div class="row"><label for="sb-capPeople">事業所の受入上限人数<small>0なら上限なし（40件の基準だけで受入れ枠を計算）</small></label><input id="sb-capPeople" type="number" inputmode="numeric" step="1" min="0" max="999" value="${esc(st.capPeople||0)}" data-k="capPeople"></div>')
+rep("  if(t.dataset.k==='staff'){",
+    "  if(t.dataset.k==='capPeople'){\n    const v=Math.min(999,Math.max(0,Math.round(Number(t.value)||0)));\n    S.settings.capPeople=v;commit();renderSet();toast(v?`受入上限人数を${v}人にしました`:'受入上限人数をなしにしました');return;\n  }\n  if(t.dataset.k==='staff'){")
+rep('「事業所の受入上限人数」を設定すると、下の受け入れ枠計算にも上限として反映されます。', '「設定」タブで「事業所の受入上限人数」を入れると、下の受け入れ枠計算にも上限として反映されます。')
 rep('\nfunction save(){', '\n' + TAX_JS.strip() + "\ndocument.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-txjump]')){const h=$('#txSec');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}});\nfunction save(){")
 
 # ---------------------------------------------------------------- 13. まとめ入力の「台帳」ブロック：メイン側で台帳の項目を読み書きする
