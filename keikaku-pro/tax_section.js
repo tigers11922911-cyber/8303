@@ -39,6 +39,23 @@ function txCalc(R,add){if(add==null)add=txSimAdd;add=Math.max(0,Math.round(+add|
   const profit=rev-salY-siC-exp,ct=txCorp(profit,t.office),pt=txPersonal(salY,siP);
   const net=salY-siP-pt.shotoku-pt.jumin;
   return{t,fy,sal,months,siC,siP,rev,base,add,other,exp,salY,profit,ct,pt,net}}
+// 試算の上の欄に出す「収支」と「税金・社会保険の一覧」（受入試算をしているときは現在と計画）
+function txHeroPanel(R,add,people){const c0=txCalc(R,0),c=add>0?txCalc(R,add):c0,t=c.t,o=t.office,ho=t.homeOffice,tk=!!t.tokurei,fe=+t.fyEnd||3,dueM=(fe+1)%12+1,sim=add>0;
+  const Y=v=>(v<0?'▲':'')+Math.round(Math.abs(v)).toLocaleString('ja-JP')+'円',a0=c0.profit-c0.ct.total,a1=c.profit-c.ct.total;
+  const D=v=>v<0?'−'+Math.round(-v).toLocaleString('ja-JP')+'円':Y(v);   // 差し引く行は「−」、利益のマイナスは「▲」
+  const r=(k,v0,v1,cls,d)=>{const f=d?D:Y,ng=v=>!d&&v<0?' neg':'';return`<tr${cls?` class="${cls}"`:''}><td>${k}</td>${sim?`<td class="num${ng(v0)}">${f(v0)}</td><td class="num add${ng(v1)}">${f(v1)}</td>`:`<td class="num${ng(v1)}">${f(v1)}</td>`}</tr>`};
+  const pl=`<div><div class="ahTxH"><span>💰 収支（年間・見込み）</span><button type="button" data-txjump="1">くわしく ›</button></div><table class="ahSumTbl"><thead><tr><th>項目</th>${sim?'<th>現在</th><th>計画</th>':'<th>金額</th>'}</tr></thead><tbody>
+    ${r('年間見込み報酬',c0.rev,c.rev)}${r('経費',-c0.exp,-c.exp,'',1)}${r('役員報酬',-c0.salY,-c.salY,'',1)}${r('会社の社会保険',-c0.siC,-c.siC,'',1)}${r('税金を払う前の利益',c0.profit,c.profit,'tot')}${r('法人税・県税・市税',-c0.ct.total,-c.ct.total,'',1)}${r('税金を払ったあとの利益',a0,a1,'fin')}</tbody></table>
+    ${!+t.sal&&!+t.expM?'<p class="ahTxN">※ 経費・役員報酬が未入力です（「くわしく」から入力）</p>':''}</div>`;
+  const due=`${dueM}月末`,mon=tk?'年2回':'毎月10日';
+  const tr=(k,who,when,v,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${k}<small>${esc(who)}</small></td><td>${when}</td><td class="num">${Y(v)}</td></tr>`;
+  const list=[['法人税・地方法人税',o.zeimusho||'税務署',due,c.ct.national],['事業税・県民税',o.kenzei||'県税事務所',due,c.ct.pref],['法人市民税',o.yakusho||'市役所',due,c.ct.city]];
+  if(c.sal>0)list.push(['社会保険（会社分）',String(o.nenkin||'年金事務所').replace(/または.*$/,''),'毎月末',c.siC],['社会保険（本人分）','給与から天引き','毎月末',c.siP]);
+  list.push(['源泉所得税（役員）',(o.zeimusho||'税務署')+'・天引き',mon,c.pt.shotoku],['住民税（役員）',(ho.yakusho||'市役所')+'・天引き',mon,c.pt.jumin]);
+  const tot=list.reduce((x,l)=>x+l[3],0);
+  const tx=`<div><div class="ahTxH"><span>🧾 税金・社会保険の一覧（年額${sim?'・計画':''}）</span><button type="button" data-txjump="1">支払い予定 ›</button></div><table class="ahSumTbl"><thead><tr><th>項目・払う先</th><th>いつ</th><th>年額</th></tr></thead><tbody>
+    ${list.map(l=>tr(...l)).join('')}${tr('合計','会社＋本人','',tot,'tot')}</tbody></table></div>`;
+  return pl+tx}
 // 上の色つきの欄に出す「会社の利益（税引後・見込み）」
 function txHeroItem(R,add,people){const c0=txCalc(R,0),a0=c0.profit-c0.ct.total,t=c0.t;
   const f=v=>`<b class="num${v<0?' neg':''}">${v<0?'▲':''}${txY(Math.abs(v))}</b>`;
