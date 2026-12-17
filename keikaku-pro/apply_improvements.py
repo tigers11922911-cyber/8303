@@ -236,11 +236,13 @@ TAX_CSS = r"""<style>
 .txPLn{margin:8px 0 0;font-size:11.5px;color:var(--sub)}
 .hcItem.txHc{cursor:pointer;background:rgb(255 255 255/.2);border-color:rgb(255 255 255/.45);font-size:12.5px;padding:6px 12px}.txHc .hcVals b{font-size:15px}.txHc .hcVals b.neg{color:#fecaca}.txHc small{opacity:.85}.txHc::after{content:"›";font-weight:900;margin-left:2px}
 #advHeroGauge .gaugeHd{font-size:11px;margin-bottom:3px}#advHeroGauge .gauge{height:7px}#advHeroGauge .gaugeMk{top:-3px;bottom:-3px}#advHeroGauge .gaugeMk span{top:11px;font-size:9px}#advHeroGauge .gaugeScale{height:10px}#advHeroGauge{gap:6px}
-.ahTx{display:grid;grid-template-columns:1fr;gap:10px;padding-top:8px;border-top:1px solid rgb(255 255 255/.16);min-width:0}
+.ahTx{display:contents}.ahTx>div{background:rgb(0 0 0/.18);border:1px solid rgb(255 255 255/.18);border-radius:12px;padding:10px 12px;min-width:0;overflow-x:auto}
 .ahTxH{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;font-weight:800;color:#fff;margin-bottom:2px}.ahTxH button{background:none;border:0;color:#fde047;font-size:11.5px;font-weight:800;cursor:pointer;padding:0}
 .ahTx .ahSumTbl td{white-space:normal}.ahTx .ahSumTbl td small{display:block;font-size:10.5px;font-weight:600;opacity:.8}.ahTx .ahSumTbl td.neg{color:#fecaca}.ahTx .ahSumTbl tr.fin td{border-top:1px solid rgb(255 255 255/.4);border-bottom:0;font-size:13px;color:#fff}.ahTx .ahSumTbl tr.fin td.add{color:#fde047}
 .ahTxN{margin:4px 0 0;font-size:11px;color:rgb(255 255 255/.85)}
-.advHeroBot{grid-template-columns:1fr}
+.advHeroBot{grid-template-columns:1fr}@media(min-width:1000px){.advHeroBot{grid-template-columns:minmax(0,.75fr) minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.35fr);align-items:start}.advHeroBot>*{align-self:stretch}}
+.txTop{display:grid;gap:12px}.txCards{display:grid;gap:12px}.txHero .txTwo{grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.txTop{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:stretch}.txHero .txTwo{grid-template-columns:repeat(2,minmax(0,1fr))}.txCards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:stretch}.txCards>.txCard{margin:0;display:flex;flex-direction:column;justify-content:flex-start}.txCards>.txCard>.txCardB{flex:1;align-content:start}.txCards .txTwo{align-content:start}.txCards .txItem{height:auto}.advHeroBot .advHeroSum{justify-content:flex-start}}
 .cal tr.calSim td{background:color-mix(in srgb,#facc15 10%,var(--card))}.cal tr.calSim td:first-child{background:color-mix(in srgb,#facc15 16%,var(--card))}.cal tr.calSim .simDot{outline:2px dashed #ca8a04;outline-offset:1px;opacity:.9}.cal .simN{display:block;font-size:10.5px;font-weight:800;color:#ca8a04;line-height:1.1}
 .cal tr.calSimHd td{background:color-mix(in srgb,#facc15 22%,var(--card));font-size:12.5px;font-weight:800;color:var(--ink);text-align:left;padding:6px 10px;position:static}.cal tr.calSimTot td{background:color-mix(in srgb,#facc15 14%,var(--card))}.cal tr.calSimTot td small{display:block;font-size:10.5px;color:#a16207}
 .txPLbadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#fef08a;color:#713f12;font-size:11px;font-weight:800;vertical-align:middle}
@@ -280,7 +282,7 @@ rep('  <div id="advHero"></div>\n',
 rep('  <h2 class="sec">収益アップ＆法令対策アドバイス（自動診断）</h2>\n  <div class="advCards" id="advList"></div>\n</section>',
     '  <h2 class="sec" id="txSec">💴 どこに・いつ・いくら払うか（会社の税金・社会保険）</h2>\n  <div id="txBox"></div>\n  <h2 class="sec">収益アップ＆法令対策アドバイス（自動診断）</h2>\n  <div class="advCards" id="advList"></div>\n</section>')
 rep('.advCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}',
-    '.advCards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}')
+    '.advCards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}@media(min-width:1000px){.advCards{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}')
 rep('renderAdvice(R);', 'renderAdvice(R);if(typeof renderTax===\'function\')renderTax(R);')
 # 受入試算（何月にあと何人）の増収を、税金・利益の計算と上の色つきの欄に反映
 rep('const planRevTotal=R.total+SS.addRev;',
@@ -317,7 +319,7 @@ rep('\nfunction save(){', CAL_SIM_JS.rstrip('\n') + '\nfunction save(){')
 _i = head.index('            <div class="ahCapRow">')
 _j = head.index('          <div class="advHeroSum" id="advHeroSum">', _i)
 assert head[_i:_j].endswith('<div class="advHeroBig" id="advHeroBig">${bigHtml}</div>\n            </div>\n          </div>\n')
-head = head[:_i] + "            <div class=\"ahTx\" id=\"advHeroTx\">${typeof txHeroPanel==='function'?txHeroPanel(R,SS.addRev,addPeople):''}</div>\n          </div>\n" + head[_j:]
+head = head[:_i] + "          </div>\n          <div class=\"ahTx\" id=\"advHeroTx\">${typeof txHeroPanel==='function'?txHeroPanel(R,SS.addRev,addPeople):''}</div>\n" + head[_j:]
 rep("if(!$('#capPeopleIn')){", "if(!$('#advHeroTx')){")
 rep("    $('#capPeopleSub').innerHTML=capSubTxt;\n    $('#advHeroBig').innerHTML=bigHtml;\n",
     "    const txp=$('#advHeroTx');if(txp&&typeof txHeroPanel==='function')txp.innerHTML=txHeroPanel(R,SS.addRev,addPeople);\n")
