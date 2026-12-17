@@ -229,11 +229,15 @@ TAX_CSS = r"""<style>
 .txSet>summary,.txSet2>summary{cursor:pointer;font-weight:800;padding:4px 0;color:var(--ink)}
 .txSet2{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.txSet2>summary{font-size:13px;color:var(--sub)}
 .txGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 14px;margin:8px 0}
+@media(max-width:640px){.txGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.txGrid label.txChk{grid-column:1/-1}.txGrid label{min-width:0}.txGrid small{line-height:1.4}}
+.txPL{background:var(--card);border:2px solid #0d9488;border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}.txPLh{margin:0;font-size:13px;font-weight:800;color:var(--sub)}
+.txPLbig{margin:2px 0 8px;font-size:30px;font-weight:900;color:#0f766e;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.txPLbig.neg{color:#dc2626}.txPLbig small{font-size:13px;font-weight:700;color:var(--sub)}
+.txPLt{display:grid;gap:2px;font-size:13px}.txPLr{display:flex;justify-content:space-between;gap:10px;padding:3px 2px}.txPLr span{color:var(--sub)}.txPLr.sum{border-top:1px solid var(--line);font-weight:800}.txPLr.sum span{color:var(--ink)}.txPLr.fin{border-top:2px solid #0d9488;font-weight:900;font-size:14.5px}.txPLr.fin span{color:var(--ink)}.txPLr.fin b{color:#0f766e}.txPLr.fin.neg b{color:#dc2626}
+.txPLn{margin:8px 0 0;font-size:11.5px;color:var(--sub)}
 .txGrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--sub)}
-.txGrid input,.txGrid select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:600}
+.txGrid input,.txGrid select{width:100%;min-width:0;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:600}
 .txGrid input[inputmode]{text-align:right}.txGrid small{font-weight:500;font-size:11.5px;color:var(--sub)}
 .txGrid label.txChk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}.txChk input{min-height:0;width:20px;height:20px}
-.txPre{font-size:12.5px;font-weight:700;color:var(--ink);background:var(--priSoft);border-radius:10px;padding:8px 12px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
 .txHero{background:linear-gradient(135deg,#0f766e,#1e293b);color:#fff;border-radius:18px;padding:14px;display:grid;gap:10px}
 .txHeroH{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:12.5px;color:#ccfbf1}.txHeroH b{color:#fff;font-size:15px}
 .txTwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.txTwo{grid-template-columns:1fr}}
@@ -255,6 +259,7 @@ TAX_CSS = r"""<style>
 .txOk,.txNg{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6}.txOk{background:#ecfdf5}.txOk b{color:#047857}.txNg{background:#fffbeb}.txNg>b{color:#92400e}.txOk p{margin:2px 0 0}.txNg ul{margin:4px 0;padding-left:20px}
 .txRows{background:var(--card);border-radius:10px;padding:6px 10px;display:grid;gap:3px}.txRow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}.txRow span{color:var(--sub)}.txRow b{text-align:right}
 :root[data-theme="dark"] .txOk,:root[data-theme="dark"] .txNg{color:#1f2937}
+:root[data-theme="dark"] .txPLbig:not(.neg),:root[data-theme="dark"] .txPLr.fin b{color:#5eead4}:root[data-theme="dark"] .txPLbig.neg{color:#f87171}:root[data-theme="dark"] .txPLr.fin.neg b{color:#f87171}
 @media print{.txSet{display:none}}
 </style>
 """
