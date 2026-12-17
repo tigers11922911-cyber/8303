@@ -134,14 +134,14 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
   const row=(k,v)=>`<div class="txRow"><span>${k}</span><b>${v}</b></div>`;
   const after=c.profit-c.ct.total,neg=v=>v<0?'▲'+txY(-v):txY(v);
   const pl=(k,v,cls)=>`<div class="txPLr${cls?' '+cls:''}"><span>${k}</span><b class="num">${v}</b></div>`;
-  return`<section class="txPL"><p class="txPLh">🏢 ${esc(fyl(c.fy))}の会社の利益（見込み・税金を払ったあと）${c.add?'<span class="txPLbadge">受入試算を反映中</span>':''}</p>
+  return`<div class="txTop"><section class="txPL"><p class="txPLh">🏢 ${esc(fyl(c.fy))}の会社の利益（見込み・税金を払ったあと）${c.add?'<span class="txPLbadge">受入試算を反映中</span>':''}</p>
     <p class="txPLbig num${after<0?' neg':''}">${neg(after)}<small>月平均 ${neg(after/12)}</small></p>
     <div class="txPLt">${pl('年間見込み報酬（いまの利用者）',txY(c.base))}${c.add?pl(`＋ 受入試算の増収（あと${txSimPeople}人）`,txY(c.add),'sim'):''}${c.other?pl('＋ 給付費以外の収入',txY(c.other)):''}${pl('− 経費',txY(c.exp))}${pl('− 役員報酬',txY(c.salY))}${pl('− 会社の社会保険',txY(c.siC))}${pl('＝ 税金を払う前の利益',neg(c.profit),'sum')}${pl(`− 法人税・県税・市税（${dueText}に払う）`,txY(c.ct.total))}${pl('＝ 税金を払ったあとの利益',neg(after),after<0?'fin neg':'fin')}</div>
     <p class="txPLn">${c.profit<0?'赤字でも県民税・市民税の均等割はかかります。':`利益にかかる税金の割合は ${c.profit>0?(c.ct.total/c.profit*100).toFixed(1):'0'}%（均等割を含む）。`}${after<0?'この金額だけ会社のお金が減る目安です（運転資金に気をつけてください）。':'これが会社に残るお金（内部留保）の目安です。'}売上は、この年度（4月〜3月）の請求済みの月とこれからの予定を合わせた年間見込み報酬です${c.add?'。上の「何月にあと何人受入れできる？」で足した人の分も入っています':''}。</p></section>
   <section class="txHero"><div class="txHeroH"><span>1年間に払うお金（税金＋社会保険）</span><span>合計 <b class="num">${txY(cT+pT)}</b>（月平均 <b class="num">${txY((cT+pT)/12)}</b>）</span></div>
     <div class="txTwo">${col('🏢','会社が払う',comp,cT)}${col('👤','個人が払う',per,pT)}</div>
-    <p class="txLeg"><span class="txPay pm">月</span> 毎月払う　<span class="txPay py">年</span> 1年分を${esc(due)}にまとめて払う${tk?'　<span class="txPay py2">年2</span> 年2回まとめて払う（納期の特例）':''}</p></section>
-  ${cards}
+    <p class="txLeg"><span class="txPay pm">月</span> 毎月払う　<span class="txPay py">年</span> 1年分を${esc(due)}にまとめて払う${tk?'　<span class="txPay py2">年2</span> 年2回まとめて払う（納期の特例）':''}</p></section></div>
+  <div class="txCards">${cards}</div>
   <section class="txCard" style="--tc:#475569"><div class="txCardH"><span class="txIc">📅</span><div><small>${esc(fyl(c.fy))}（4月〜3月）</small><b>1年間の支払いカレンダー</b></div></div><div class="txCal">${cal}</div><p class="note">期限が土日・祝日のときは翌営業日になります。</p></section>
   <section class="txCard" style="--tc:#d97706"><div class="txCardH"><span class="txIc">📝</span><div><small>役員本人</small><b>個人（役員）の税の申告</b></div></div><div class="txCardB">
     <div class="txOk"><b>✅ 基本は申告不要</b><p>役員報酬だけなら、会社が12月の給与で<b>年末調整</b>をして所得税を精算します。住民税も会社が${esc(ho.yakusho||'住所の市町村')}へ給与支払報告書（1月31日まで）を出すので、自分での手続きはありません。</p></div>
