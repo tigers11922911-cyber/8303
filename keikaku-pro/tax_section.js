@@ -109,7 +109,12 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
   const cal=c.months.map(x=>{const l=ev.filter(e=>e.k===x.y*12+x.m).sort((a,b)=>a.d-b.d),s=l.reduce((a,e)=>a+e.a,0),big=l.some(e=>e.tx.startsWith('法人税'));
     return`<div class="txCalM${big?' big':''}"><div class="txCalL"><b>${x.m}<small>月</small></b><small class="num">${txY(s)}</small></div><div class="txCalE">${l.length?l.map(e=>`<div><span><i style="background:${e.col}"></i>${e.d}日 ${esc(e.tx)}</span>${e.a?`<b class="num">${txY(e.a)}</b>`:''}</div>`).join(''):'<span class="note">支払いなし</span>'}</div></div>`}).join('');
   const row=(k,v)=>`<div class="txRow"><span>${k}</span><b>${v}</b></div>`;
-  return`<div class="txPre num">${esc(fyl(c.fy))}：売上 年${txY(c.rev)}（給付費の見込み${t.otherY?'＋その他':''}）／経費 年${txY(c.exp)}／役員報酬 年${txY(c.salY)}／会社の社会保険 年${txY(c.siC)} → 利益 ${c.profit<0?'▲':''}${txY(Math.abs(c.profit))}</div>
+  const after=c.profit-c.ct.total,neg=v=>v<0?'▲'+txY(-v):txY(v);
+  const pl=(k,v,cls)=>`<div class="txPLr${cls?' '+cls:''}"><span>${k}</span><b class="num">${v}</b></div>`;
+  return`<section class="txPL"><p class="txPLh">🏢 ${esc(fyl(c.fy))}の会社の利益（税金を払ったあと）</p>
+    <p class="txPLbig num${after<0?' neg':''}">${neg(after)}<small>月平均 ${neg(after/12)}</small></p>
+    <div class="txPLt">${pl(`売上${t.otherY?'（給付費の見込み＋その他）':'（給付費の見込み）'}`,txY(c.rev))}${pl('− 経費',txY(c.exp))}${pl('− 役員報酬',txY(c.salY))}${pl('− 会社の社会保険',txY(c.siC))}${pl('＝ 税金を払う前の利益',neg(c.profit),'sum')}${pl(`− 法人税・県税・市税（${dueText}に払う）`,txY(c.ct.total))}${pl('＝ 税金を払ったあとの利益',neg(after),after<0?'fin neg':'fin')}</div>
+    <p class="txPLn">${c.profit<0?'赤字でも県民税・市民税の均等割はかかります。':`利益にかかる税金の割合は ${c.profit>0?(c.ct.total/c.profit*100).toFixed(1):'0'}%（均等割を含む）。`}${after<0?'この金額だけ会社のお金が減る目安です（運転資金に気をつけてください）。':'これが会社に残るお金（内部留保）の目安です。'}</p></section>
   <section class="txHero"><div class="txHeroH"><span>1年間に払うお金（税金＋社会保険）</span><span>合計 <b class="num">${txY(cT+pT)}</b>（月平均 <b class="num">${txY((cT+pT)/12)}</b>）</span></div>
     <div class="txTwo">${col('🏢','会社が払う',comp,cT)}${col('👤','個人が払う',per,pT)}</div>
     <p class="txLeg"><span class="txPay pm">月</span> 毎月払う　<span class="txPay py">年</span> 1年分を${esc(due)}にまとめて払う${tk?'　<span class="txPay py2">年2</span> 年2回まとめて払う（納期の特例）':''}</p></section>

@@ -952,11 +952,15 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
 .txSet>summary,.txSet2>summary{cursor:pointer;font-weight:800;padding:4px 0;color:var(--ink)}
 .txSet2{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.txSet2>summary{font-size:13px;color:var(--sub)}
 .txGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 14px;margin:8px 0}
+@media(max-width:640px){.txGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.txGrid label.txChk{grid-column:1/-1}.txGrid label{min-width:0}.txGrid small{line-height:1.4}}
+.txPL{background:var(--card);border:2px solid #0d9488;border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}.txPLh{margin:0;font-size:13px;font-weight:800;color:var(--sub)}
+.txPLbig{margin:2px 0 8px;font-size:30px;font-weight:900;color:#0f766e;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.txPLbig.neg{color:#dc2626}.txPLbig small{font-size:13px;font-weight:700;color:var(--sub)}
+.txPLt{display:grid;gap:2px;font-size:13px}.txPLr{display:flex;justify-content:space-between;gap:10px;padding:3px 2px}.txPLr span{color:var(--sub)}.txPLr.sum{border-top:1px solid var(--line);font-weight:800}.txPLr.sum span{color:var(--ink)}.txPLr.fin{border-top:2px solid #0d9488;font-weight:900;font-size:14.5px}.txPLr.fin span{color:var(--ink)}.txPLr.fin b{color:#0f766e}.txPLr.fin.neg b{color:#dc2626}
+.txPLn{margin:8px 0 0;font-size:11.5px;color:var(--sub)}
 .txGrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--sub)}
-.txGrid input,.txGrid select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:600}
+.txGrid input,.txGrid select{width:100%;min-width:0;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:600}
 .txGrid input[inputmode]{text-align:right}.txGrid small{font-weight:500;font-size:11.5px;color:var(--sub)}
 .txGrid label.txChk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}.txChk input{min-height:0;width:20px;height:20px}
-.txPre{font-size:12.5px;font-weight:700;color:var(--ink);background:var(--priSoft);border-radius:10px;padding:8px 12px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
 .txHero{background:linear-gradient(135deg,#0f766e,#1e293b);color:#fff;border-radius:18px;padding:14px;display:grid;gap:10px}
 .txHeroH{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:12.5px;color:#ccfbf1}.txHeroH b{color:#fff;font-size:15px}
 .txTwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.txTwo{grid-template-columns:1fr}}
@@ -978,6 +982,7 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
 .txOk,.txNg{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6}.txOk{background:#ecfdf5}.txOk b{color:#047857}.txNg{background:#fffbeb}.txNg>b{color:#92400e}.txOk p{margin:2px 0 0}.txNg ul{margin:4px 0;padding-left:20px}
 .txRows{background:var(--card);border-radius:10px;padding:6px 10px;display:grid;gap:3px}.txRow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}.txRow span{color:var(--sub)}.txRow b{text-align:right}
 :root[data-theme="dark"] .txOk,:root[data-theme="dark"] .txNg{color:#1f2937}
+:root[data-theme="dark"] .txPLbig:not(.neg),:root[data-theme="dark"] .txPLr.fin b{color:#5eead4}:root[data-theme="dark"] .txPLbig.neg{color:#f87171}:root[data-theme="dark"] .txPLr.fin.neg b{color:#f87171}
 @media print{.txSet{display:none}}
 </style>
 <section class="view" id="v-advice" hidden>
@@ -2390,7 +2395,12 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
   const cal=c.months.map(x=>{const l=ev.filter(e=>e.k===x.y*12+x.m).sort((a,b)=>a.d-b.d),s=l.reduce((a,e)=>a+e.a,0),big=l.some(e=>e.tx.startsWith('法人税'));
     return`<div class="txCalM${big?' big':''}"><div class="txCalL"><b>${x.m}<small>月</small></b><small class="num">${txY(s)}</small></div><div class="txCalE">${l.length?l.map(e=>`<div><span><i style="background:${e.col}"></i>${e.d}日 ${esc(e.tx)}</span>${e.a?`<b class="num">${txY(e.a)}</b>`:''}</div>`).join(''):'<span class="note">支払いなし</span>'}</div></div>`}).join('');
   const row=(k,v)=>`<div class="txRow"><span>${k}</span><b>${v}</b></div>`;
-  return`<div class="txPre num">${esc(fyl(c.fy))}：売上 年${txY(c.rev)}（給付費の見込み${t.otherY?'＋その他':''}）／経費 年${txY(c.exp)}／役員報酬 年${txY(c.salY)}／会社の社会保険 年${txY(c.siC)} → 利益 ${c.profit<0?'▲':''}${txY(Math.abs(c.profit))}</div>
+  const after=c.profit-c.ct.total,neg=v=>v<0?'▲'+txY(-v):txY(v);
+  const pl=(k,v,cls)=>`<div class="txPLr${cls?' '+cls:''}"><span>${k}</span><b class="num">${v}</b></div>`;
+  return`<section class="txPL"><p class="txPLh">🏢 ${esc(fyl(c.fy))}の会社の利益（税金を払ったあと）</p>
+    <p class="txPLbig num${after<0?' neg':''}">${neg(after)}<small>月平均 ${neg(after/12)}</small></p>
+    <div class="txPLt">${pl(`売上${t.otherY?'（給付費の見込み＋その他）':'（給付費の見込み）'}`,txY(c.rev))}${pl('− 経費',txY(c.exp))}${pl('− 役員報酬',txY(c.salY))}${pl('− 会社の社会保険',txY(c.siC))}${pl('＝ 税金を払う前の利益',neg(c.profit),'sum')}${pl(`− 法人税・県税・市税（${dueText}に払う）`,txY(c.ct.total))}${pl('＝ 税金を払ったあとの利益',neg(after),after<0?'fin neg':'fin')}</div>
+    <p class="txPLn">${c.profit<0?'赤字でも県民税・市民税の均等割はかかります。':`利益にかかる税金の割合は ${c.profit>0?(c.ct.total/c.profit*100).toFixed(1):'0'}%（均等割を含む）。`}${after<0?'この金額だけ会社のお金が減る目安です（運転資金に気をつけてください）。':'これが会社に残るお金（内部留保）の目安です。'}</p></section>
   <section class="txHero"><div class="txHeroH"><span>1年間に払うお金（税金＋社会保険）</span><span>合計 <b class="num">${txY(cT+pT)}</b>（月平均 <b class="num">${txY((cT+pT)/12)}</b>）</span></div>
     <div class="txTwo">${col('🏢','会社が払う',comp,cT)}${col('👤','個人が払う',per,pT)}</div>
     <p class="txLeg"><span class="txPay pm">月</span> 毎月払う　<span class="txPay py">年</span> 1年分を${esc(due)}にまとめて払う${tk?'　<span class="txPay py2">年2</span> 年2回まとめて払う（納期の特例）':''}</p></section>
