@@ -290,6 +290,8 @@ rep('const planRevTotal=R.total+SS.addRev;',
     "const planRevTotal=R.total+SS.addRev;txSimAdd=SS.addRev;txSimPeople=addPeople;const txHc=typeof txHeroItem==='function'?txHeroItem(R,SS.addRev,addPeople):'';")
 rep('（+${yen(SS.addRev)}）`:\'\'}</b></span></div></div>`;',
     '（+${yen(SS.addRev)}）`:\'\'}</b></span></div>${txHc}</div>`;')
+# 上の欄の「合計人数」「年間見込み報酬」「会社の利益」の行は消す（同じ数字は下の収支・合計の表に出ている）
+rep('<p>${heroDesc}</p>${heroCompHtml}', '<p>${heroDesc}</p>')
 rep('if(rstEl)rstEl.hidden=!SS.active;',
     "if(rstEl)rstEl.hidden=!SS.active;if(typeof renderTax==='function')renderTax();if(typeof calSimRows==='function')renderCal(R);")
 # 受入試算（何月にあと何人）で足した人を、年間予定表にも「試算」の行として出す
