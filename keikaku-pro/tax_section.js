@@ -2,11 +2,11 @@
 // 計算は「税金＆手取りシミュレーター」と同じ式（社会保険の等級表・令和8年分の所得税・住民税・法人税等）。
 // 売上は、この年度の年間見込み報酬（請求済み＋予定。受入試算の増収を含む）を使う。計画相談支援の報酬は消費税が非課税。
 const TX_OFFICES={
-  '常陸大宮市':{zeimusho:'太田税務署',zeimushoAddr:'常陸太田市金井町3662',kenzei:'常陸太田県税事務所',kenzeiAddr:'常陸太田市山下町4119',nenkin:'水戸北年金事務所',nenkinAddr:'水戸市大町2-3-32',yakusho:'常陸大宮市役所',cityRate:6.0,cityKinto:50000,src:'常陸大宮市税条例（法人税割6.0%）・市の案内（均等割 資本金等1千万円以下・従業者50人以下 5万円）'},
-  '那珂市':{zeimusho:'太田税務署',zeimushoAddr:'常陸太田市金井町3662',kenzei:'常陸太田県税事務所',kenzeiAddr:'常陸太田市山下町4119',nenkin:'水戸北年金事務所',nenkinAddr:'水戸市大町2-3-32',yakusho:'那珂市役所',cityRate:8.4,cityKinto:60000,src:'那珂市の案内（法人税割8.4%、令和元年10月1日以後に開始する事業年度から）・総務省 令和6年度 税率一覧表（均等割 資本金等1千万円以下・従業者50人以下 6万円）'},
-  '水戸市':{zeimusho:'水戸税務署',zeimushoAddr:'水戸市北見町1-17',kenzei:'水戸県税事務所',kenzeiAddr:'水戸市柵町1-3-1',nenkin:'水戸北年金事務所または水戸南年金事務所（町名で決まります）',nenkinAddr:'',yakusho:'水戸市役所',cityRate:8.4,cityKinto:60000,src:'税金＆手取りシミュレーターと同じ値（市の税率は要確認）'}
+  '常陸大宮市':{zeimusho:'太田税務署',zeimushoAddr:'常陸太田市金井町3662',kenzei:'常陸太田県税事務所',kenzeiAddr:'常陸太田市山下町4119',nenkin:'水戸北年金事務所',nenkinAddr:'水戸市大町2-3-32',yakusho:'常陸大宮市役所',yakushoAddr:'常陸大宮市中富町3135-6',cityRate:6.0,cityKinto:50000,src:'常陸大宮市税条例（法人税割6.0%）・市の案内（均等割 資本金等1千万円以下・従業者50人以下 5万円）'},
+  '那珂市':{zeimusho:'太田税務署',zeimushoAddr:'常陸太田市金井町3662',kenzei:'常陸太田県税事務所',kenzeiAddr:'常陸太田市山下町4119',nenkin:'水戸北年金事務所',nenkinAddr:'水戸市大町2-3-32',yakusho:'那珂市役所',yakushoAddr:'那珂市福田1819-5',cityRate:8.4,cityKinto:60000,src:'那珂市の案内（法人税割8.4%、令和元年10月1日以後に開始する事業年度から）・総務省 令和6年度 税率一覧表（均等割 資本金等1千万円以下・従業者50人以下 6万円）'},
+  '水戸市':{zeimusho:'水戸税務署',zeimushoAddr:'水戸市北見町1-17',kenzei:'水戸県税事務所',kenzeiAddr:'水戸市柵町1-3-1',nenkin:'水戸北年金事務所または水戸南年金事務所（町名で決まります）',nenkinAddr:'',yakusho:'水戸市役所',yakushoAddr:'水戸市中央1-4-1',cityRate:8.4,cityKinto:60000,src:'税金＆手取りシミュレーターと同じ値（市の税率は要確認）'}
 };
-const TX_DEF={corpType:'llc',city:'常陸大宮市',homeCity:'常陸大宮市',fyEnd:3,sal:0,age40:true,expM:0,tripM:0,shatakuM:0,otherY:0,tokurei:false,office:null,homeOffice:null};
+const TX_DEF={corpType:'llc',city:'常陸大宮市',homeCity:'常陸大宮市',fyEnd:3,sal:0,age40:true,expM:0,tripM:0,shatakuM:0,shatakuPM:0,otherY:0,tokurei:false,office:null,homeOffice:null};
 // 社会保険の料率（協会けんぽ茨城支部・○月分から）
 const TX_RATES=[[2025*12+3,{rKenpo:9.67,rKaigo:1.59,rShien:0,rNenkin:18.30,rKyoshutsu:0.36}],[2026*12+3,{rKenpo:9.52,rKaigo:1.62}],[2026*12+4,{rShien:0.23}]];
 const TX_GRADES=[[63000,58000],[73000,68000],[83000,78000],[93000,88000],[101000,98000],[107000,104000],[114000,110000],[122000,118000],[130000,126000],[138000,134000],[146000,142000],[155000,150000],[165000,160000],[175000,170000],[185000,180000],[195000,190000],[210000,200000],[230000,220000],[250000,240000],[270000,260000],[290000,280000],[310000,300000],[330000,320000],[350000,340000],[370000,360000],[395000,380000],[425000,410000],[455000,440000],[485000,470000],[515000,500000],[545000,530000],[575000,560000],[605000,590000],[635000,620000],[665000,650000],[695000,680000],[730000,710000],[770000,750000],[810000,790000],[855000,830000],[905000,880000],[955000,930000],[1005000,980000],[1055000,1030000],[1115000,1090000],[1175000,1150000],[1235000,1210000],[1295000,1270000],[1355000,1330000],[Infinity,1390000]];
@@ -35,17 +35,17 @@ var txSimAdd=0,txSimPeople=0;   // 受入試算（何月にあと何人）で増
 function txCalc(R,add){if(add==null)add=txSimAdd;add=Math.max(0,Math.round(+add||0));const t=txCfg(),fy=+S.settings.fy,sal=Math.max(0,Math.round(+t.sal||0));
   const months=Array.from({length:12},(_,i)=>{const q=fy*12+3+i,y=Math.floor(q/12),m=q%12+1,n=y*12+m;return{n,y,m,si:txSI(sal,txRatesAt(n),!!t.age40)}});   // n＝年×12＋月（料率表と同じ数え方）
   const siC=months.reduce((a,x)=>a+(x.si?x.si.company:0),0),siP=months.reduce((a,x)=>a+(x.si?x.si.personal:0),0);
-  const base=Math.round(R.total),other=Math.round(+t.otherY||0),rev=base+add+other,exp=Math.round(+t.expM||0)*12,salY=sal*12,trip=Math.round(+t.tripM||0)*12,shataku=Math.round(+t.shatakuM||0)*12;
+  const base=Math.round(R.total),other=Math.round(+t.otherY||0),rev=base+add+other,exp=Math.round(+t.expM||0)*12,salY=sal*12,trip=Math.round(+t.tripM||0)*12,rentY=Math.round(+t.shatakuM||0)*12,shatakuP=Math.min(rentY,Math.round(+t.shatakuPM||0)*12),shataku=rentY-shatakuP;
   const profit=rev-salY-siC-exp-trip-shataku,ct=txCorp(profit,t.office),pt=txPersonal(salY,siP);
-  const net=salY-siP-pt.shotoku-pt.jumin;
-  return{t,fy,sal,months,siC,siP,rev,base,add,other,exp,trip,shataku,cost:exp+trip+shataku+salY+siC,salY,profit,ct,pt,net}}
+  const net=salY-siP-pt.shotoku-pt.jumin-shatakuP;
+  return{t,fy,sal,months,siC,siP,rev,base,add,other,exp,trip,shataku,rentY,shatakuP,cost:exp+trip+shataku+salY+siC,salY,profit,ct,pt,net}}
 // 試算の上の欄に出す「収支」（受入試算をしているときは現在と計画）
 function txHeroPanel(R,add,people){const c0=txCalc(R,0),c=add>0?txCalc(R,add):c0,t=c.t,o=t.office,ho=t.homeOffice,tk=!!t.tokurei,fe=+t.fyEnd||3,dueM=(fe+1)%12+1,sim=add>0;
   const Y=v=>(v<0?'▲':'')+Math.round(Math.abs(v)).toLocaleString('ja-JP')+'円',a0=c0.profit-c0.ct.total,a1=c.profit-c.ct.total;
   const H=x=>`<tr class="hd"><td colspan="${sim?3:2}">${x}</td></tr>`;   // 収入・支出の見出し行
   const r=(k,v0,v1,cls)=>{const f=Y,ng=v=>v<0?' neg':'';return`<tr${cls?` class="${cls}"`:''}><td>${k}</td>${sim?`<td class="num${ng(v0)}">${f(v0)}</td><td class="num add${ng(v1)}">${f(v1)}</td>`:`<td class="num${ng(v1)}">${f(v1)}</td>`}</tr>`};
   const pl=`<div><div class="ahTxH"><span>💰 収支（年間・見込み）</span><button type="button" data-txjump="1">くわしく ›</button></div><table class="ahSumTbl"><thead><tr><th>項目</th>${sim?'<th>現在</th><th>計画</th>':'<th>金額</th>'}</tr></thead><tbody>
-    ${H('【収入】')}${r('年間見込み報酬',c0.rev,c.rev)}${H('【支出】')}${r('経費',c0.exp,c.exp)}${c.trip?r('出張旅費',c0.trip,c.trip):''}${c.shataku?r('社宅（会社負担）',c0.shataku,c.shataku):''}${r('役員報酬（基本給）',c0.salY,c.salY)}${r('会社の社会保険',c0.siC,c.siC)}${r('支出合計',c0.cost,c.cost,'tot')}${H('【差引】')}${r('収支差額（税金を払う前の利益）',c0.profit,c.profit)}${r('法人税・県税・市税',c0.ct.total,c.ct.total)}${r('税金を払ったあとの利益',a0,a1,'fin')}</tbody></table>
+    ${H('【収入】')}${r('年間見込み報酬',c0.rev,c.rev)}${H('【支出】')}${r('経費',c0.exp,c.exp)}${c.trip?r('出張旅費',c0.trip,c.trip):''}${c.shataku?r('社宅（家賃−個人負担分）',c0.shataku,c.shataku):''}${r('役員報酬（基本給）',c0.salY,c.salY)}${r('会社の社会保険',c0.siC,c.siC)}${r('支出合計',c0.cost,c.cost,'tot')}${H('【差引】')}${r('収支差額（税金を払う前の利益）',c0.profit,c.profit)}${r('法人税・県税・市税',c0.ct.total,c.ct.total)}${r('税金を払ったあとの利益',a0,a1,'fin')}</tbody></table>
     ${!+t.sal&&!+t.expM?'<p class="ahTxN">※ 経費・役員報酬が未入力です（「くわしく」から入力）</p>':''}</div>`;
   return pl}
 // 上の色つきの欄に出す「会社の利益（税引後・見込み）」
@@ -72,7 +72,8 @@ function txFormHTML(){const t=txCfg(),o=t.office,cities=['常陸大宮市','那�
     ${num('sal','役員の基本給（月・額面）',t.sal,'0円なら社会保険はなし（国保・国民年金）')}
     ${num('expM','経費（月）',t.expM,'職員の給与・事務所の家賃・車両費・通信費など（役員報酬・会社の社会保険・出張旅費・社宅は除く）')}
     ${num('tripM','出張旅費（月）',t.tripM,'旅費規程による交通費・宿泊費・日当。会社の経費になり、本人には所得税・社会保険がかかりません')}
-    ${num('shatakuM','社宅負担額（月・会社が払う分）',t.shatakuM,'家賃のうち会社が払う分。本人が家賃の半分以上を払っていれば、給与として課税されない目安です')}
+    ${num('shatakuM','社宅の家賃（月・全額）',t.shatakuM,'会社が借りて大家さんに払う家賃の全額')}
+    ${num('shatakuPM','社宅の個人負担分（月）',t.shatakuPM,'給与から天引きして本人が払う分。家賃の半分以上なら、給与として課税されない目安です')}
     ${num('otherY','給付費以外の収入（年）',t.otherY,'売上は、この年度の年間見込み報酬（受入試算の分を含む）を使います')}
     <label class="txChk"><input type="checkbox" data-tx="age40"${t.age40?' checked':''}> 役員は40〜64歳（介護保険料がかかる）</label>
     <label class="txChk"><input type="checkbox" data-tx="tokurei"${t.tokurei?' checked':''}> 源泉所得税・住民税の納期の特例（年2回にまとめて払う）</label>
@@ -82,7 +83,7 @@ function txFormHTML(){const t=txCfg(),o=t.office,cities=['常陸大宮市','那�
     ${txt('zeimusho','税務署',o.zeimusho)}${txt('zeimushoAddr','税務署の住所',o.zeimushoAddr)}
     ${txt('kenzei','県税事務所',o.kenzei)}${txt('kenzeiAddr','県税事務所の住所',o.kenzeiAddr)}
     ${txt('nenkin','年金事務所',o.nenkin)}${txt('nenkinAddr','年金事務所の住所',o.nenkinAddr)}
-    ${txt('yakusho','事業所の市町村役所',o.yakusho)}
+    ${txt('yakusho','事業所の市町村役所',o.yakusho)}${txt('yakushoAddr','市町村役所の住所',o.yakushoAddr)}
     <label>法人市民税 法人税割（%）<input data-txo="cityRate" inputmode="decimal" autocomplete="off" value="${esc(o.cityRate)}"></label>
     <label>法人市民税 均等割（円・年）<input data-txo="cityKinto" inputmode="numeric" autocomplete="off" value="${esc(o.cityKinto)}"></label>
     <label>役員の住所の役所<input data-txh="yakusho" autocomplete="off" value="${esc(t.homeOffice.yakusho)}"></label>
@@ -100,8 +101,8 @@ function txFormulas(c){const t=c.t,o=t.office,Y=v=>Math.round(v).toLocaleString(
   F.kokunen='月17,920 × 12か月';
   const ct=c.ct,p=txF1000(Math.max(0,c.profit)),hb=txF1000(ct.houjin||0);
   if(ct.red){F.nat='赤字なので 0円';F.pref='赤字なので 均等割22,000だけ';F.city=`赤字なので 均等割${Y(o.cityKinto)}だけ`}
-  else{F.nat=`利益${Y(p)}×${p>8000000?'15%/23.2%':'15%'}＝${Y(ct.houjin)} ＋ 法人税×10.3%＝${Y(ct.chiho)}`;
-    F.pref=`利益×${p>4000000?'3.5〜7%':'3.5%'}×1.37＝${Y(ct.jigyo+ct.toku)} ＋ 法人税×1%＋22,000`;
+  else{F.nat=`利益${Y(p)}×${p>8000000?'15%/23.2%':'15%'}＝${Y(ct.houjin)} ＋ 法人税${Y(hb)}×10.3%＝${Y(ct.chiho)}`;
+    F.pref=`利益${Y(p)}×${p>4000000?'3.5〜7%':'3.5%'}×1.37＝${Y(ct.jigyo+ct.toku)} ＋ 法人税${Y(hb)}×1%＋22,000`;
     F.city=`法人税${Y(hb)}×${o.cityRate}%＝${Y(ct.cityWari)} ＋ 均等割${Y(o.cityKinto)}`}
   const y=c.salY;
   if(y>0){const sd=txSalDed(y),inc=y-sd,bs=txBasic(inc),tx=txF1000(Math.max(0,inc-bs-c.siP));
@@ -133,18 +134,21 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
     :card('🏥','#e11d48','社会保険','加入なし（役員報酬0円）','',two(none('役員報酬0円のため、会社が払う社会保険はありません'),item('国民年金','あなた','毎月 翌月末までに',kokunen/12,kokunen,'国民健康保険は住所の市町村の納期に払います（金額は市町村で確かめてください）')));
   cards+=card('🏛️','#d97706','国の税金',o.zeimusho||'税務署（所在地の税務署）',o.zeimushoAddr,two(item('法人税＋地方法人税','会社',`${dueM}月末までに`,null,c.ct.national,c.ct.red?'赤字なので法人税はかかりません':'')+(c.ct.houjin>200000?'<p class="txWarn">⚠️ 法人税が年20万円を超えるので、翌年度から中間申告が必要です。</p>':''),item('源泉所得税（役員の所得税）','会社',tk?'7月10日と1月20日までに':'毎月10日までに',tk?null:c.pt.shotoku/12,c.pt.shotoku,'給与から天引きして、会社が納めます')));
   cards+=card('🏢','#7c3aed','県の税金',o.kenzei||'県税事務所',o.kenzeiAddr,two(item('法人事業税＋特別法人事業税＋法人県民税','会社',`${dueM}月末までに`,null,c.ct.pref,c.ct.red?'赤字でも県民税の均等割 ¥22,000（森林湖沼環境税を含む）はかかります':''),none('個人分はありません（個人の県民税は住民税に含まれ、市役所へ払います）')));
-  cards+=card('🏤','#0d9488','市の税金',t.city===t.homeCity?(o.yakusho||'市役所'):`${o.yakusho||'市役所'}（会社分）／${ho.yakusho||'市役所'}（個人分）`,'',two(item(`法人市民税（→ ${esc(o.yakusho||'市役所')}）`,'会社',`${dueM}月末までに`,null,c.ct.city,c.ct.red?`赤字でも均等割 ${txY(o.cityKinto)} はかかります`:''),item(`個人住民税（→ ${esc(ho.yakusho||'市役所')}）`,'会社',tk?'12月10日と6月10日までに':'毎月10日までに',tk?null:c.pt.jumin/12,c.pt.jumin,'給与から天引きして、会社が納めます。前の年の所得で決まります')));
-  if(si)cards+=card('👛','#2563eb','本人へ払うお金','本人（役員）の口座','',item('役員報酬（口座振込額）','会社','毎月の給料日に',c.net/12,c.net,'社会保険料・所得税・住民税を天引きした残り（月は平均）'+(c.trip?`。このほか出張旅費 年 ${txY(c.trip)} を非課税で受け取ります`:'')));
+  cards+=card('🏤','#0d9488','市の税金',t.city===t.homeCity?(o.yakusho||'市役所'):`${o.yakusho||'市役所'}（会社分）／${ho.yakusho||'市役所'}（個人分）`,o.yakushoAddr||'',two(item(`法人市民税（→ ${esc(o.yakusho||'市役所')}）`,'会社',`${dueM}月末までに`,null,c.ct.city,c.ct.red?`赤字でも均等割 ${txY(o.cityKinto)} はかかります`:''),item(`個人住民税（→ ${esc(ho.yakusho||'市役所')}）`,'会社',tk?'12月10日と6月10日までに':'毎月10日までに',tk?null:c.pt.jumin/12,c.pt.jumin,'給与から天引きして、会社が納めます。前の年の所得で決まります')));
+  if(si)cards+=card('👛','#2563eb','本人へ払うお金','本人（役員）の口座','',item('役員報酬（口座振込額）','会社','毎月の給料日に',c.net/12,c.net,'社会保険料・所得税・住民税を天引きした残り（月は平均）'+(c.shatakuP?`。社宅の個人負担分 年 ${txY(c.shatakuP)} も天引きします`:'')+(c.trip?`。このほか出張旅費 年 ${txY(c.trip)} を非課税で受け取ります`:'')));
   const row=(k,v)=>`<div class="txRow"><span>${k}</span><b>${v}</b></div>`;
   const after=c.profit-c.ct.total,neg=v=>v<0?'▲'+txY(-v):txY(v);
   const pl=(k,v,cls)=>`<div class="txPLr${cls?' '+cls:''}"><span>${k}</span><b class="num">${v}</b></div>`;
   return`<div class="txTop"><section class="txPL"><p class="txPLh">🏢 ${esc(fyl(c.fy))}の会社の利益（見込み・税金を払ったあと）${c.add?'<span class="txPLbadge">受入試算を反映中</span>':''}</p>
     <p class="txPLbig num${after<0?' neg':''}">${neg(after)}<small>月平均 ${neg(after/12)}</small></p>
-    <div class="txPLt">${pl('【収入】','','hd')}${pl('年間見込み報酬（いまの利用者）',txY(c.base))}${c.add?pl(`受入試算の増収（あと${txSimPeople}人）`,txY(c.add),'sim'):''}${c.other?pl('給付費以外の収入',txY(c.other)):''}${pl('収入合計',txY(c.rev),'sum')}${pl('【支出】','','hd')}${pl('経費',txY(c.exp))}${c.trip?pl('出張旅費（本人に非課税で支給）',txY(c.trip)):''}${c.shataku?pl('社宅（家賃の会社負担分）',txY(c.shataku)):''}${pl('役員報酬（基本給）',txY(c.salY))}${pl('会社の社会保険',txY(c.siC))}${pl('支出合計',txY(c.cost),'sum')}${pl('収支差額（税金を払う前の利益）',neg(c.profit),'sum')}${pl(`法人税・県税・市税（${dueText}に払う）`,txY(c.ct.total))}${pl('税金を払ったあとの利益',neg(after),after<0?'fin neg':'fin')}</div>
+    <div class="txPLt">${pl('【収入】','','hd')}${pl('年間見込み報酬（いまの利用者）',txY(c.base))}${c.add?pl(`受入試算の増収（あと${txSimPeople}人）`,txY(c.add),'sim'):''}${c.other?pl('給付費以外の収入',txY(c.other)):''}${pl('収入合計',txY(c.rev),'sum')}${pl('【支出】','','hd')}${pl('経費',txY(c.exp))}${c.trip?pl('出張旅費（本人に非課税で支給）',txY(c.trip)):''}${c.shataku?pl(`社宅（家賃 ${txY(c.rentY)} − 個人負担分 ${txY(c.shatakuP)}）`,txY(c.shataku)):''}${pl('役員報酬（基本給）',txY(c.salY))}${pl('会社の社会保険',txY(c.siC))}${pl('支出合計',txY(c.cost),'sum')}${pl('収支差額（税金を払う前の利益）',neg(c.profit),'sum')}${pl(`法人税・県税・市税（${dueText}に払う）`,txY(c.ct.total))}${pl('税金を払ったあとの利益',neg(after),after<0?'fin neg':'fin')}</div>
     <p class="txPLn">${c.profit<0?'赤字でも県民税・市民税の均等割はかかります。':`利益にかかる税金の割合は ${c.profit>0?(c.ct.total/c.profit*100).toFixed(1):'0'}%（均等割を含む）。`}${after<0?'この金額だけ会社のお金が減る目安です（運転資金に気をつけてください）。':'これが会社に残るお金（内部留保）の目安です。'}売上は、この年度（4月〜3月）の請求済みの月とこれからの予定を合わせた年間見込み報酬です${c.add?'。上の「何月にあと何人受入れできる？」で足した人の分も入っています':''}。</p></section>
   <section class="txHero"><div class="txHeroH"><span>1年間に払うお金（税金＋社会保険）</span><span>合計 <b class="num">${txY(cT+pT)}</b>（月平均 <b class="num">${txY((cT+pT)/12)}</b>）</span></div>
     <div class="txTwo">${col('🏢','会社が払う',comp,cT)}${col('👤','個人が払う',per,pT)}</div>
-    <p class="txLeg"><span class="txPay pm">月</span> 毎月払う　<span class="txPay py">年</span> 1年分を${esc(due)}にまとめて払う${tk?'　<span class="txPay py2">年2</span> 年2回まとめて払う（納期の特例）':''}</p></section></div>
+    <p class="txLeg"><span class="txPay pm">月</span> 毎月払う　<span class="txPay py">年</span> 1年分を${esc(due)}にまとめて払う${tk?'　<span class="txPay py2">年2</span> 年2回まとめて払う（納期の特例）':''}</p></section>
+  <section class="txQuick"><p class="txQuickH">✏️ 月の金額を入れる</p>${[['sal','役員報酬（基本給・額面）'],['shatakuM','社宅の家賃（全額）'],['shatakuPM','社宅の個人負担分'],['expM','経費']].map(([k,l])=>`<label>${l}<span><input data-tx="${k}" inputmode="numeric" autocomplete="off" value="${+t[k]?Math.round(+t[k]).toLocaleString('ja-JP'):''}" placeholder="0"><i>円</i></span></label>`).join('')}
+    ${+t.shatakuM&&(+t.shatakuPM||0)<+t.shatakuM/2?'<p class="txQuickW">⚠ 個人負担分が家賃の半分より少ないと、足りない分が給与として課税されることがあります</p>':''}
+    <p class="txQuickN">入れると左と下の金額がすぐ変わります。出張旅費などは上の「会社の情報」で入れます。</p></section></div>
   <div class="txCards">${cards}</div>
   <section class="txCard" style="--tc:#d97706"><div class="txCardH"><span class="txIc">📝</span><div><small>役員本人</small><b>個人（役員）の税の申告</b></div></div><div class="txCardB">
     <div class="txOk"><b>✅ 基本は申告不要</b><p>役員報酬だけなら、会社が12月の給与で<b>年末調整</b>をして所得税を精算します。住民税も会社が${esc(ho.yakusho||'住所の市町村')}へ給与支払報告書（1月31日まで）を出すので、自分での手続きはありません。</p></div>
@@ -153,9 +157,12 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
   <p class="note">金額は目安です。売上はこの年度（4月〜3月）の売上見込みで、決算月が3月以外のときも同じ12か月で計算しています。計画相談支援・障害児相談支援の報酬は消費税が非課税です。法人税等は令和元年10月1日以後に開始した事業年度の税率（中小法人・資本金1億円以下）で、前期の事業税・繰越欠損金・中間申告は入れていません。所得税は令和8年分（基礎控除・給与所得控除の最低保障74万円）、社会保険は協会けんぽ茨城支部の料率です。職員の給与にかかる社会保険・源泉所得税・住民税は入っていません。支払先は国税庁・茨城県・市町村・日本年金機構の管轄にもとづきます。最終確認は税理士にしてください。</p>`}
 // 設定を変えたら、上の色つきの欄（会社の利益）と税金の欄の両方を描き直す
 function txRefresh(){if(typeof lastR!=="undefined"&&lastR&&typeof renderAdviceTop==="function")renderAdviceTop(lastR);else renderTax()}
-function txSet(k,v){const t=Object.assign({},S.settings.tax||{});t[k]=v;S.settings.tax=t;save();txRefresh()}
+function txSet(k,v){const t=Object.assign({},S.settings.tax||{});t[k]=v;S.settings.tax=t;save();
+  setTimeout(()=>{const a=document.activeElement,ak=a&&a.closest&&a.closest('.txQuick')&&a.dataset.tx;txRefresh();
+  if(typeof v==='number')document.querySelectorAll(`#txBox [data-tx="${k}"]`).forEach(i=>{i.value=v?v.toLocaleString('ja-JP'):''});
+  if(ak){const n=document.querySelector(`.txQuick [data-tx="${ak}"]`);if(n){n.focus();n.select&&n.select()}}},0)}
 document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.closest('#txBox'))return;
-  if(el.dataset.tx){const k=el.dataset.tx;let v=el.type==='checkbox'?el.checked:el.value;if(k==='fyEnd')v=+v;if(['sal','expM','tripM','shatakuM','otherY'].includes(k)){v=Math.max(0,Math.round(+String(v).normalize('NFKC').replace(/[,，¥円\s]/g,'')||0));el.value=v?v.toLocaleString('ja-JP'):''}
+  if(el.dataset.tx){const k=el.dataset.tx;let v=el.type==='checkbox'?el.checked:el.value;if(k==='fyEnd')v=+v;if(['sal','expM','tripM','shatakuM','shatakuPM','otherY'].includes(k)){v=Math.max(0,Math.round(+String(v).normalize('NFKC').replace(/[,，¥円\s]/g,'')||0));el.value=v?v.toLocaleString('ja-JP'):''}
     if(k==='city'){const t=Object.assign({},S.settings.tax||{});t.city=v;delete t.office;S.settings.tax=t;save();$('#txBox').dataset.ready='';txRefresh();return}
     if(k==='homeCity'){const t=Object.assign({},S.settings.tax||{});t.homeCity=v;delete t.homeOffice;S.settings.tax=t;save();$('#txBox').dataset.ready='';txRefresh();return}
     txSet(k,v);return}
