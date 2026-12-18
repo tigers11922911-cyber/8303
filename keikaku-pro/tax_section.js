@@ -39,12 +39,21 @@ function txCalc(R,add){if(add==null)add=txSimAdd;add=Math.max(0,Math.round(+add|
   const profit=rev-salY-siC-exp-trip-shataku,ct=txCorp(profit,t.office),pt=txPersonal(salY,siP);
   const net=salY-siP-pt.shotoku-pt.jumin-shatakuP;
   return{t,fy,sal,months,siC,siP,rev,base,add,other,exp,trip,shataku,rentY,shatakuP,cost:exp+trip+shataku+salY+siC,salY,profit,ct,pt,net}}
+// 実人数（者・児）と年間のモニタリング・計画作成の件数（現在と受入試算後）
+function txCounts(R){const act=S.clients.filter(c=>c.status!=='終了'),a=act.filter(c=>c.kind!=='児').length,ch=act.length-a;
+  const mon=R.cols.reduce((x,c)=>x+(c.m||0),0),plan=R.cols.reduce((x,c)=>x+(c.u||0)+(c.n||0),0);
+  let aA=0,aC=0,aM=0,aP=0;const g=[];
+  if(typeof sim!=='undefined'&&sim){SIM_FQS.forEach(fq=>['a','c'].forEach(kd=>((sim.months[fq]||{})[kd]||[]).forEach((n,i0)=>{if(n>0)g.push({fq,kd,n,i0})})));if(sim.m1>0)g.push({fq:1,kd:'a',n:sim.m1,i0:0})}
+  g.forEach(x=>{if(x.kd==='a')aA+=x.n;else aC+=x.n;for(let i=0;i<12;i++)if(((i-x.i0)%x.fq+x.fq)%x.fq===0){if(i===x.i0)aP+=x.n;else aM+=x.n}});
+  return{cur:{a,c:ch,mon,plan},sim:{a:a+aA,c:ch+aC,mon:mon+aM,plan:plan+aP}}}
 // 試算の上の欄に出す「収支」（受入試算をしているときは現在と計画）
 function txHeroPanel(R,add,people){const c0=txCalc(R,0),c=add>0?txCalc(R,add):c0,t=c.t,o=t.office,ho=t.homeOffice,tk=!!t.tokurei,fe=+t.fyEnd||3,dueM=(fe+1)%12+1,sim=add>0;
   const Y=v=>(v<0?'▲':'')+Math.round(Math.abs(v)).toLocaleString('ja-JP')+'円',a0=c0.profit-c0.ct.total,a1=c.profit-c.ct.total;
   const H=x=>`<tr class="hd"><td colspan="${sim?3:2}">${x}</td></tr>`;   // 収入・支出の見出し行
   const r=(k,v0,v1,cls)=>{const f=Y,ng=v=>v<0?' neg':'';return`<tr${cls?` class="${cls}"`:''}><td>${k}</td>${sim?`<td class="num${ng(v0)}">${f(v0)}</td><td class="num add${ng(v1)}">${f(v1)}</td>`:`<td class="num${ng(v1)}">${f(v1)}</td>`}</tr>`};
   const pl=`<div><div class="ahTxH"><span>💰 収支（年間・見込み）</span><button type="button" data-txjump="1">くわしく ›</button></div><table class="ahSumTbl"><thead><tr><th>項目</th>${sim?'<th>現在</th><th>計画</th>':'<th>金額</th>'}</tr></thead><tbody>
+    ${(()=>{const k=txCounts(R),u=(n,x)=>n.toLocaleString('ja-JP')+x,q=(l,f,x,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${l}</td>${sim?`<td class="num">${u(f(k.cur),x)}</td><td class="num add">${u(f(k.sim),x)}</td>`:`<td class="num">${u(f(k.cur),x)}</td>`}</tr>`;
+      return H('【人数・件数】')+q('実人数（者）',v=>v.a,'人')+q('実人数（児）',v=>v.c,'人')+q('実人数 合計',v=>v.a+v.c,'人','tot')+q('モニタリング（年間）',v=>v.mon,'件')+q('計画作成（年間）',v=>v.plan,'件')+q('件数 合計',v=>v.mon+v.plan,'件','tot')})()}
     ${H('【収入】')}${r('年間見込み報酬',c0.rev,c.rev)}${H('【支出】')}${r('経費',c0.exp,c.exp)}${c.trip?r('出張旅費',c0.trip,c.trip):''}${c.shataku?r('社宅（家賃−個人負担分）',c0.shataku,c.shataku):''}${r('役員報酬（基本給）',c0.salY,c.salY)}${r('会社の社会保険',c0.siC,c.siC)}${r('支出合計',c0.cost,c.cost,'tot')}${H('【差引】')}${r('収支差額（税金を払う前の利益）',c0.profit,c.profit)}${r('法人税・県税・市税',c0.ct.total,c.ct.total)}${r('税金を払ったあとの利益',a0,a1,'fin')}</tbody></table>
     ${!+t.sal&&!+t.expM?'<p class="ahTxN">※ 経費・役員報酬が未入力です（「くわしく」から入力）</p>':''}</div>`;
   return pl}
