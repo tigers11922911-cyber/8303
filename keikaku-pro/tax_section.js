@@ -147,7 +147,7 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
   cards+=card('🏛️','#d97706','国の税金',o.zeimusho||'税務署（所在地の税務署）',o.zeimushoAddr,two(item('法人税＋地方法人税','会社',`${dueM}月末までに`,null,c.ct.national,c.ct.red?'赤字なので法人税はかかりません':'')+(c.ct.houjin>200000?'<p class="txWarn">⚠️ 法人税が年20万円を超えるので、翌年度から中間申告が必要です。</p>':''),item('源泉所得税（役員の所得税）','会社',tk?'7月10日と1月20日までに':'毎月10日までに',tk?null:c.pt.shotoku/12,c.pt.shotoku,'給与から天引きして、会社が納めます')));
   cards+=card('🏢','#7c3aed','県の税金',o.kenzei||'県税事務所',o.kenzeiAddr,two(item('法人事業税＋特別法人事業税＋法人県民税','会社',`${dueM}月末までに`,null,c.ct.pref,c.ct.red?'赤字でも県民税の均等割 ¥22,000（森林湖沼環境税を含む）はかかります':''),none('個人分はありません（個人の県民税は住民税に含まれ、市役所へ払います）')));
   cards+=card('🏤','#0d9488','市の税金',t.city===t.homeCity?(o.yakusho||'市役所'):`${o.yakusho||'市役所'}（会社分）／${ho.yakusho||'市役所'}（個人分）`,o.yakushoAddr||'',two(item(`法人市民税（→ ${esc(o.yakusho||'市役所')}）`,'会社',`${dueM}月末までに`,null,c.ct.city,c.ct.red?`赤字でも均等割 ${txY(o.cityKinto)} はかかります`:''),item(`個人住民税（→ ${esc(ho.yakusho||'市役所')}）`,'会社',tk?'12月10日と6月10日までに':'毎月10日までに',tk?null:c.pt.jumin/12,c.pt.jumin,'給与から天引きして、会社が納めます。前の年の所得で決まります')));
-  if(si)cards+=card('👛','#2563eb','本人へ払うお金','本人（役員）の口座','',item('役員報酬（口座振込額）','会社','毎月の給料日に',c.net/12,c.net,'社会保険料・所得税・住民税を天引きした残り（月は平均）'+(c.shatakuP?`。社宅の個人負担分 年 ${txY(c.shatakuP)} も天引きします`:'')+(c.trip?`。このほか出張旅費 年 ${txY(c.trip)} を非課税で受け取ります`:'')));
+  const acct=si?card('👛','#2563eb','本人へ払うお金','本人（役員）の口座','',item('役員報酬（口座振込額）','会社','毎月の給料日に',c.net/12,c.net,'社会保険料・所得税・住民税を天引きした残り（月は平均）'+(c.shatakuP?`。社宅の個人負担分 年 ${txY(c.shatakuP)} も天引きします`:'')+(c.trip?`。このほか出張旅費 年 ${txY(c.trip)} を非課税で受け取ります`:''))):'';
   const row=(k,v)=>`<div class="txRow"><span>${k}</span><b>${v}</b></div>`;
   const after=c.profit-c.ct.total,neg=v=>v<0?'▲'+txY(-v):txY(v);
   const pl=(k,v,cls)=>`<div class="txPLr${cls?' '+cls:''}"><span>${k}</span><b class="num">${v}</b></div>`;
@@ -159,7 +159,7 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
     <div class="txTwo">${col('🏢','会社が払う',comp,cT)}${col('👤','個人が払う',per,pT)}</div></section>
   <section class="txQuick"><p class="txQuickH">✏️ 月の金額を入れる</p>${[['sal','役員報酬（基本給・額面）'],['shatakuM','社宅の家賃（全額）'],['shatakuPM','社宅の個人負担分'],['expM','経費'],['tripM','出張旅費']].map(([k,l])=>`<label>${l}<span><input data-tx="${k}" inputmode="numeric" autocomplete="off" value="${+t[k]?Math.round(+t[k]).toLocaleString('ja-JP'):''}" placeholder="0"><i>円</i></span></label>`).join('')}
     ${+t.shatakuPM>+t.shatakuM?'<p class="txQuickW">⚠ 個人負担分が家賃より多くなっています（家賃と同じ額として計算します）</p>':''}${+t.shatakuM&&(+t.shatakuPM||0)<+t.shatakuM/2?'<p class="txQuickW">⚠ 個人負担分が家賃の半分より少ないと、足りない分が給与として課税されることがあります</p>':''}
-    <p class="txQuickN">入れると左と下の金額がすぐ変わります。出張旅費は会社の経費になり、本人には非課税です。</p></section></div>
+    <p class="txQuickN">入れると左と下の金額がすぐ変わります。出張旅費は会社の経費になり、本人には非課税です。</p>${acct?`<div class="txQuickAcct">${acct}</div>`:''}</section></div>
   <div class="txCards">${cards}</div>
   <section class="txCard" style="--tc:#d97706"><div class="txCardH"><span class="txIc">📝</span><div><small>役員本人</small><b>個人（役員）の税の申告</b></div></div><div class="txCardB">
     <div class="txOk"><b>✅ 基本は申告不要</b><p>役員報酬だけなら、会社が12月の給与で<b>年末調整</b>をして所得税を精算します。住民税も会社が${esc(ho.yakusho||'住所の市町村')}へ給与支払報告書（1月31日まで）を出すので、自分での手続きはありません。</p></div>
