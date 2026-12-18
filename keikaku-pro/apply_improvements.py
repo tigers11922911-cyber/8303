@@ -264,6 +264,8 @@ TAX_CSS = r"""<style>
 .csSt.inh:not(.on){border-color:#e8c37a;background:color-mix(in srgb,#facc15 12%,var(--card))}.csSt.inh .csStV{color:#a16207;font-weight:800}
 .txQuick{background:var(--card);border:2px solid #0d9488;border-radius:18px;padding:12px 14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:9px;min-width:0}.txQuickH{margin:0;font-size:14px;font-weight:900;color:#0f766e}
 .txQuick label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--sub)}.txQuick label span{display:flex;align-items:center;gap:4px}.txQuick input{flex:1;min-width:0;text-align:right;font-size:16px;font-weight:800;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--plane);color:var(--ink)}.txQuick i{font-style:normal;font-size:12px;color:var(--sub)}
+.txQuickAcct{margin-top:4px}.txQuickAcct .txCard{margin:0;padding:10px;border-width:1px}.txQuickAcct .txCardH b{font-size:15px}.txQuickAcct .txItem{margin:0;padding:8px 9px}.txQuickAcct .txCardB{padding:6px}.txQuickAcct .txAmt{font-size:17px}.txQuickAcct .txAmt span{display:block;font-size:11.5px}
+@media(min-width:600px) and (max-width:1299px){.txQuickAcct{grid-column:1/-1}}
 .txQuickW{margin:0;font-size:11.5px;color:#b45309;font-weight:700}.txQuickN{margin:0;font-size:11px;color:var(--sub)}
 @media(min-width:1300px){.txTop{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(170px,.7fr)!important}}
 @media(min-width:600px) and (max-width:1299px){.txQuick{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end}.txQuick>p{grid-column:1/-1}}
