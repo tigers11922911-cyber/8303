@@ -245,6 +245,13 @@ TAX_CSS = r"""<style>
 .txTop{display:grid;gap:12px}.txCards{display:grid;gap:12px}.txHero .txTwo{grid-template-columns:minmax(0,1fr)}
 @media(min-width:1000px){.txTop{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:stretch}.txHero .txTwo{grid-template-columns:repeat(2,minmax(0,1fr))}.txCards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:stretch}.txCards>.txCard{margin:0;display:flex;flex-direction:column;justify-content:flex-start}.txCards>.txCard>.txCardB{flex:1;align-content:start}.txCards .txTwo{align-content:start}.txCards .txItem{height:auto}.advHeroBot .advHeroSum{justify-content:flex-start}}
 .capGrid{grid-template-columns:minmax(0,1fr)!important}
+.moRow{display:grid;grid-template-columns:repeat(12,minmax(94px,1fr));gap:6px;padding:2px 1px 4px}.moC{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:7px 7px 8px;display:grid;gap:6px;box-shadow:0 1px 3px rgb(0 0 0/.06);min-width:0}
+.moC.cyc{border-color:color-mix(in srgb,var(--cc) 55%,var(--line))}.moC.sel{border:2px solid var(--cc)}.moC.nw{border:2px solid #f59e0b;background:color-mix(in srgb,#f59e0b 9%,var(--card))}
+.moH{display:flex;justify-content:space-between;align-items:center;gap:3px;min-height:22px}.moH b{font-size:16px;color:var(--ink)}.moH span{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.moTag{font-style:normal;font-size:9.5px;font-weight:800;border:1px solid;border-radius:5px;padding:0 3px;line-height:1.5}.moTag.pk{color:#7c3aed;border-color:#c4b5fd;background:#f5f3ff}.moTag.nw{color:#b45309;border-color:#fcd34d;background:#fef3c7}
+.csInner[hidden]{display:none!important}.moCap{display:grid;justify-items:end;gap:2px}.moCap small{font-size:10px;color:var(--sub);white-space:nowrap}.moCap .csPillBtn{flex:none;width:auto;min-width:56px}
+.moN{display:grid;gap:1px;font-size:10.5px;color:var(--sub);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 0}.moN span{display:flex;justify-content:space-between;white-space:nowrap}.moN b{font-size:12.5px;color:var(--ink)}.moN b.chg{color:#b45309}
+.moS{display:grid;gap:5px}.moS>div{display:flex;align-items:center;gap:4px}.moS .csSt{flex:1;min-width:0}
 .csSt.inh:not(.on){border-color:#e8c37a;background:color-mix(in srgb,#facc15 12%,var(--card))}.csSt.inh .csStV{color:#a16207;font-weight:800}
 .txQuick{background:var(--card);border:2px solid #0d9488;border-radius:18px;padding:12px 14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:9px;min-width:0}.txQuickH{margin:0;font-size:14px;font-weight:900;color:#0f766e}
 .txQuick label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--sub)}.txQuick label span{display:flex;align-items:center;gap:4px}.txQuick input{flex:1;min-width:0;text-align:right;font-size:16px;font-weight:800;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--plane);color:var(--ink)}.txQuick i{font-style:normal;font-size:12px;color:var(--sub)}
@@ -545,6 +552,26 @@ rep("$('#capSimReset').addEventListener('click',resetSim);",
 function simCycleCnt(fq,kd,i){let n=0;const a=sim.months[fq][kd]||[];for(let j=0;j<12;j++)if(((i-j)%fq+fq)%fq===0)n+=a[j]||0;return n}
 function simCycleFrom(fq,kd,i){const a=sim.months[fq][kd]||[];for(let k=1;k<=12;k++){const j=((i-k)%12+12)%12;if(((i-j)%fq+fq)%fq===0&&(a[j]||0)>0)return j}return -1}
 $('#capSimReset').addEventListener('click',resetSim);""")
+# ---------------------------------------------------------------- 3か月ごとの枠を、月ごとのカード（4月〜3月を横1行）で出す
+rep("""    const stepRowHtml=(kd,lbl)=>arr.map(a=>{
+      const own=sim.months[x.fqN][kd][a.i]||0,""","""    const stepOne=(kd,lbl,a)=>{
+      const own=sim.months[x.fqN][kd][a.i]||0,""")
+rep("""aria-label="${ml(a.M)}の${lbl}を1人増やす">＋</button></div>`;
+    }).join('');
+    return`""","""aria-label="${ml(a.M)}の${lbl}を1人増やす">＋</button></div>`;
+    };
+    const stepRowHtml=(kd,lbl)=>arr.map(a=>stepOne(kd,lbl,a)).join('');
+    const moCards=()=>`<div class="moRow">${arr.map(a=>{
+      const isNow=a.M===T,isSel=a.i===selIdx,isCyc=cycSet.has(a.i);
+      const cls=[a.cap===0?'z0':a.isBest?'best':'ok',isNow?'nw':'',isSel?'sel':isCyc?'cyc':''].filter(Boolean).join(' ');
+      return`<div class="moC${isNow?' nw':''}${isSel?' sel':isCyc?' cyc':''}"><div class="moH"><b>${ml(a.M)}</b><span>${a.isBest?'<i class="moTag pk">ピーク</i>':''}${isNow?'<i class="moTag nw">当月</i>':''}</span></div>
+        <div class="moCap"><small>受入枠</small><button type="button" class="csPillBtn ${cls}" data-cfq="${x.fqN}" data-ci="${a.i}" title="${ml(a.M)}開始：あと${a.cap}人受入可能（${x.tit}：現在${fBase[a.i]}件→計画${fPlan[a.i]}件／全体：現在${SS.baseCnt[a.i]}件→計画${SS.simCnt[a.i]}件）">${a.cap>0?`+${a.cap}`:'0'}<small>人</small></button></div>
+        <div class="moN"><span>現在 <b>${fBase[a.i]}件</b></span><span>計画 <b class="${fAdd[a.i]>0?'chg':''}">${fAdd[a.i]}件</b></span></div>
+        <div class="moS"><div>${kb('者')}${stepOne('a','障害者',a)}</div><div>${kb('児')}${stepOne('c','障害児',a)}</div></div></div>`}).join('')}</div>`;
+    return`""")
+rep("""        <div class="csInner">
+          <div class="csMl"><span class="csRowLab">開始月</span>""","""        ${x.fqN===3?moCards():''}<div class="csInner"${x.fqN===3?' hidden':''}>
+          <div class="csMl"><span class="csRowLab">開始月</span>""")
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]
