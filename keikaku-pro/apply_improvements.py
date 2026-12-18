@@ -266,9 +266,6 @@ TAX_CSS = r"""<style>
 .txItem{background:var(--card);border-radius:12px;padding:9px 11px;display:grid;gap:2px;margin-bottom:6px}.txItem>small{color:var(--sub);font-size:11.5px}.txItem p{margin:0;font-size:13.5px}.txItem u{text-decoration-color:#fbbf24;text-decoration-thickness:2px}
 .txItem .txAmt{font-size:19px;font-weight:800}.txAmt span{font-size:12.5px;font-weight:600;color:var(--sub)}.txItem.none{background:transparent;border:1px dashed var(--line);color:var(--sub);font-size:12px}
 .txWarn{margin:0;font-size:12px;font-weight:700;color:#b45309}
-.txCal{display:grid;gap:6px}.txCalM{display:flex;gap:10px;background:var(--plane);border-radius:12px;padding:8px 10px}.txCalM.big{background:color-mix(in srgb,#7c3aed 9%,var(--card));border:1px solid color-mix(in srgb,#7c3aed 30%,transparent)}
-.txCalL{flex:none;width:64px;text-align:center}.txCalL b{display:block;font-size:19px}.txCalL b small{font-size:12px}.txCalL>small{font-size:11px;color:var(--sub)}
-.txCalE{flex:1;display:grid;gap:2px;font-size:12.5px;min-width:0}.txCalE>div{display:flex;justify-content:space-between;gap:8px}.txCalE i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .txOk,.txNg{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6}.txOk{background:#ecfdf5}.txOk b{color:#047857}.txNg{background:#fffbeb}.txNg>b{color:#92400e}.txOk p{margin:2px 0 0}.txNg ul{margin:4px 0;padding-left:20px}
 .txRows{background:var(--card);border-radius:10px;padding:6px 10px;display:grid;gap:3px}.txRow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}.txRow span{color:var(--sub)}.txRow b{text-align:right}
 :root[data-theme="dark"] .txOk,:root[data-theme="dark"] .txNg{color:#1f2937}
