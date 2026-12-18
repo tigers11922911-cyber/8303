@@ -259,7 +259,7 @@ TAX_CSS = r"""<style>
 .moH{display:flex;justify-content:space-between;align-items:flex-end;gap:3px}.moH b{font-size:16px;color:var(--ink);white-space:nowrap;line-height:1.6}.moH span{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
 .moTag{font-style:normal;font-size:9.5px;font-weight:800;border:1px solid;border-radius:5px;padding:0 3px;line-height:1.5}.moTag.pk{color:#7c3aed;border-color:#c4b5fd;background:#f5f3ff}.moTag.nw{color:#b45309;border-color:#fcd34d;background:#fef3c7}
 .csInner[hidden]{display:none!important}.moCap{display:grid;justify-items:center;gap:1px}.moCap small{font-size:10px;color:var(--sub);white-space:nowrap}.moCap .csPillBtn{flex:none;width:auto;min-width:0;padding:3px 7px;white-space:nowrap}
-.moN{display:grid;gap:1px;font-size:10.5px;color:var(--sub);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 0}.moN span{display:flex;justify-content:space-between;white-space:nowrap}.moN b{font-size:12.5px;color:var(--ink)}.moN b.chg{color:#b45309}
+.moN{display:grid;gap:1px;font-size:10.5px;color:var(--sub);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 0}.moN span{display:flex;justify-content:space-between;white-space:nowrap}.moN b{font-size:12.5px;color:var(--ink)}.moN b.chg{color:#b45309}.moN b.ovr{color:#dc2626}.moN b.wrn{color:#d97706}.moN.last{border-top:0;padding-top:0}.moC.ovr{border-color:#f87171;background:color-mix(in srgb,#ef4444 6%,var(--card))}.moCap .csTotPill{min-width:0;padding:3px 7px;white-space:nowrap}
 .moS{display:grid;gap:5px}.moS>div{display:flex;align-items:center;gap:4px}.moS .csSt{flex:1;min-width:0}
 .csSt.inh:not(.on){border-color:#e8c37a;background:color-mix(in srgb,#facc15 12%,var(--card))}.csSt.inh .csStV{color:#a16207;font-weight:800}
 .txQuick{background:var(--card);border:2px solid #0d9488;border-radius:18px;padding:12px 14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:9px;min-width:0}.txQuickH{margin:0;font-size:14px;font-weight:900;color:#0f766e}
@@ -578,8 +578,19 @@ rep("""aria-label="${ml(a.M)}の${lbl}を1人増やす">＋</button></div>`;
         <div class="moS"><div>${kb('者')}${stepOne('a','障害者',a)}</div><div>${kb('児')}${stepOne('c','障害児',a)}</div></div></div>`}).join('')}</div>`;
     return`""")
 rep("""        <div class="csInner">
-          <div class="csMl"><span class="csRowLab">開始月</span>""","""        ${x.fqN===3?moCards():''}<div class="csInner"${x.fqN===3?' hidden':''}>
+          <div class="csMl"><span class="csRowLab">開始月</span>""","""        ${moCards()}<div class="csInner" hidden>
           <div class="csMl"><span class="csRowLab">開始月</span>""")
+# ---------------------------------------------------------------- 全合計一覧も月ごとのカード（4月〜3月を横1行）で出す
+rep("""      <div class="csScroll">
+        <div class="csInner">
+          <div class="csMl"><span class="csRowLab">対象月</span>""","""      <div class="csScroll"><div class="moRow">${mStats.map(s=>{
+          const lbl=s.overCnt>0?`+${s.overCnt}<small>超</small>`:s.overAvg?'逓減<small>超</small>':s.overCapP?'上限<small>超</small>':s.diffM===0?'0<small>枠</small>':`+${s.diffM}<small>枠</small>`;
+          const cls=s.isOver?'over':s.diffM===0?'full':'';
+          return`<div class="moC${s.M===T?' nw':''}${s.isOver?' ovr':''}"><div class="moH"><b>${ml(s.M)}</b><div class="moCap"><small>残枠/超</small><div class="csTotPill ${cls}" title="${ml(s.M)}：予定 ${s.totM}件 ／ 月間上限 ${monthCap}件">${lbl}</div></div></div>
+            <div class="moN"><span>現在計 <b>${s.curM}件</b></span><span>計画増 <b class="${s.addM>0?'chg':''}">${s.addM>0?`+${s.addM}`:'0'}件</b></span><span>予定計 <b class="${s.isOver?'ovr':''}">${s.totM}件</b></span></div>
+            <div class="moN last"><span title="相談支援専門員1人あたりの前6月平均取扱件数（40.0以上で逓減）">6月平均 <b class="${s.overAvg?'ovr':s.toriM>=35?'wrn':''}">${s.toriM.toFixed(1)}</b></span></div></div>`}).join('')}</div>
+        <div class="csInner" hidden>
+          <div class="csMl"><span class="csRowLab">対象月</span>""")
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]
