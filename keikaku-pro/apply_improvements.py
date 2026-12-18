@@ -245,11 +245,20 @@ TAX_CSS = r"""<style>
 .txTop{display:grid;gap:12px}.txCards{display:grid;gap:12px}.txHero .txTwo{grid-template-columns:minmax(0,1fr)}
 @media(min-width:1000px){.txTop{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:stretch}.txHero .txTwo{grid-template-columns:repeat(2,minmax(0,1fr))}.txCards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:stretch}.txCards>.txCard{margin:0;display:flex;flex-direction:column;justify-content:flex-start}.txCards>.txCard>.txCardB{flex:1;align-content:start}.txCards .txTwo{align-content:start}.txCards .txItem{height:auto}.advHeroBot .advHeroSum{justify-content:flex-start}}
 .capGrid{grid-template-columns:minmax(0,1fr)!important}
+.advHeroBot>.ahTx>div,.advHeroBot>#advHeroGauge,.advHeroBot>.advHeroSum{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgb(0 0 0/.08);border-radius:14px}
+.advHeroBot .ahTxH{color:var(--ink)}.advHeroBot .ahTxH button{color:#0f766e}.advHeroBot .ahTxN{color:var(--sub)}
+.ahPL{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:13px;font-variant-numeric:tabular-nums}.ahPL th{font-size:11px;font-weight:700;color:var(--sub);text-align:right;padding:0 10px}
+.ahPL td{padding:8px 10px;text-align:right;font-weight:700;white-space:nowrap;color:var(--ink);background:var(--rb)}.ahPL td:first-child{text-align:left;border-radius:9px 0 0 9px;font-weight:800}.ahPL td:last-child{border-radius:0 9px 9px 0}
+.ahPL td i{font-style:normal;margin-right:6px}.ahPL td small{display:block;font-size:10px;font-weight:600;color:var(--sub)}.ahPL td.neg{color:#dc2626}.ahPL td.dv.up{color:#059669}.ahPL td.dv.dn{color:#dc2626}.ahPL td.tc{font-weight:900}
+.ahPL tr.p{--rb:color-mix(in srgb,#3b82f6 9%,var(--card))}.ahPL tr.k{--rb:color-mix(in srgb,#8b5cf6 8%,var(--card))}.ahPL tr.i{--rb:color-mix(in srgb,#10b981 10%,var(--card))}.ahPL tr.o{--rb:color-mix(in srgb,#f59e0b 11%,var(--card))}.ahPL tr.d{--rb:color-mix(in srgb,#64748b 9%,var(--card))}
+.advHeroBot .gaugeHd{color:var(--ink)!important}.advHeroBot .gauge{background:var(--line)!important}.advHeroBot .gaugeMk{background:var(--ink)!important}.advHeroBot .gaugeMk span{color:var(--sub)!important}
+.advHeroBot .ahSumTbl,.advHeroBot .ahSumTbl td,.advHeroBot .ahSumTbl tr.tot td,.advHeroBot .ahSumTbl td.totC{color:var(--ink)!important}.advHeroBot .ahSumTbl th{color:var(--sub)!important;border-color:var(--line)!important}.advHeroBot .ahSumTbl td{border-color:var(--line)!important}
+.advHeroBot .ahSumTbl td.add,.advHeroBot .ahSumTbl tr.tot td.add{color:#059669!important}.advHeroBot .ahSumTbl th.gsep,.advHeroBot .ahSumTbl td.gsep{border-left-color:var(--line)!important}.advHeroBot .advHeroSum *{color:inherit}
 .moRow{display:grid;grid-template-columns:repeat(12,minmax(94px,1fr));gap:6px;padding:2px 1px 4px}.moC{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:7px 7px 8px;display:grid;gap:6px;box-shadow:0 1px 3px rgb(0 0 0/.06);min-width:0}
 .moC.cyc{border-color:color-mix(in srgb,var(--cc) 55%,var(--line))}.moC.sel{border:2px solid var(--cc)}.moC.nw{border:2px solid #f59e0b;background:color-mix(in srgb,#f59e0b 9%,var(--card))}
-.moH{display:flex;justify-content:space-between;align-items:center;gap:3px;min-height:22px}.moH b{font-size:16px;color:var(--ink)}.moH span{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.moH{display:flex;justify-content:space-between;align-items:flex-end;gap:3px}.moH b{font-size:16px;color:var(--ink);white-space:nowrap;line-height:1.6}.moH span{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
 .moTag{font-style:normal;font-size:9.5px;font-weight:800;border:1px solid;border-radius:5px;padding:0 3px;line-height:1.5}.moTag.pk{color:#7c3aed;border-color:#c4b5fd;background:#f5f3ff}.moTag.nw{color:#b45309;border-color:#fcd34d;background:#fef3c7}
-.csInner[hidden]{display:none!important}.moCap{display:grid;justify-items:end;gap:2px}.moCap small{font-size:10px;color:var(--sub);white-space:nowrap}.moCap .csPillBtn{flex:none;width:auto;min-width:56px}
+.csInner[hidden]{display:none!important}.moCap{display:grid;justify-items:center;gap:1px}.moCap small{font-size:10px;color:var(--sub);white-space:nowrap}.moCap .csPillBtn{flex:none;width:auto;min-width:0;padding:3px 7px;white-space:nowrap}
 .moN{display:grid;gap:1px;font-size:10.5px;color:var(--sub);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 0}.moN span{display:flex;justify-content:space-between;white-space:nowrap}.moN b{font-size:12.5px;color:var(--ink)}.moN b.chg{color:#b45309}
 .moS{display:grid;gap:5px}.moS>div{display:flex;align-items:center;gap:4px}.moS .csSt{flex:1;min-width:0}
 .csSt.inh:not(.on){border-color:#e8c37a;background:color-mix(in srgb,#facc15 12%,var(--card))}.csSt.inh .csStV{color:#a16207;font-weight:800}
@@ -564,8 +573,7 @@ rep("""aria-label="${ml(a.M)}の${lbl}を1人増やす">＋</button></div>`;
     const moCards=()=>`<div class="moRow">${arr.map(a=>{
       const isNow=a.M===T,isSel=a.i===selIdx,isCyc=cycSet.has(a.i);
       const cls=[a.cap===0?'z0':a.isBest?'best':'ok',isNow?'nw':'',isSel?'sel':isCyc?'cyc':''].filter(Boolean).join(' ');
-      return`<div class="moC${isNow?' nw':''}${isSel?' sel':isCyc?' cyc':''}"><div class="moH"><b>${ml(a.M)}</b><span>${a.isBest?'<i class="moTag pk">ピーク</i>':''}${isNow?'<i class="moTag nw">当月</i>':''}</span></div>
-        <div class="moCap"><small>受入枠</small><button type="button" class="csPillBtn ${cls}" data-cfq="${x.fqN}" data-ci="${a.i}" title="${ml(a.M)}開始：あと${a.cap}人受入可能（${x.tit}：現在${fBase[a.i]}件→計画${fPlan[a.i]}件／全体：現在${SS.baseCnt[a.i]}件→計画${SS.simCnt[a.i]}件）">${a.cap>0?`+${a.cap}`:'0'}<small>人</small></button></div>
+      return`<div class="moC${isNow?' nw':''}${isSel?' sel':isCyc?' cyc':''}"><div class="moH"><b>${ml(a.M)}</b><div class="moCap"><small>受入枠</small><button type="button" class="csPillBtn ${cls}" data-cfq="${x.fqN}" data-ci="${a.i}" title="${ml(a.M)}開始：あと${a.cap}人受入可能（${x.tit}：現在${fBase[a.i]}件→計画${fPlan[a.i]}件／全体：現在${SS.baseCnt[a.i]}件→計画${SS.simCnt[a.i]}件）">${a.cap>0?`+${a.cap}`:'0'}<small>人</small></button></div></div>
         <div class="moN"><span>現在 <b>${fBase[a.i]}件</b></span><span>計画 <b class="${fAdd[a.i]>0?'chg':''}">${fAdd[a.i]}件</b></span></div>
         <div class="moS"><div>${kb('者')}${stepOne('a','障害者',a)}</div><div>${kb('児')}${stepOne('c','障害児',a)}</div></div></div>`}).join('')}</div>`;
     return`""")
