@@ -245,6 +245,7 @@ TAX_CSS = r"""<style>
 .txTop{display:grid;gap:12px}.txCards{display:grid;gap:12px}.txHero .txTwo{grid-template-columns:minmax(0,1fr)}
 @media(min-width:1000px){.txTop{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:stretch}.txHero .txTwo{grid-template-columns:repeat(2,minmax(0,1fr))}.txCards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:stretch}.txCards>.txCard{margin:0;display:flex;flex-direction:column;justify-content:flex-start}.txCards>.txCard>.txCardB{flex:1;align-content:start}.txCards .txTwo{align-content:start}.txCards .txItem{height:auto}.advHeroBot .advHeroSum{justify-content:flex-start}}
 .capGrid{grid-template-columns:minmax(0,1fr)!important}
+.csSt.inh:not(.on){border-color:#e8c37a;background:color-mix(in srgb,#facc15 12%,var(--card))}.csSt.inh .csStV{color:#a16207;font-weight:800}
 .txQuick{background:var(--card);border:2px solid #0d9488;border-radius:18px;padding:12px 14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:9px;min-width:0}.txQuickH{margin:0;font-size:14px;font-weight:900;color:#0f766e}
 .txQuick label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--sub)}.txQuick label span{display:flex;align-items:center;gap:4px}.txQuick input{flex:1;min-width:0;text-align:right;font-size:16px;font-weight:800;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--plane);color:var(--ink)}.txQuick i{font-style:normal;font-size:12px;color:var(--sub)}
 .txQuickW{margin:0;font-size:11.5px;color:#b45309;font-weight:700}.txQuickN{margin:0;font-size:11px;color:var(--sub)}
@@ -531,6 +532,19 @@ window.addEventListener('message', e => {
   }
 });
 """
+# ---------------------------------------------------------------- 受入試算の＋−に、前の月に始めた人の分（その月のモニタリング）も出す
+rep("""      const val=sim.months[x.fqN][kd][a.i]||0;
+      return`<div class="csSt${val>0?' on':''}"><button type="button" class="csStB m" data-smf="${x.fqN}" data-smk="${kd}" data-smi="${a.i}" data-smd="-1" ${val<=0?'disabled':''} aria-label="${ml(a.M)}の${lbl}を1人減らす">−</button><span class="csStV">${val}</span>""",
+"""      const own=sim.months[x.fqN][kd][a.i]||0,val=simCycleCnt(x.fqN,kd,a.i),inh=val-own;
+      return`<div class="csSt${own>0?' on':''}${inh>0?' inh':''}" title="${ml(a.M)}の${lbl}：${val}人${inh>0?`（うち${inh}人は前の月に始めた人のモニタリング${own>0?`、${own}人はこの月に始める人`:''}）`:''}"><button type="button" class="csStB m" data-smf="${x.fqN}" data-smk="${kd}" data-smi="${a.i}" data-smd="-1" ${val<=0?'disabled':''} aria-label="${ml(a.M)}の${lbl}を1人減らす">−</button><span class="csStV">${val}</span>""")
+rep("""    sim.months[fq][kd][idx]=Math.max(0,(sim.months[fq][kd][idx]||0)+d);""",
+"""    if(d>0||(sim.months[fq][kd][idx]||0)>0)sim.months[fq][kd][idx]=Math.max(0,(sim.months[fq][kd][idx]||0)+d);
+    else{const j=simCycleFrom(fq,kd,idx);if(j>=0)sim.months[fq][kd][j]--}""")
+rep("$('#capSimReset').addEventListener('click',resetSim);",
+"""// その月にいる試算の人数（この月に始める人＋同じ周期で前に始めた人）と、減らすときに使う開始月
+function simCycleCnt(fq,kd,i){let n=0;const a=sim.months[fq][kd]||[];for(let j=0;j<12;j++)if(((i-j)%fq+fq)%fq===0)n+=a[j]||0;return n}
+function simCycleFrom(fq,kd,i){const a=sim.months[fq][kd]||[];for(let k=1;k<=12;k++){const j=((i-k)%12+12)%12;if(((i-j)%fq+fq)%fq===0&&(a[j]||0)>0)return j}return -1}
+$('#capSimReset').addEventListener('click',resetSim);""")
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]
