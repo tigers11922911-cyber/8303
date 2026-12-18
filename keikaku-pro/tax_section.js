@@ -61,7 +61,7 @@ function txHeroPanel(R,add,people){const c0=txCalc(R,0),c=add>0?txCalc(R,add):c0
     ${!+t.sal&&!+t.expM?'<p class="ahTxN">※ 経費・役員報酬が未入力です（「くわしく」から入力）</p>':''}</div>`;
   const q=`<div class="ahQ"><div class="ahTxH"><span>✏️ 月の金額を入れる</span></div>${[['sal','役員報酬（額面）'],['shatakuM','社宅の家賃'],['shatakuPM','社宅の個人負担分'],['expM','経費'],['tripM','出張旅費']].map(([k,l])=>`<label class="ahQr"><span>${l}</span><span class="ahQi"><input data-tx="${k}" inputmode="numeric" autocomplete="off" value="${+t[k]?Math.round(+t[k]).toLocaleString('ja-JP'):''}" placeholder="0"><i>円</i></span></label>`).join('')}
     ${+t.shatakuPM>+t.shatakuM?'<p class="ahQw">⚠ 個人負担分が家賃より多い（家賃と同じ額で計算）</p>':+t.shatakuM&&(+t.shatakuPM||0)<+t.shatakuM/2?'<p class="ahQw">⚠ 個人負担分が家賃の半分未満だと、差が給与として課税されることがあります</p>':''}
-    ${c.sal>0?`<div class="ahQa"><small>👛 本人（役員）の口座へ振込</small><b class="num">月 ${txY(c.net/12)}</b><small>年 ${txY(c.net)}（社会保険料・所得税・住民税${c.shatakuP?'・社宅の個人負担分':''}を引いた残り）${c.trip?`。別に出張旅費 年 ${txY(c.trip)}（非課税）`:''}</small></div>`:'<p class="ahQn">役員報酬を入れると、本人の口座への振込額が出ます</p>'}</div>`;
+    ${c.sal>0||c.trip?`<div class="ahQa"><small>👛 本人（役員）の口座へ振込（給与＋出張旅費）</small><b class="num">月 ${txY((c.net+c.trip)/12)}</b><small>年 ${txY(c.net+c.trip)}</small><div class="ahQb"><span>給与の手取り</span><b class="num">月 ${txY(c.net/12)}</b><span>出張旅費（非課税）</span><b class="num">月 ${txY(c.trip/12)}</b></div><small>給与の手取りは、額面から社会保険料・所得税・住民税${c.shatakuP?'・社宅の個人負担分':''}を引いた残り（月は平均）</small></div>`:'<p class="ahQn">役員報酬を入れると、本人の口座への振込額が出ます</p>'}</div>`;
   return pl+q}
 // 上の色つきの欄に出す「会社の利益（税引後・見込み）」
 function txHeroItem(R,add,people){const c0=txCalc(R,0),a0=c0.profit-c0.ct.total,t=c0.t;
