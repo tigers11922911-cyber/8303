@@ -256,7 +256,7 @@ TAX_CSS = r"""<style>
 .txTwo{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.txCard,.txCardB,.txItem{min-width:0;overflow-wrap:anywhere}
 .txCol{background:rgba(255,255,255,.1);border-radius:14px;padding:12px;display:grid;gap:6px;align-content:start}
 .txColT{margin:0;font-size:17px;font-weight:800}.txBig{margin:0;font-size:clamp(22px,3.6vw,30px);font-weight:800;line-height:1.1}.txSub{margin:0;font-size:12.5px;color:#ccfbf1}
-.txLine{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;margin-top:4px}.txLine b{font-size:14.5px}.txLine small{grid-column:2/4;font-size:11.5px;color:#ccfbf1}
+.txLine{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;margin-top:4px}.txLine b{font-size:14.5px}.txLine small{grid-column:2/4;font-size:11.5px;color:#ccfbf1}.txLine small.txF{font-size:11px;line-height:1.5;color:#fef9c3;background:rgb(0 0 0/.18);border-radius:6px;padding:3px 7px;margin-top:2px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
 .txPay{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 5px;border-radius:6px;font-size:11px;font-weight:800;color:#fff}.txPay.pm{background:#14b8a6}.txPay.py{background:#7c3aed}.txPay.py2{background:#d97706}
 .txLeg{margin:0;font-size:11.5px;color:#ccfbf1}
 .txCard{background:var(--card);border:2px solid color-mix(in srgb,var(--tc) 35%,var(--line));border-radius:18px;padding:12px;display:grid;gap:10px}

@@ -979,7 +979,7 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
 .txTwo{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.txCard,.txCardB,.txItem{min-width:0;overflow-wrap:anywhere}
 .txCol{background:rgba(255,255,255,.1);border-radius:14px;padding:12px;display:grid;gap:6px;align-content:start}
 .txColT{margin:0;font-size:17px;font-weight:800}.txBig{margin:0;font-size:clamp(22px,3.6vw,30px);font-weight:800;line-height:1.1}.txSub{margin:0;font-size:12.5px;color:#ccfbf1}
-.txLine{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;margin-top:4px}.txLine b{font-size:14.5px}.txLine small{grid-column:2/4;font-size:11.5px;color:#ccfbf1}
+.txLine{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;margin-top:4px}.txLine b{font-size:14.5px}.txLine small{grid-column:2/4;font-size:11.5px;color:#ccfbf1}.txLine small.txF{font-size:11px;line-height:1.5;color:#fef9c3;background:rgb(0 0 0/.18);border-radius:6px;padding:3px 7px;margin-top:2px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
 .txPay{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 5px;border-radius:6px;font-size:11px;font-weight:800;color:#fff}.txPay.pm{background:#14b8a6}.txPay.py{background:#7c3aed}.txPay.py2{background:#d97706}
 .txLeg{margin:0;font-size:11.5px;color:#ccfbf1}
 .txCard{background:var(--card);border:2px solid color-mix(in srgb,var(--tc) 35%,var(--line));border-radius:18px;padding:12px;display:grid;gap:10px}
@@ -2400,17 +2400,40 @@ function txFormHTML(){const t=txCfg(),o=t.office,cities=['常陸大宮市','那�
   </div><p class="note">市の税率のもと：${esc(o.src||'手で入れた値')}。県は法人県民税 法人税割1.0%・均等割2万円＋森林湖沼環境税2千円（資本金等1千万円以下）。</p>
   <button type="button" class="btn sm" data-txreset="1">所在地の標準に戻す</button></details></details>
   <div id="txRes"></div>`}
+// 「会社が払う／個人が払う」の各行に出す計算式
+function txFormulas(c){const t=c.t,o=t.office,Y=v=>Math.round(v).toLocaleString('ja-JP'),F={};
+  const last=c.months[11],si=last.si;
+  if(si){const r=txRatesAt(last.n),hr=+(r.rKenpo+(t.age40?r.rKaigo:0)+r.rShien).toFixed(2),eq=si.ks===si.ns;
+    const base=eq?`${Y(si.ks)}×(${hr}%＋${r.rNenkin}%)÷2`:`${Y(si.ks)}×${hr}%÷2＋${Y(si.ns)}×${r.rNenkin}%÷2`;
+    F.siC=`${base}＋${Y(si.ns)}×${r.rKyoshutsu}%＝月${Y(si.company)}(3月分)`;
+    F.siP=`${base}＝月${Y(si.personal)}(3月分)`}
+  F.kokunen='月17,920 × 12か月';
+  const ct=c.ct,p=txF1000(Math.max(0,c.profit)),hb=txF1000(ct.houjin||0);
+  if(ct.red){F.nat='赤字なので 0円';F.pref='赤字なので 均等割22,000だけ';F.city=`赤字なので 均等割${Y(o.cityKinto)}だけ`}
+  else{F.nat=`利益${Y(p)}×${p>8000000?'15%/23.2%':'15%'}＝${Y(ct.houjin)} ＋ 法人税×10.3%＝${Y(ct.chiho)}`;
+    F.pref=`利益×${p>4000000?'3.5〜7%':'3.5%'}×1.37＝${Y(ct.jigyo+ct.toku)} ＋ 法人税×1%＋22,000`;
+    F.city=`法人税${Y(hb)}×${o.cityRate}%＝${Y(ct.cityWari)} ＋ 均等割${Y(o.cityKinto)}`}
+  const y=c.salY;
+  if(y>0){const sd=txSalDed(y),inc=y-sd,bs=txBasic(inc),tx=txF1000(Math.max(0,inc-bs-c.siP));
+    F.shotoku=`(${Y(y)}−${Y(sd)}−${Y(bs)}−社保)＝${Y(tx)}×税率×1.021`;
+    const rt=txF1000(Math.max(0,inc-430000-c.siP));
+    F.jumin=inc<=450000?`給与所得${Y(inc)}が45万以下なので 0円`:`(給与所得${Y(inc)}−43万−社保)×10%−2,500＋6,000`}
+  else{F.shotoku='役員報酬0円なので 0円';F.jumin='役員報酬0円なので 0円'}
+  return F}
+function txFit1(e){if(!e.clientWidth)return;e.style.fontSize='';let f=11;while(e.scrollWidth>e.clientWidth+1&&f>7){f-=.5;e.style.fontSize=f+'px'}}
+{const ro=new ResizeObserver(es=>es.forEach(x=>txFit1(x.target)));new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches('.txF'))ro.observe(n);n.querySelectorAll('.txF').forEach(e=>ro.observe(e))}))).observe(document.documentElement,{childList:true,subtree:true})}
 function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!t.tokurei,fe=+t.fyEnd||3,dueM=(fe+1)%12+1;
   const lastSI=c.months[11].si,avgP=c.siP/12,avgC=c.siC/12;
   const dueText=`${dueM}月末`,due=`決算月（${fe}月）の2か月後の${dueM}月末`;
   const nk=String(o.nenkin||'年金事務所').replace(/または.*$/,'');
   const kokunen=si?0:17920*12;
-  const comp=[si&&{l:nk,s:'社会保険・会社分（毎月末）',a:c.siC,p:'月'},{l:o.zeimusho||'税務署',s:`法人税など（${dueText}）`,a:c.ct.national,p:'年'},{l:o.kenzei||'県税事務所',s:`事業税・県民税（${dueText}）`,a:c.ct.pref,p:'年'},{l:o.yakusho||'市役所',s:`法人市民税（${dueText}）`,a:c.ct.city,p:'年'}].filter(Boolean);
-  const per=(si?[{l:nk,s:'社会保険・本人分（給与から天引き・毎月末）',a:c.siP,p:'月'}]:[{l:'日本年金機構',s:'国民年金（毎月）',a:kokunen,p:'月'}]).concat([
-    {l:o.zeimusho||'税務署',s:tk?'所得税・天引き（7月10日・1月20日）':'所得税・天引き（毎月10日）',a:c.pt.shotoku,p:tk?'年2':'月'},
-    {l:ho.yakusho||'市役所',s:tk?'住民税・天引き（12月10日・6月10日）':'住民税・天引き（毎月10日）',a:c.pt.jumin,p:tk?'年2':'月'}]);
+  const comp=[si&&{l:nk,s:'社会保険・会社分（毎月末）',a:c.siC,p:'月',k:'siC'},{l:o.zeimusho||'税務署',s:`法人税など（${dueText}）`,a:c.ct.national,p:'年',k:'nat'},{l:o.kenzei||'県税事務所',s:`事業税・県民税（${dueText}）`,a:c.ct.pref,p:'年',k:'pref'},{l:o.yakusho||'市役所',s:`法人市民税（${dueText}）`,a:c.ct.city,p:'年',k:'city'}].filter(Boolean);
+  const per=(si?[{l:nk,s:'社会保険・本人分（給与から天引き・毎月末）',a:c.siP,p:'月',k:'siP'}]:[{l:'日本年金機構',s:'国民年金（毎月）',a:kokunen,p:'月',k:'kokunen'}]).concat([
+    {l:o.zeimusho||'税務署',s:tk?'所得税・天引き（7月10日・1月20日）':'所得税・天引き（毎月10日）',a:c.pt.shotoku,p:tk?'年2':'月',k:'shotoku'},
+    {l:ho.yakusho||'市役所',s:tk?'住民税・天引き（12月10日・6月10日）':'住民税・天引き（毎月10日）',a:c.pt.jumin,p:tk?'年2':'月',k:'jumin'}]);
+  {const F=txFormulas(c);comp.forEach(g=>{g.f=F[g.k]});per.forEach(g=>{g.f=F[g.k]})}
   const sum=l=>l.reduce((a,g)=>a+g.a,0),cT=sum(comp),pT=sum(per);
-  const col=(ic,ti,l,tt)=>`<div class="txCol"><p class="txColT">${ic} ${ti}</p><p class="txBig num">${txY(tt)}</p><p class="txSub num">月平均 ${txY(tt/12)}</p>${l.map(g=>`<div class="txLine"><span class="txPay p${g.p==='月'?'m':g.p==='年'?'y':'y2'}">${g.p}</span><b>${esc(g.l)}</b><b class="num">${txY(g.a)}</b><small>${esc(g.s)}</small></div>`).join('')}</div>`;
+  const col=(ic,ti,l,tt)=>`<div class="txCol"><p class="txColT">${ic} ${ti}</p><p class="txBig num">${txY(tt)}</p><p class="txSub num">月平均 ${txY(tt/12)}</p>${l.map(g=>`<div class="txLine"><span class="txPay p${g.p==='月'?'m':g.p==='年'?'y':'y2'}">${g.p}</span><b>${esc(g.l)}</b><b class="num">${txY(g.a)}</b><small>${esc(g.s)}</small>${g.f?`<small class="txF" title="${g.f}">計算：${g.f}</small>`:''}</div>`).join('')}</div>`;
   const item=(name,who,when,mo,yr,note)=>`<div class="txItem"><small>${name}</small><p><b>${who}</b>が <u>${when}</u>払う</p><p class="txAmt num">${mo!=null?`月 ${txY(mo)} <span>（年 ${txY(yr)}）</span>`:`年 ${txY(yr)}`}</p>${note?`<small>${note}</small>`:''}</div>`;
   const none=x=>`<div class="txItem none">${x}</div>`;
   const two=(a,b)=>`<div class="txTwo"><div><p class="txWho c">🏢 会社分</p>${a}</div><div><p class="txWho p">👤 個人分</p>${b}</div></div>`;
