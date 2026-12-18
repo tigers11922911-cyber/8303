@@ -2011,7 +2011,7 @@ function renderAdviceTop(R){
   const simA=curA+SS.addedA,simC=curC+SS.addedC;
   const planRevTotal=R.total+SS.addRev;txSimAdd=SS.addRev;txSimPeople=addPeople;const txHc=typeof txHeroItem==='function'?txHeroItem(R,SS.addRev,addPeople):'';
   const heroCompHtml=`<div class="heroCompare"><div class="hcItem"><span class="hcLbl">合計人数</span><span class="hcVals"><b>現在 ${curPeople}人</b><small>（者${curA}・児${curC}）</small> → <b class="${addPeople?'hcPlan':''}">計画 ${simPeople}人${addPeople?`（者${simA}・児${simC}／+${addPeople}人）`:''}</b></span></div><div class="hcItem"><span class="hcLbl">年間見込み報酬</span><span class="hcVals"><b>現在 ${yen(R.total)}</b> → <b class="${SS.addRev?'hcPlan':''}">計画 ${yen(planRevTotal)}${SS.addRev?`（+${yen(SS.addRev)}）`:''}</b></span></div>${txHc}</div>`;
-  const infoHtml=`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><div class="advHeroBadge">${lvLbl}</div>${simBadgeHtml}</div><h2>${heroTitle}</h2><p>${heroDesc}</p>${heroCompHtml}`;
+  const infoHtml=`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><div class="advHeroBadge">${lvLbl}</div>${simBadgeHtml}</div><h2>${heroTitle}</h2><p>${heroDesc}</p>`;
   const byFreq=f=>{const g=actClients.filter(c=>+c.freq===f);return{all:g.length,a:g.filter(c=>c.kind!=='児').length,c:g.filter(c=>c.kind==='児').length}};
   const f6=byFreq(6),f3=byFreq(3),f12=byFreq(12);
   const fOther=actClients.filter(c=>![3,6,12].includes(+c.freq)).length;
