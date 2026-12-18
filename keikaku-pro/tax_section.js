@@ -59,7 +59,10 @@ function txHeroPanel(R,add,people){const c0=txCalc(R,0),c=add>0?txCalc(R,add):c0
     ${row('o','💼','支出',out0,out1-out0,out1,'円','','','経費・出張旅費・社宅・役員報酬・会社の社会保険・法人税等')}
     ${row('d','🧮','差引',a0,a1-a0,a1,'円','','','税金を払ったあとの利益（収入−支出）')}</tbody></table>
     ${!+t.sal&&!+t.expM?'<p class="ahTxN">※ 経費・役員報酬が未入力です（「くわしく」から入力）</p>':''}</div>`;
-  return pl}
+  const q=`<div class="ahQ"><div class="ahTxH"><span>✏️ 月の金額を入れる</span></div>${[['sal','役員報酬（額面）'],['shatakuM','社宅の家賃'],['shatakuPM','社宅の個人負担分'],['expM','経費'],['tripM','出張旅費']].map(([k,l])=>`<label class="ahQr"><span>${l}</span><span class="ahQi"><input data-tx="${k}" inputmode="numeric" autocomplete="off" value="${+t[k]?Math.round(+t[k]).toLocaleString('ja-JP'):''}" placeholder="0"><i>円</i></span></label>`).join('')}
+    ${+t.shatakuPM>+t.shatakuM?'<p class="ahQw">⚠ 個人負担分が家賃より多い（家賃と同じ額で計算）</p>':+t.shatakuM&&(+t.shatakuPM||0)<+t.shatakuM/2?'<p class="ahQw">⚠ 個人負担分が家賃の半分未満だと、差が給与として課税されることがあります</p>':''}
+    ${c.sal>0?`<div class="ahQa"><small>👛 本人（役員）の口座へ振込</small><b class="num">月 ${txY(c.net/12)}</b><small>年 ${txY(c.net)}（社会保険料・所得税・住民税${c.shatakuP?'・社宅の個人負担分':''}を引いた残り）${c.trip?`。別に出張旅費 年 ${txY(c.trip)}（非課税）`:''}</small></div>`:'<p class="ahQn">役員報酬を入れると、本人の口座への振込額が出ます</p>'}</div>`;
+  return pl+q}
 // 上の色つきの欄に出す「会社の利益（税引後・見込み）」
 function txHeroItem(R,add,people){const c0=txCalc(R,0),a0=c0.profit-c0.ct.total,t=c0.t;
   const f=v=>`<b class="num${v<0?' neg':''}">${v<0?'▲':''}${txY(Math.abs(v))}</b>`;
@@ -156,10 +159,7 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
     <div class="txPLt">${pl('【収入】','','hd')}${pl('年間見込み報酬（いまの利用者）',txY(c.base))}${c.add?pl(`受入試算の増収（あと${txSimPeople}人）`,txY(c.add),'sim'):''}${c.other?pl('給付費以外の収入',txY(c.other)):''}${pl('収入合計',txY(c.rev),'sum')}${pl('【支出】','','hd')}${pl('経費',txY(c.exp))}${c.trip?pl('出張旅費（本人に非課税で支給）',txY(c.trip)):''}${c.shataku?pl(`社宅（家賃 ${txY(c.rentY)} − 個人負担分 ${txY(c.shatakuP)}）`,txY(c.shataku)):''}${pl('役員報酬（基本給）',txY(c.salY))}${pl('会社の社会保険',txY(c.siC))}${pl('支出合計',txY(c.cost),'sum')}${pl('収支差額（税金を払う前の利益）',neg(c.profit),'sum')}${pl(`法人税・県税・市税（${dueText}に払う）`,txY(c.ct.total))}${pl('税金を払ったあとの利益',neg(after),after<0?'fin neg':'fin')}</div>
     <p class="txPLn">${c.profit<0?'赤字でも県民税・市民税の均等割はかかります。':`利益にかかる税金の割合は ${c.profit>0?(c.ct.total/c.profit*100).toFixed(1):'0'}%（均等割を含む）。`}${after<0?'この金額だけ会社のお金が減る目安です（運転資金に気をつけてください）。':'これが会社に残るお金（内部留保）の目安です。'}売上は、この年度（4月〜3月）の請求済みの月とこれからの予定を合わせた年間見込み報酬です${c.add?'。上の「何月にあと何人受入れできる？」で足した人の分も入っています':''}。</p></section>
   <section class="txHero"><div class="txHeroH"><span>1年間に払うお金（税金＋社会保険）</span><span>合計 <b class="num">${txY(cT+pT)}</b>（月平均 <b class="num">${txY((cT+pT)/12)}</b>）</span></div>
-    <div class="txTwo">${col('🏢','会社が払う',comp,cT)}${col('👤','個人が払う',per,pT)}</div></section>
-  <section class="txQuick"><p class="txQuickH">✏️ 月の金額を入れる</p>${[['sal','役員報酬（基本給・額面）'],['shatakuM','社宅の家賃（全額）'],['shatakuPM','社宅の個人負担分'],['expM','経費'],['tripM','出張旅費']].map(([k,l])=>`<label>${l}<span><input data-tx="${k}" inputmode="numeric" autocomplete="off" value="${+t[k]?Math.round(+t[k]).toLocaleString('ja-JP'):''}" placeholder="0"><i>円</i></span></label>`).join('')}
-    ${+t.shatakuPM>+t.shatakuM?'<p class="txQuickW">⚠ 個人負担分が家賃より多くなっています（家賃と同じ額として計算します）</p>':''}${+t.shatakuM&&(+t.shatakuPM||0)<+t.shatakuM/2?'<p class="txQuickW">⚠ 個人負担分が家賃の半分より少ないと、足りない分が給与として課税されることがあります</p>':''}
-    <p class="txQuickN">入れると左と下の金額がすぐ変わります。出張旅費は会社の経費になり、本人には非課税です。</p>${acct?`<div class="txQuickAcct">${acct}</div>`:''}</section></div>
+    <div class="txTwo">${col('🏢','会社が払う',comp,cT)}${col('👤','個人が払う',per,pT)}</div></section></div>
   <div class="txCards">${cards}</div>
   <section class="txCard" style="--tc:#d97706"><div class="txCardH"><span class="txIc">📝</span><div><small>役員本人</small><b>個人（役員）の税の申告</b></div></div><div class="txCardB">
     <div class="txOk"><b>✅ 基本は申告不要</b><p>役員報酬だけなら、会社が12月の給与で<b>年末調整</b>をして所得税を精算します。住民税も会社が${esc(ho.yakusho||'住所の市町村')}へ給与支払報告書（1月31日まで）を出すので、自分での手続きはありません。</p></div>
@@ -169,13 +169,13 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
 // 設定を変えたら、上の色つきの欄（会社の利益）と税金の欄の両方を描き直す
 function txRefresh(){if(typeof lastR!=="undefined"&&lastR&&typeof renderAdviceTop==="function")renderAdviceTop(lastR);else renderTax()}
 function txSet(k,v){const t=Object.assign({},S.settings.tax||{});t[k]=v;S.settings.tax=t;save();
-  setTimeout(()=>{const a=document.activeElement,ak=a&&a.closest&&a.closest('.txQuick')&&a.dataset.tx;txRefresh();
+  setTimeout(()=>{const a=document.activeElement,ak=a&&a.closest&&a.closest('.ahQ')&&a.dataset.tx;txRefresh();
   if(typeof v==='number')document.querySelectorAll(`#txBox [data-tx="${k}"]`).forEach(i=>{i.value=v?v.toLocaleString('ja-JP'):''});
-  if(ak){const n=document.querySelector(`.txQuick [data-tx="${ak}"]`);if(n){n.focus();n.select&&n.select()}}},0)}
-document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.closest('#txBox'))return;
+  if(ak){const n=document.querySelector(`.ahQ [data-tx="${ak}"]`);if(n){n.focus();n.select&&n.select()}}},0)}
+document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.closest('#txBox,#advHeroTx'))return;
   if(el.dataset.tx){const k=el.dataset.tx;let v=el.type==='checkbox'?el.checked:el.value;if(k==='fyEnd')v=+v;if(['sal','expM','tripM','shatakuM','shatakuPM','otherY'].includes(k)){v=Math.max(0,Math.round(+String(v).normalize('NFKC').replace(/[,，¥円\s]/g,'')||0));el.value=v?v.toLocaleString('ja-JP'):''}
-    if(k==='city'){const t=Object.assign({},S.settings.tax||{});t.city=v;delete t.office;S.settings.tax=t;save();$('#txBox').dataset.ready='';txRefresh();return}
-    if(k==='homeCity'){const t=Object.assign({},S.settings.tax||{});t.homeCity=v;delete t.homeOffice;S.settings.tax=t;save();$('#txBox').dataset.ready='';txRefresh();return}
+    if(k==='city'){const t=Object.assign({},S.settings.tax||{});t.city=v;delete t.office;S.settings.tax=t;save();{const b=$('#txBox');if(b)b.dataset.ready=''};txRefresh();return}
+    if(k==='homeCity'){const t=Object.assign({},S.settings.tax||{});t.homeCity=v;delete t.homeOffice;S.settings.tax=t;save();{const b=$('#txBox');if(b)b.dataset.ready=''};txRefresh();return}
     txSet(k,v);return}
   if(el.dataset.txo||el.dataset.txh){const grp=el.dataset.txo?'office':'homeOffice',k=el.dataset.txo||el.dataset.txh;const t=Object.assign({},S.settings.tax||{});const o=Object.assign({},t[grp]||{});
     let v=el.value.trim();if(k==='cityRate')v=Math.max(0,+String(v).normalize('NFKC')||0);if(k==='cityKinto')v=Math.max(0,Math.round(+String(v).normalize('NFKC').replace(/[,，¥円\s]/g,'')||0));
