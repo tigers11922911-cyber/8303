@@ -18,12 +18,14 @@ function txCfg(){const t=Object.assign({},TX_DEF,S.settings.tax||{});
 function txRatesAt(n){const r={};TX_RATES.forEach(([from,v],k)=>{if(k===0||from<=n)Object.assign(r,v)});return r}
 function txSI(sal,r,age40){if(sal<=0)return null;const ks=TX_GRADES.find(g=>sal<g[0])[1],ns=Math.max(88000,Math.min(650000,ks));
   const hf=ks*(r.rKenpo+(age40?r.rKaigo:0)+r.rShien)/100,nf=ns*r.rNenkin/100,ky=Math.floor(ns*r.rKyoshutsu/100);
-  const personal=txRI(hf/2)+txRI(nf/2),total=Math.floor(hf)+Math.floor(nf)+ky;return{ks,ns,personal,company:total-personal,total}}
-function txSalDed(s){let d;if(s<=1800000)d=s*0.4-100000;else if(s<=3600000)d=s*0.3+80000;else if(s<=6600000)d=s*0.2+440000;else if(s<=8500000)d=s*0.1+1100000;else d=1950000;return Math.min(s,Math.max(740000,Math.floor(d)))}
+  const personal=txRI(hf/2)+txRI(nf/2),total=Math.floor(hf)+Math.floor(nf)+ky;return{ks,ns,hf:Math.floor(hf),nf:Math.floor(nf),ky,personal,company:total-personal,total}}
+function txSalDed(s,mn){let d;if(s<=1800000)d=s*0.4-100000;else if(s<=3600000)d=s*0.3+80000;else if(s<=6600000)d=s*0.2+440000;else if(s<=8500000)d=s*0.1+1100000;else d=1950000;return Math.min(s,Math.max(mn||740000,Math.floor(d)))}
 function txBasic(i){return i<=4890000?1040000:i<=6550000?670000:i<=23500000?620000:i<=24000000?480000:i<=24500000?320000:i<=25000000?160000:0}
-function txIncomeTax(x){const t=txF1000(Math.max(0,x));const B=[[1950000,.05,0],[3300000,.10,97500],[6950000,.20,427500],[9000000,.23,636000],[18000000,.33,1536000],[40000000,.40,2796000],[Infinity,.45,4796000]].find(b=>t<=b[0]);return txF100(Math.max(0,t*B[1]-B[2])*1.021)}
-function txResident(inc,si){if(inc<=450000)return 0;const t=txF1000(Math.max(0,inc-430000-si));return txF100(Math.max(0,t*0.10-2500))+6000}
-function txPersonal(y,si){if(y<=0)return{shotoku:0,jumin:0};const inc=y-txSalDed(y);return{shotoku:txIncomeTax(inc-txBasic(inc)-si),jumin:txResident(inc,si)}}
+const txITB=t=>[[1950000,.05,0],[3300000,.10,97500],[6950000,.20,427500],[9000000,.23,636000],[18000000,.33,1536000],[40000000,.40,2796000],[Infinity,.45,4796000]].find(b=>t<=b[0]);
+function txIncomeTax(x){const t=txF1000(Math.max(0,x)),B=txITB(t);return txF100(Math.max(0,t*B[1]-B[2])*1.021)}
+const txAdj=t=>Math.min(50000,Math.max(0,t))*0.05;   // 調整控除（基礎控除だけの単身：人的控除の差5万円×5%＝2,500円、課税所得が5万円未満ならその5%）
+function txResident(inc,si){if(inc<=450000)return 0;const t=txF1000(Math.max(0,inc-430000-si));return txF100(Math.max(0,t*0.10-txAdj(t)))+6000}
+function txPersonal(y,si){if(y<=0)return{shotoku:0,jumin:0};const inc=y-txSalDed(y),incJ=y-txSalDed(y,650000);return{shotoku:txIncomeTax(inc-txBasic(inc)-si),jumin:txResident(incJ,si)}}
 function txCorp(p,T){const kp=22000,kc=T.cityKinto;
   if(p<=0)return{houjin:0,national:0,pref:kp,city:kc,total:kp+kc,red:true};
   p=txF1000(p);const houjin=txF100(Math.min(p,8000000)*0.15+Math.max(0,p-8000000)*0.232),hb=txF1000(houjin);
@@ -58,9 +60,9 @@ function txHeroPanel(R,add,people){const c0=txCalc(R,0),c=add>0?txCalc(R,add):c0
     ${row('i','💴','収入',c0.rev,c.rev-c0.rev,c.rev,'円','','','年間見込み報酬（受入試算の増収を含む）')}
     ${row('o','💼','支出',out0,out1-out0,out1,'円','','','経費・出張旅費・社宅・役員報酬・会社の社会保険・法人税等')}
     ${row('d','🧮','差引',a0,a1-a0,a1,'円','','','税金を払ったあとの利益（収入−支出）')}</tbody></table>
-    ${!+t.sal&&!+t.expM?'<p class="ahTxN">※ 経費・役員報酬が未入力です（「くわしく」から入力）</p>':''}</div>`;
+    ${!+t.sal&&!+t.expM?'<p class="ahTxN">※ 経費・役員報酬が未入力です（「✏️ 月の金額を入れる」に入力）</p>':''}</div>`;
   const q=`<div class="ahQ"><div class="ahTxH"><span>✏️ 月の金額を入れる</span></div>${[['sal','役員報酬（額面）'],['shatakuM','社宅の家賃'],['shatakuPM','社宅の個人負担分'],['expM','経費'],['tripM','出張旅費']].map(([k,l])=>`<label class="ahQr"><span>${l}</span><span class="ahQi"><input data-tx="${k}" inputmode="numeric" autocomplete="off" value="${+t[k]?Math.round(+t[k]).toLocaleString('ja-JP'):''}" placeholder="0"><i>円</i></span></label>`).join('')}
-    ${+t.shatakuPM>+t.shatakuM?'<p class="ahQw">⚠ 個人負担分が家賃より多い（家賃と同じ額で計算）</p>':+t.shatakuM&&(+t.shatakuPM||0)<+t.shatakuM/2?'<p class="ahQw">⚠ 個人負担分が家賃の半分未満だと、差が給与として課税されることがあります</p>':''}
+    ${+t.shatakuPM>+t.shatakuM?'<p class="ahQw">⚠ 個人負担分が家賃より多い（家賃と同じ額で計算）</p>':+t.shatakuM&&(+t.shatakuPM||0)<+t.shatakuM/2?'<p class="ahQw">⚠ 個人負担分が家賃の半分未満です。小規模な住宅（床面積132㎡以下など）でないと、差が給与として課税されます</p>':''}
     ${c.sal>0||c.trip?`<div class="ahQa"><small>👛 本人（役員）の口座へ振込（給与＋出張旅費）</small><b class="num">月 ${txY((c.net+c.trip)/12)}</b><small>年 ${txY(c.net+c.trip)}</small><div class="ahQb"><span>給与の手取り</span><b class="num">月 ${txY(c.net/12)}</b><span>出張旅費（非課税）</span><b class="num">月 ${txY(c.trip/12)}</b></div><small>給与の手取りは、額面から社会保険料・所得税・住民税${c.shatakuP?'・社宅の個人負担分':''}を引いた残り（月は平均）</small></div>`:'<p class="ahQn">役員報酬を入れると、本人の口座への振込額が出ます</p>'}</div>`;
   return pl+q}
 // 上の色つきの欄に出す「会社の利益（税引後・見込み）」
@@ -117,17 +119,65 @@ function txFormulas(c){const t=c.t,o=t.office,Y=v=>Math.round(v).toLocaleString(
   const ct=c.ct,p=txF1000(Math.max(0,c.profit)),hb=txF1000(ct.houjin||0);
   if(ct.red){F.nat='赤字なので 0円';F.pref='赤字なので 均等割22,000だけ';F.city=`赤字なので 均等割${Y(o.cityKinto)}だけ`}
   else{F.nat=`利益${Y(p)}×${p>8000000?'15%/23.2%':'15%'}＝${Y(ct.houjin)} ＋ 法人税${Y(hb)}×10.3%＝${Y(ct.chiho)}`;
-    F.pref=`利益${Y(p)}×${p>4000000?'3.5〜7%':'3.5%'}×1.37＝${Y(ct.jigyo+ct.toku)} ＋ 法人税${Y(hb)}×1%＋22,000`;
+    F.pref=`利益${Y(p)}×${p>4000000?'3.5〜7%':'3.5%'}＝${Y(ct.jigyo)} ＋ その37%＝${Y(ct.toku)} ＋ 法人税×1%＋22,000`;
     F.city=`法人税${Y(hb)}×${o.cityRate}%＝${Y(ct.cityWari)} ＋ 均等割${Y(o.cityKinto)}`}
   const y=c.salY;
-  if(y>0){const sd=txSalDed(y),inc=y-sd,bs=txBasic(inc),tx=txF1000(Math.max(0,inc-bs-c.siP));
-    F.shotoku=`(${Y(y)}−${Y(sd)}−${Y(bs)}−社保)＝${Y(tx)}×税率×1.021`;
-    const rt=txF1000(Math.max(0,inc-430000-c.siP));
-    F.jumin=inc<=450000?`給与所得${Y(inc)}が45万以下なので 0円`:`(給与所得${Y(inc)}−43万−社保)×10%−2,500＋6,000`}
+  if(y>0){const sd=txSalDed(y),inc=y-sd,bs=txBasic(inc),tx=txF1000(Math.max(0,inc-bs-c.siP)),B=txITB(tx);
+    F.shotoku=tx>0?`(${Y(y)}−控除${Y(sd+bs)}−社保${Y(c.siP)})＝${Y(tx)}${B[2]?`→(×${Math.round(B[1]*1000)/10}%−${Y(B[2])})`:`×${Math.round(B[1]*1000)/10}%`}×1.021`:`(${Y(y)}−控除${Y(sd+bs)}−社保${Y(c.siP)})が0以下なので 0円`;
+    const incJ=y-txSalDed(y,650000),rt=txF1000(Math.max(0,incJ-430000-c.siP));
+    F.jumin=incJ<=450000?`給与所得${Y(incJ)}が45万円以下なので 0円`:`(${Y(incJ)}−43万−社保${Y(c.siP)})＝${Y(rt)}×10%−${Y(txAdj(rt))}＋均等割6,000`}
   else{F.shotoku='役員報酬0円なので 0円';F.jumin='役員報酬0円なので 0円'}
   return F}
 function txFit1(e){if(!e.clientWidth)return;e.style.fontSize='';let f=11;while(e.scrollWidth>e.clientWidth+1&&f>7){f-=.5;e.style.fontSize=f+'px'}}
 {const ro=new ResizeObserver(es=>es.forEach(x=>txFit1(x.target)));new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches('.txF'))ro.observe(n);n.querySelectorAll('.txF').forEach(e=>ro.observe(e))}))).observe(document.documentElement,{childList:true,subtree:true})}
+// 計算のしかた（すべての計算式と端数処理を1つの表で見せる）
+let txCalcOpen=false;
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('txCalcD'))txCalcOpen=d.open},true);
+function txCalcTable(c){const t=c.t,o=t.office,ct=c.ct,Y=v=>Math.round(v).toLocaleString('ja-JP'),p=txF1000(Math.max(0,c.profit)),hb=txF1000(ct.houjin||0);
+  const r=(k,f,a,cls)=>`<tr${cls?` class="${cls}"`:''}><th>${k}</th><td>${f}</td><td class="num">${a}</td></tr>`,h=x=>`<tr class="hd"><th colspan="3">${x}</th></tr>`;
+  const cost=[['経費',c.exp],['出張旅費',c.trip],['社宅（家賃−個人負担）',c.shataku],['役員報酬',c.salY],['会社の社会保険',c.siC]].filter(x=>x[1]).map(x=>`${x[0]} ${Y(x[1])}`).join(' ＋ ');
+  let b=h('🏢 会社の税金（1年間）');
+  b+=r('税金を払う前の利益',`収入 ${Y(c.rev)} − 支出（${cost||'0'}）`,(c.profit<0?'▲':'')+txY(Math.abs(c.profit)));
+  if(ct.red)b+=r('法人税・地方法人税・事業税','赤字（利益0円以下）なのでかかりません',txY(0));
+  else{const jf=p<=4000000?`${Y(p)}×3.5%`:p<=8000000?`400万×3.5% ＋ ${Y(p-4000000)}×5.3%`:`400万×3.5% ＋ 400万×5.3% ＋ ${Y(p-8000000)}×7.0%`;
+    b+=r('課税所得','利益の1,000円未満を切り捨て',txY(p));
+    b+=r('法人税',p>8000000?`800万×15% ＋ ${Y(p-8000000)}×23.2%`:`${Y(p)}×15%（中小法人の年800万円までの税率）`,txY(ct.houjin));
+    b+=r('地方法人税',`法人税 ${Y(hb)}（1,000円未満切り捨て）×10.3%`,txY(ct.chiho));
+    b+=r('法人事業税',jf,txY(ct.jigyo));
+    b+=r('特別法人事業税',`法人事業税 ${Y(ct.jigyo)}×37%`,txY(ct.toku));
+    b+=r('法人県民税（法人税割）',`法人税 ${Y(hb)}×1.0%`,txY(ct.prefWari));
+    b+=r(`法人市民税（法人税割）`,`法人税 ${Y(hb)}×${o.cityRate}%（${esc(o.yakusho||'市役所')}）`,txY(ct.cityWari))}
+  b+=r('法人県民税（均等割）','資本金1,000万円以下：2万円＋森林湖沼環境税（1割）',txY(22000));
+  b+=r('法人市民税（均等割）',`資本金1,000万円以下・従業者50人以下（${esc(o.yakusho||'市役所')}）`,txY(o.cityKinto));
+  b+=r('会社の税金の合計','法人税等・県税・市税（100円未満はそれぞれ切り捨て）',txY(ct.total),'sum');
+  const si=c.months[11].si;
+  if(si){const rt=txRatesAt(c.months[11].n),hr=+(rt.rKenpo+(t.age40?rt.rKaigo:0)+rt.rShien).toFixed(2);
+    b+=h('🏥 社会保険（1か月・3月分）');
+    b+=r('標準報酬月額',`役員報酬 ${Y(c.sal)} → 健康保険 ${Y(si.ks)}／厚生年金 ${Y(si.ns)}`,'');
+    b+=r('健康保険（＋介護・子ども子育て支援金）',`${Y(si.ks)}×${hr}%（健康保険${rt.rKenpo}%${t.age40?`＋介護${rt.rKaigo}%`:''}${rt.rShien?`＋支援金${rt.rShien}%`:''}）`,txY(si.hf));
+    b+=r('厚生年金保険',`${Y(si.ns)}×${rt.rNenkin}%`,txY(si.nf));
+    b+=r('子ども・子育て拠出金（会社だけ）',`${Y(si.ns)}×${rt.rKyoshutsu}%`,txY(si.ky));
+    b+=r('本人負担（給与から天引き）',`健康保険と厚生年金をそれぞれ半分（50銭以下は切り捨て、50銭をこえたら切り上げ）`,txY(si.personal));
+    b+=r('会社負担','合計 − 本人負担',txY(si.company));
+    b+=r('1年間の合計',`会社 ${Y(c.siC)}／本人 ${Y(c.siP)}（年度の途中で料率が変わる月はその料率）`,txY(c.siC+c.siP),'sum')}
+  else{b+=h('🏥 社会保険');b+=r('国民年金（本人）','月17,920円 × 12か月（令和8年度）',txY(17920*12));b+=r('国民健康保険（本人）','住所の市町村で決まります（ここでは計算していません）','—')}
+  b+=h('👤 役員本人の所得税・住民税（1年間）');
+  const y=c.salY;
+  if(y>0){const sd=txSalDed(y),inc=y-sd,bs=txBasic(inc),tx=txF1000(Math.max(0,inc-bs-c.siP)),B=txITB(tx),rate=Math.round(B[1]*1000)/10;
+    const sdJ=txSalDed(y,650000),incJ=y-sdJ,tj=txF1000(Math.max(0,incJ-430000-c.siP)),adj=txAdj(tj);
+    b+=r('給与収入',`${Y(c.sal)} × 12か月`,txY(y));
+    b+=r('給与所得（所得税）',`${Y(y)} − 給与所得控除 ${Y(sd)}（最低74万円・令和8年分）`,txY(inc));
+    b+=r('課税所得（所得税）',`${Y(inc)} − 基礎控除 ${Y(bs)} − 社会保険料 ${Y(c.siP)}（1,000円未満切り捨て）`,txY(tx));
+    b+=r('所得税＋復興特別所得税',tx>0?`（${Y(tx)}×${rate}%${B[2]?` − ${Y(B[2])}`:''}）×102.1%（100円未満切り捨て）`:'課税所得が0円なのでかかりません',txY(c.pt.shotoku));
+    b+=r('給与所得（住民税）',`${Y(y)} − 給与所得控除 ${Y(sdJ)}（最低65万円・令和8年度分）`,txY(incJ));
+    b+=r('住民税',incJ<=450000?'給与所得が45万円以下なので非課税（単身の目安）':`（${Y(incJ)} − 基礎控除43万 − 社会保険料 ${Y(c.siP)}）＝${Y(tj)} × 10% − 調整控除 ${Y(adj)} ＋ 均等割6,000（森林環境税・森林湖沼環境税を含む）`,txY(c.pt.jumin))}
+  else b+=r('所得税・住民税','役員報酬が0円なのでかかりません',txY(0));
+  if(y>0||c.trip){b+=h('👛 本人（役員）の口座へ振込（1年間）');
+    b+=r('給与の手取り',`${Y(y)} − 社会保険 ${Y(c.siP)} − 所得税 ${Y(c.pt.shotoku)} − 住民税 ${Y(c.pt.jumin)}${c.shatakuP?` − 社宅の個人負担 ${Y(c.shatakuP)}`:''}`,txY(c.net));
+    if(c.trip)b+=r('出張旅費（非課税）',`${Y(c.trip/12)} × 12か月（旅費規程にもとづく実費・日当）`,txY(c.trip));
+    b+=r('口座振込の合計','給与の手取り ＋ 出張旅費',txY(c.net+c.trip),'sum')}
+  return`<details class="txCalcD"${txCalcOpen?' open':''}><summary>🧮 計算のしかた（すべての計算式・端数処理）</summary><div class="txCalcW"><table class="txCalcT"><thead><tr><th>項目</th><th>計算式</th><th>金額</th></tr></thead><tbody>${b}</tbody></table></div>
+    <p class="note">住民税は前の年の所得で決まります。ここでは前の年も同じ役員報酬だったとして計算しています。住民税の非課税（45万円以下）は単身の目安で、市町村によって少し違います。</p></details>`}
 function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!t.tokurei,fe=+t.fyEnd||3,dueM=(fe+1)%12+1;
   const lastSI=c.months[11].si,avgP=c.siP/12,avgC=c.siC/12;
   const dueText=`${dueM}月末`,due=`決算月（${fe}月）の2か月後の${dueM}月末`;
@@ -161,11 +211,12 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
   <section class="txHero"><div class="txHeroH"><span>1年間に払うお金（税金＋社会保険）</span><span>合計 <b class="num">${txY(cT+pT)}</b>（月平均 <b class="num">${txY((cT+pT)/12)}</b>）</span></div>
     <div class="txTwo">${col('🏢','会社が払う',comp,cT)}${col('👤','個人が払う',per,pT)}</div></section></div>
   <div class="txCards">${cards}</div>
+  ${txCalcTable(c)}
   <section class="txCard" style="--tc:#d97706"><div class="txCardH"><span class="txIc">📝</span><div><small>役員本人</small><b>個人（役員）の税の申告</b></div></div><div class="txCardB">
     <div class="txOk"><b>✅ 基本は申告不要</b><p>役員報酬だけなら、会社が12月の給与で<b>年末調整</b>をして所得税を精算します。住民税も会社が${esc(ho.yakusho||'住所の市町村')}へ給与支払報告書（1月31日まで）を出すので、自分での手続きはありません。</p></div>
-    <div class="txNg"><b>📝 確定申告が必要なとき</b><ul><li>給与以外の所得（副業・不動産など）が年20万円を超える</li><li>医療費控除を受ける</li><li>ふるさと納税を6か所以上にした（ワンストップ特例を使わない）</li></ul>
+    <div class="txNg"><b>📝 確定申告が必要なとき</b><ul><li>給与以外の所得（副業・不動産など）が年20万円を超える</li><li>医療費控除を受ける</li><li>ふるさと納税を6か所以上にした（ワンストップ特例を使わない）</li><li>自分の会社にお金を貸して利息を受け取る、または家・土地・車などを会社に貸して賃料を受け取る（同族会社の役員は20万円以下でも申告が必要）</li></ul>
     <div class="txRows">${row('どこへ',`${esc(ho.zeimusho||'住所地の税務署')}（住所地の税務署）／e-Taxも可`)}${row('いつ','翌年2月16日〜3月15日')}${row('追加の税金を払う期限','3月15日（振替納税なら4月下旬）')}${row('住民税',`申告内容が${esc(ho.yakusho||'住所の市町村')}へ自動で届きます`)}</div></div></div></section>
-  <p class="note">金額は目安です。売上はこの年度（4月〜3月）の売上見込みで、決算月が3月以外のときも同じ12か月で計算しています。計画相談支援・障害児相談支援の報酬は消費税が非課税です。法人税等は令和元年10月1日以後に開始した事業年度の税率（中小法人・資本金1億円以下）で、前期の事業税・繰越欠損金・中間申告は入れていません。所得税は令和8年分（基礎控除・給与所得控除の最低保障74万円）、社会保険は協会けんぽ茨城支部の料率です。職員の給与にかかる社会保険・源泉所得税・住民税は入っていません。支払先は国税庁・茨城県・市町村・日本年金機構の管轄にもとづきます。最終確認は税理士にしてください。</p>`}
+  <p class="note">金額は目安です。売上はこの年度（4月〜3月）の売上見込みで、決算月が3月以外のときも同じ12か月で計算しています。計画相談支援・障害児相談支援の報酬は消費税が非課税です。法人税等は令和元年10月1日以後に開始した事業年度の税率（中小法人・資本金1億円以下）で、前期の事業税・繰越欠損金・中間申告は入れていません。所得税は令和8年分（基礎控除・給与所得控除の最低保障74万円）、住民税は令和8年度分（給与所得控除の最低保障65万円・基礎控除43万円・調整控除）、社会保険は協会けんぽ茨城支部の料率です。職員の給与にかかる社会保険・源泉所得税・住民税は入っていません。支払先は国税庁・茨城県・市町村・日本年金機構の管轄にもとづきます。最終確認は税理士にしてください。</p>`}
 // 設定を変えたら、上の色つきの欄（会社の利益）と税金の欄の両方を描き直す
 function txRefresh(){if(typeof lastR!=="undefined"&&lastR&&typeof renderAdviceTop==="function")renderAdviceTop(lastR);else renderTax()}
 function txSet(k,v){const t=Object.assign({},S.settings.tax||{});t[k]=v;S.settings.tax=t;save();
