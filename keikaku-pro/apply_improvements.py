@@ -245,6 +245,49 @@ TAX_CSS = r"""<style>
 .txTop{display:grid;gap:12px}.txCards{display:grid;gap:12px}.txHero .txTwo{grid-template-columns:minmax(0,1fr)}
 @media(min-width:1000px){.txTop{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:stretch}.txHero .txTwo{grid-template-columns:repeat(2,minmax(0,1fr))}.txCards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:stretch}.txCards>.txCard{margin:0;display:flex;flex-direction:column;justify-content:flex-start}.txCards>.txCard>.txCardB{flex:1;align-content:start}.txCards .txTwo{align-content:start}.txCards .txItem{height:auto}.advHeroBot .advHeroSum{justify-content:flex-start}}
 .capGrid{grid-template-columns:minmax(0,1fr)!important}
+/* 戻るボタン（ヘッダーの左）と「上へ」ボタン */
+.navBack{flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 7px;border-radius:99px;border:1px solid rgb(255 255 255/.42);background:rgb(255 255 255/.16);color:#fff;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;backdrop-filter:blur(6px);transition:background .15s,opacity .15s,transform .15s;-webkit-tap-highlight-color:transparent}
+.navBack .nbI{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--pri);display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgb(15 23 42/.18)}
+.navBack .nbI svg{width:16px;height:16px}
+.navBack .nbT{display:flex;flex-direction:column;align-items:flex-start;line-height:1.12}
+.navBack .nbT small{font-size:10px;font-weight:700;opacity:.86;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.navBack .nbT small:empty{display:none}
+.navBack:hover:not(:disabled){background:rgb(255 255 255/.3)}
+.navBack:active:not(:disabled){transform:scale(.95)}
+.navBack:disabled{opacity:.38;cursor:default}
+.navBack:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:900px){.navBack .nbT small{display:none}}
+@media(max-width:600px){.navBack{height:34px;padding:0 11px 0 5px;font-size:12.5px;gap:5px}.navBack .nbI{width:24px;height:24px}}
+.toTop{position:fixed;right:18px;bottom:24px;z-index:6;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);box-shadow:0 6px 18px rgb(15 23 42/.2);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .2s,transform .2s;font:inherit}
+.toTop.on{opacity:1;pointer-events:auto;transform:none}
+.toTop svg{width:20px;height:20px}
+.toTop small{position:absolute;bottom:-17px;font-size:10px;font-weight:800;color:var(--sub);white-space:nowrap}
+@media(max-width:859px){.toTop{bottom:calc(82px + env(safe-area-inset-bottom));right:12px;width:42px;height:42px}.toTop small{display:none}}
+@media print{.navBack,.toTop{display:none!important}}
+/* 計算のしかた（すべての計算式） */
+.txCalcD{margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+.txCalcD>summary{cursor:pointer;list-style:none;padding:13px 16px;font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.txCalcD>summary::-webkit-details-marker{display:none}
+.txCalcD>summary::after{content:'開く ▾';margin-left:auto;font-size:12px;font-weight:700;color:var(--pri);background:var(--priSoft);padding:3px 11px;border-radius:99px;flex:none}
+.txCalcD[open]>summary::after{content:'閉じる ▴'}
+.txCalcD>.note{margin:8px 16px 14px}
+.txCalcW{overflow-x:auto;padding:0 16px}
+.txCalcT{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.txCalcT thead th{font-size:11px;color:var(--sub);font-weight:700;text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
+.txCalcT thead th:last-child{text-align:right}
+.txCalcT tbody tr{border-bottom:1px solid var(--line)}
+.txCalcT tbody th{text-align:left;font-weight:700;padding:7px 8px;white-space:nowrap;vertical-align:top;color:var(--ink)}
+.txCalcT td{padding:7px 8px;color:var(--sub);vertical-align:top;line-height:1.55}
+.txCalcT td.num{text-align:right;font-weight:800;color:var(--ink);white-space:nowrap}
+.txCalcT tr.hd th{padding:14px 8px 6px;font-size:13px;font-weight:800;color:var(--pri)}
+.txCalcT tr.sum th,.txCalcT tr.sum td{background:var(--priSoft);color:var(--ink);font-weight:800}
+@media(max-width:600px){.txCalcT tbody th{white-space:normal;min-width:6.5em}.txCalcT{font-size:12px}.txCalcW{padding:0 10px}}
+/* 見た目の調整：表の見出しを折り返さない・ダッシュボードの月別表をカードと同じ幅に */
+.ahPL th{white-space:nowrap}
+.txRow span{flex:0 0 auto;white-space:nowrap}
+#swp,#v-home>.sec,#v-home>.note{max-width:none}
+#bars .tWrap{grid-template-columns:minmax(0,1fr)}
+@media(max-width:440px){#bars .bar{grid-template-columns:2.3rem minmax(4.9rem,1.3fr) repeat(3,minmax(1.6rem,1fr)) minmax(2rem,1.1fr) repeat(2,minmax(1.4rem,1fr)) minmax(2rem,1.1fr);column-gap:2px;padding:6px 3px;font-size:12.5px}}
 .advHeroBot>.ahTx>div,.advHeroBot>#advHeroGauge,.advHeroBot>.advHeroSum{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgb(0 0 0/.08);border-radius:14px}
 .advHeroBot .ahTxH{color:var(--ink)}.advHeroBot .ahTxH button{color:#0f766e}.advHeroBot .ahTxN{color:var(--sub)}
 .ahPL{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:13px;font-variant-numeric:tabular-nums}.ahPL th{font-size:11px;font-weight:700;color:var(--sub);text-align:right;padding:0 10px}
@@ -594,6 +637,51 @@ rep("""      <div class="csScroll">
             <div class="moN last"><span title="相談支援専門員1人あたりの前6月平均取扱件数（40.0以上で逓減）">6月平均 <b class="${s.overAvg?'ovr':s.toriM>=35?'wrn':''}">${s.toriM.toFixed(1)}</b></span></div></div>`}).join('')}</div>
         <div class="csInner" hidden>
           <div class="csMl"><span class="csRowLab">対象月</span>""")
+# ---------------------------------------------------------------- 戻るボタン：アプリの中で前に開いていた画面へ戻る
+rep('<div class="brand"><span class="logo" aria-hidden="true">✦</span>',
+    '<div class="brand"><button type="button" class="navBack" id="navBackBtn" disabled title="前の画面はありません" aria-label="戻る：前の画面はありません"><span class="nbI" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg></span><span class="nbT">戻る<small class="nbTo"></small></span></button><span class="logo" aria-hidden="true">✦</span>')
+rep("""  document.querySelectorAll('.nav a,.topNav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));window.scrollTo(0,0);""",
+    """  document.querySelectorAll('.nav a,.topNav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));const ny=navEnter(ok);window.scrollTo(0,ny);""")
+rep("""  requestAnimationFrame(()=>{initSx($('#v-'+ok));if(ok==='people')scrollPT()})}
+window.addEventListener('hashchange',route);""",
+    """  requestAnimationFrame(()=>{initSx($('#v-'+ok));if(ok==='people')scrollPT();if(ny)window.scrollTo(0,ny)})}
+window.addEventListener('hashchange',route);""")
+rep("function route(){const v=(location.hash||'#home').slice(1);", r"""// 戻るボタン：アプリの中で前に開いていた画面へ戻る（スクロール位置も戻す）。スマホ・ブラウザの「戻る」で詳細シートを閉じる
+const NAV_NM={home:'ダッシュボード',work:'月次進捗・加算',people:'利用者台帳',calendar:'年間予定表',forms:'様式・記録',advice:'受入試算・助言',settings:'設定・データ'};
+try{history.scrollRestoration='manual'}catch(e){}
+let navCur=null,navTk=0,navSkip=false,navRepl=false;const navMem={y:{},seq:0};
+try{Object.assign(navMem,JSON.parse(sessionStorage.getItem('ksNav')||'{}'))}catch(e){}
+function navSave(){try{const k=Object.keys(navMem.y);if(k.length>300)k.slice(0,k.length-300).forEach(x=>delete navMem.y[x]);sessionStorage.setItem('ksNav',JSON.stringify(navMem))}catch(e){}}
+function navFrom(st){return{n:st.ksN,d:st.d||0,v:st.v,pv:st.pv||null}}
+function navEnter(v){let st=history.state;const trav=!!(st&&st.ksN!=null);
+  if(!trav){const d=navRepl||!navCur?0:navCur.d+1;st={ksN:++navMem.seq,d,v,pv:navRepl||!navCur?null:navCur.v};navSave();try{history.replaceState(st,'')}catch(e){}}
+  else if(st.v!==v){st=Object.assign({},st,{v});try{history.replaceState(st,'')}catch(e){}}
+  navRepl=false;navCur=navFrom(st);navUpd();return trav?(+navMem.y[st.ksN]||0):0}
+function navUpd(){const b=$('#navBackBtn');if(!b||!navCur)return;
+  const to=navCur.d>0?(NAV_NM[navCur.pv]||'前の画面'):navCur.v!=='home'?NAV_NM.home:'';
+  const tt=to?`「${to}」へ戻る`:'前の画面はありません';b.disabled=!to;b.title=tt;b.setAttribute('aria-label','戻る：'+tt);
+  const s=b.querySelector('.nbTo');if(s)s.textContent=to}
+function navBack(){if(!$('#cf').hidden){closeAsk(false);return}if(!$('#ov').hidden){leave(closeSheet);return}
+  if(!navCur)return;if(navCur.d>0){history.back();return}if(navCur.v!=='home'){navRepl=true;location.replace('#home')}}
+$('#navBackBtn').addEventListener('click',navBack);
+addEventListener('scroll',()=>{if(navTk)return;navTk=requestAnimationFrame(()=>{navTk=0;if(navCur){navMem.y[navCur.n]=Math.round(scrollY);navSave()}
+  const tb=$('#toTopBtn');if(tb)tb.classList.toggle('on',scrollY>700)})},{passive:true});
+// 詳細シートを開いたら履歴を1つ足す（スマホ・ブラウザの「戻る」でシートだけ閉じる）
+new MutationObserver(()=>{const open=!$('#ov').hidden,st=history.state||{};
+  if(open&&!st.ksSheet&&navCur){const ns={ksN:++navMem.seq,d:navCur.d,v:navCur.v,pv:navCur.pv,ksSheet:1};navSave();try{history.pushState(ns,'');navCur=navFrom(ns)}catch(e){}}
+  else if(!open&&st.ksSheet){navSkip=true;history.back()}
+  navUpd()}).observe($('#ov'),{attributes:true,attributeFilter:['hidden']});
+addEventListener('popstate',()=>{const st=history.state||{},prev=navCur;
+  if(st.ksN!=null&&(!prev||st.v===prev.v))navCur=navFrom(st);
+  if(navSkip){navSkip=false;navUpd();return}
+  if(!$('#ov').hidden&&!st.ksSheet){const keep=Object.assign({},st);leave(()=>closeSheet(),()=>{const ns=Object.assign({},keep,{ksN:++navMem.seq,ksSheet:1});navSave();try{history.pushState(ns,'');navCur=navFrom(ns)}catch(e){}});navUpd();return}
+  if(st.ksSheet&&$('#ov').hidden){navSkip=true;if(prev&&st.ksN<prev.n)history.back();else history.forward();return}
+  navUpd()});
+// ページの上へ（長い画面で使う）
+{const tb=document.createElement('button');tb.type='button';tb.className='toTop';tb.id='toTopBtn';tb.title='ページの上へ';tb.setAttribute('aria-label','ページの上へ');
+  tb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg><small>上へ</small>';
+  tb.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(tb)}
+function route(){const v=(location.hash||'#home').slice(1);""")
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]
