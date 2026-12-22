@@ -59,6 +59,8 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;padding:0}
+@media (hover:hover) and (pointer:fine){html{scroll-padding-bottom:90px}}   /* Tabキーで動かすとき、下のメニューのうらにかくれない */
+.ph{word-break:keep-all}
 body{
   background:var(--bg);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
@@ -1351,6 +1353,24 @@ function mk(tag,cls,text){
   if(text!=null)e.textContent=text;
   return e;
 }
+/* 見出しは、言葉のとちゅうで改行しない（「リー／ダー」と切れないように）。
+   Chrome には同じはたらきの CSS（auto-phrase）があるので、ないブラウザ（iPhone など）だけ、切ってよい所にしるしを入れる */
+const wordSeg=(()=>{try{return CSS.supports("word-break","auto-phrase")||!Intl.Segmenter?null:new Intl.Segmenter("ja",{granularity:"word"})}catch(e){return null}})();
+const WORD_HEAD=/^[\p{Script=Han}\p{Script=Katakana}A-Za-zＡ-Ｚａ-ｚ0-9０-９]/u;
+const WORD_TAIL=/^(です|でし|ます|まし|ませ|ない|とい|とし|につい|によ|にお|ような|ように|だけ|ばかり|ながら|ため|くらい|ぐらい|しか|けれ|けど|から|まで|より|など|しょ|ちゃ)/;
+function words(s){
+  const out=[];let buf="",prev="";
+  for(const {segment:w} of wordSeg.segment(s)){
+    if(buf.length>2&&(WORD_HEAD.test(w)||(/^[ぁ-ん]{3,}$/.test(w)&&!WORD_TAIL.test(w)))&&!/[0-9０-９第「『（(【〈《]$/.test(prev)){out.push(buf);buf=""}
+    buf+=w;prev=w;
+  }
+  if(buf.length<2&&out.length)out[out.length-1]+=buf;else out.push(buf);
+  return out;
+}
+function setWords(el,...parts){
+  el.classList.toggle("ph",!!wordSeg);
+  el.replaceChildren(...parts.flatMap(p=>typeof p!=="string"||!wordSeg||p.length>300?[p]:words(p).flatMap((w,i)=>i?[mk("wbr"),w]:[w])));
+}
 const icon=(name,cls)=>`<svg class="ico${cls?" "+cls:""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const ICO={play:icon("play","sm f"),pause:icon("pause","sm f"),stop:icon("stop","sm f"),loader:icon("loader","sm spin"),volume:icon("volume","sm")};
 const EQ='<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
@@ -1629,7 +1649,7 @@ function ask(msg,okLabel,onOk,danger,note){
   hideToast();
   // 「登録してよろしいですか？」のような結びの言葉は、とちゅうで折り返さない
   const m=String(msg).match(/^(.*を)([^を\n]{3,13}[？?])$/),t=$("dlg-text");
-  t.textContent=m?m[1]:msg;if(m)t.append(mk("span","nb",m[2]));
+  setWords(t,m?m[1]:String(msg),...(m?[mk("span","nb",m[2])]:[]));
   $("dlg-note").textContent=note||"";$("dlg-note").hidden=!note;
   const ok=$("dlg-ok"),no=$("dlg-cancel"),back=document.activeElement;
   ok.textContent=okLabel||"OK";
@@ -1925,7 +1945,7 @@ function renderCard(){
   }
   $("card-cat").textContent=c.c||"未分類";
   $("card-len").textContent=`${aboutMin(cardSec(c)/getTtsPrefs().rate)}・${c.b.length.toLocaleString()}文字`;
-  $("card-title").textContent=nameOf(c);
+  setWords($("card-title"),nameOf(c));
   $("card-yomi").hidden=!c.y;$("card-yomi").textContent=c.y||"";
   syncFav();
   renderDesc(c);
@@ -2015,8 +2035,7 @@ function cardRow(c,o){
   p.onclick=()=>{if(tts.active&&tts.cardId===c.id)togglePauseSpeak();else playCard(c.id)};
   const main=mk("button","li-main");
   const t=mk("span","li-title");
-  if(c.s){t.append(mk("span","st","★"))}
-  t.append(nameOf(c));
+  setWords(t,...(c.s?[mk("span","st","★")]:[]),nameOf(c));
   const at=resumeOf(c.id);
   const meta=[c.c||"未分類",aboutMin(cardSec(c)/getTtsPrefs().rate)];
   if(at)meta.push("とちゅうまで");else if(state.hist.h[c.id])meta.push(`聴いた ${md(state.hist.h[c.id])}`);
@@ -2391,7 +2410,7 @@ function renderHero(){
   const {c,k}=hero,tl=timeline(c),on=k==="playing"||k==="paused",rate=getTtsPrefs().rate;
   $("hero").classList.toggle("on",k==="playing"&&tts.mode==="playing");
   $("hero-k").textContent={playing:tts.mode==="loading"?"声を準備しています…":"いま聴いています",paused:"一時停止中",resume:"つづきから",next:"つぎの1枚",start:"まずは1枚、聴いてみましょう",again:"もう一度聴く"}[k];
-  $("hero-t").textContent=nameOf(c);
+  setWords($("hero-t"),nameOf(c));
   const going=on||k==="resume";
   $("hero-barbox").hidden=!going;
   $("hero-m1").textContent=(going&&tl.secs.length>1?`第${tl.i+1}節 / ${tl.secs.length}節・`:"")+(c.c||"未分類");
@@ -2462,7 +2481,7 @@ function renderShelf(){
     const d=mk("div","cover"),name=catLabel(cat);d.style.setProperty("--cv",coverColor(cat));
     const o=mk("button","open"),ct=mk("span","ct");
     ct.append(`${n}枚`,mk("br"),aboutMin(sec.get(cat)/rate));
-    const nm=mk("span","nm",name);
+    const nm=mk("span","nm");setWords(nm,name);
     if(cat===FAV)nm.replaceChildren("★",mk("br"),name.replace(/^★\s*/,""));   // 「お気に／入り」と折れないように
     o.append(nm,ct);
     o.setAttribute("aria-label",`${name}（${n}枚）を開く`);
@@ -2541,7 +2560,7 @@ $("demo-play").onclick=()=>{
     u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;
     u.onend=()=>next(i+1);
     u.onerror=()=>{if(demo.gen===g){demoStop();toast("この端末では、ためしの声を出せませんでした")}};
-    speechSynthesis.speak(u);
+    demo.u=u;speechSynthesis.speak(u);
   };
   next(0);
 };
@@ -3962,6 +3981,7 @@ function startFallbackSpeak(chunks,token,noAutoNext,startIdx,cardId,why,startRat
         if(g!==gen||tts.token!==token||(e&&(e.error==="interrupted"||e.error==="canceled")))return;
         stopSpeak();toast(failMsg,null,null,6000);
       };
+      tts.utter=u;   // 持っておかないと、読んでいるとちゅうで片づけられて、次の文へ進まないブラウザがある
       speechSynthesis.speak(u);
     };
     tts.fb={cut,resume:step,skip:n=>{cut();k=clamp(k+n,0,parts.length);if(tts.paused&&parts[k]){tts.fbA=parts[k].a;tts.fbB=parts[k].b;updateReadingHighlight();updateProgress()}else if(!tts.paused)step()}};
