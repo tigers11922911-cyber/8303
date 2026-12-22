@@ -801,6 +801,7 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
   <div class="fySegBar">
     <div class="fyb" id="calFy"><button type="button" class="btn" data-fyb="-1" aria-label="前の年度">‹ 前年度</button><b class="fyLab"></b><button type="button" class="btn" data-fyb="1" aria-label="次の年度">次年度 ›</button></div>
     <div class="seg" id="calSeg" role="tablist" aria-label="区分で切り替え"></div>
+    <div class="seg calHf" id="calHf" role="group" aria-label="表に出す月を選ぶ"><button type="button" data-hf="0">4〜9月</button><button type="button" data-hf="1">10〜3月</button><button type="button" data-hf="2">年度計</button></div>
   </div>
   <div class="cal"><table id="calT"></table></div>
   <p class="note">左の「利用者」列を押すと台帳（編集画面）へ移り、各月のマスを押すと画面を切り替えずにそのままモニタリング等の追加・変更・移動ができます。年度計の「実績」は前月までの経過分＋今月「請求OK」分、「収入見込み」はこれから年度末までに入ってくる予定額（今月未請求分＋来月以降の予定・今後の予定がない場合は0円）です。</p>
@@ -1115,6 +1116,28 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
 @media(min-width:1000px){.txCards>.txCard{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:10px}.txCards>.txCard>.txCardB{grid-row:2/4;display:grid;grid-template-rows:subgrid;row-gap:8px}.txCards .txCardB>.txTwo{grid-row:1/3;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:10px}.txCards .txTwo>div{display:flex;flex-direction:column}.txCards .txTwo>div>.txItem{flex:1;margin-bottom:0}.txCards .txCardB>.txItem{margin-bottom:0}}
 .cal tr.calSim td{background:color-mix(in srgb,#facc15 10%,var(--card))}.cal tr.calSim td:first-child{background:color-mix(in srgb,#facc15 16%,var(--card))}.cal tr.calSim .simDot{outline:2px dashed #ca8a04;outline-offset:1px;opacity:.9}.cal .simN{display:block;font-size:10.5px;font-weight:800;color:light-dark(#7a4b00,#fbbf24);line-height:1.1}
 .cal tr.calSimHd td{background:color-mix(in srgb,#facc15 22%,var(--card));font-size:12.5px;font-weight:800;color:var(--ink);text-align:left;padding:6px 10px;position:static}.cal tr.calSimTot td{background:color-mix(in srgb,#facc15 14%,var(--card))}.cal tr.calSimTot td small{display:block;font-size:10.5px;color:light-dark(#7a4b00,#fbbf24)}
+.fySegBar .seg.calHf{display:none}
+/* v7：スマホの年間予定表。名前の下に番号・市町村を小さく入れて左の列を細くし、6か月がちょうど入る幅にする */
+@media screen and (max-width:640px){
+.fySegBar .seg.calHf{display:grid;grid-template-columns:repeat(3,1fr);flex:1 1 100%;padding:3px}.fySegBar .seg.calHf button{min-height:34px;height:34px}
+.cal{--lw:112px;--cw:clamp(36px,calc((100vw - 2*max(3.5vw,14px) - 2px - var(--lw))/6),50px)}
+.cal table{min-width:0;border-collapse:separate;border-spacing:0}
+.cal thead tr:first-child th:nth-child(n+2):nth-child(-n+13),.cal td:nth-child(n+2):nth-child(-n+13){box-sizing:border-box;min-width:var(--cw);width:var(--cw);padding-left:1px;padding-right:1px}
+.cal thead tr:first-child th:first-child,.cal td:first-child,.cal tr.calSum td:first-child{box-sizing:border-box;width:var(--lw);min-width:var(--lw);max-width:var(--lw);padding:4px 5px 4px 8px;box-shadow:5px 0 7px -6px rgb(15 23 42/.35)}
+.cal tr.calSum td{padding-top:3px;padding-bottom:3px}.cal th.yt,.cal td.yt{min-width:calc(var(--cw)*3 - 22.4px)}.cal td.yt,.cal tr.calSum td.yt{padding-right:7px}
+.cal tr.calSum td:first-child{font-size:12px;white-space:normal;word-break:keep-all;line-height:1.25}.cal tr.calSum td:first-child .sw{width:11px;height:11px;margin-right:4px}
+.cal .rw{grid-template:"nm nm nm" auto "no cy k2" auto/auto minmax(0,1fr) auto;gap:2px 3px}
+.cal .rw .nm{grid-area:nm;padding:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25}
+.cal .rw .no{grid-area:no}.cal .rw .cy{grid-area:cy;font-size:11px;line-height:1.3;text-align:left;white-space:normal}.cal .rw .k2{grid-area:k2}
+.cal .rw .nk{min-width:1.6em;height:1.5em;padding:0 2px;border-radius:5px;font-size:10.5px}.cal .rw .k2 .kb{font-size:9px}
+.cal .rw>span:last-child,.cal .rw.hd .no,.cal .rw.hd .k2{display:none}
+.cal .rw.hd{gap:1px}.cal .rw.hd .nm,.cal .rw.hd .cy{justify-self:start}.cal .rw.hd .cy{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--sub)}
+.cal thead th{padding:5px 2px}.cal th.tc{min-width:3.2em;padding:4px 2px}.cal td.tc{min-width:3.2em}
+.cal thead th.ytTop{padding:4px 8px;font-size:11.5px;white-space:nowrap}.cal thead th.ytTop b{display:inline;margin:0 0 0 6px;font-size:13.5px}
+.cal thead tr.r2 th{padding:3px 6px}.cal thead tr.r2 th b{margin-top:0}
+.cal tr.calSimHd td:first-child{width:auto;max-width:none;overflow:visible;box-shadow:none;padding:6px 0}.cal .simN{margin-top:3px}
+.cal tr.calSimHd .simHdIn{position:sticky;left:10px;display:inline-block;box-sizing:border-box;max-width:calc(100vw - 2*max(3.5vw,14px) - 22px);white-space:normal;line-height:1.5}
+}
 .txPLbadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#fef08a;color:#713f12;font-size:11px;font-weight:800;vertical-align:middle}
 .txGrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--sub)}
 .txGrid input,.txGrid select{width:100%;min-width:0;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:600}
@@ -1990,7 +2013,16 @@ function renderCal(R){
   const calBox=$('.cal'),prevTop=calBox?calBox.scrollTop:0,prevLeft=calBox?calBox.scrollLeft:0;
   $('#calT').innerHTML=hdr(TOT_ACT,TOT_REM,TOT)+b;
   if(calBox){calBox.scrollTop=prevTop;calBox.scrollLeft=prevLeft}
+  if(calFY!==R.ms[0]){calFY=R.ms[0];calNow()}else calHfUpd();
 }
+// スマホの年間予定表：表に出す月（4〜9月／10〜3月／年度計）を切り替える。開いたときと年度を変えたときは、今月がある半年（ほかの年度は4月から）を出す
+let calFY=null;
+const calTh=()=>[...document.querySelectorAll('#calT thead tr:first-child th')];
+function calPos(i){const b=$('.cal'),h=calTh();return i===2?b.scrollWidth-b.clientWidth:i===1&&h[7]?h[7].offsetLeft-h[0].offsetWidth:0}
+function calHfUpd(){const b=$('.cal');if(!b.offsetWidth)return;const x=b.scrollLeft,m=calPos(1),z=calPos(2),k=x<m/2?0:x<(m+z)/2?1:2;$('#calHf').querySelectorAll('button').forEach((e,i)=>{e.classList.toggle('on',i===k);e.setAttribute('aria-pressed',String(i===k))})}
+function calNow(){const b=$('.cal');if(!b.offsetWidth)return;if(matchMedia('(max-width:640px)').matches)b.scrollLeft=calPos(calTh().findIndex(x=>x.classList.contains('now'))>6?1:0);calHfUpd()}
+$('#calHf').addEventListener('click',e=>{const t=e.target.closest('button[data-hf]');if(t)$('.cal').scrollTo({left:calPos(+t.dataset.hf),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+{let k=0;$('.cal').addEventListener('scroll',()=>{if(!k)k=requestAnimationFrame(()=>{k=0;calHfUpd()})},{passive:true})}
 const SF=[['fy','年度（開始年）','2026＝令和8年度'],['yen','1単位の単価（円）','事業所の所在地（地域区分・人件費割合60%）で決定'],['pA','計画作成・更新（者）','単位（通常Ⅰ:1,572／機能強化型Ⅳ〜Ⅰ:1,672〜2,014）'],['mA','モニタリング（者）','単位（通常Ⅰ:1,308／機能強化型Ⅳ〜Ⅰ:1,408〜1,761）'],['pC','計画作成・更新（児）','単位（通常Ⅰ:1,766／機能強化型Ⅳ〜Ⅰ:1,866〜2,201）'],['mC','モニタリング（児）','単位（通常Ⅰ:1,448／機能強化型Ⅳ〜Ⅰ:1,548〜1,896）'],['iA','初回加算（者）','単位（令和6年度：300単位）'],['iC','初回加算（児）','単位（令和6年度：500単位）'],['sp','特別地域加算（%）','基本報酬（所定単位数）に上乗せ・四捨五入（15%）'],['staff','相談支援専門員の人数','前6か月の平均常勤換算人数（相談支援員は0.5人）'],['pA2','計画作成・更新（者）（Ⅱ）','取扱件数40以上の超過部分（令和6年度：732単位）'],['mA2','モニタリング（者）（Ⅱ）','取扱件数40以上の超過部分（令和6年度：606単位）'],['pC2','計画作成・更新（児）（Ⅱ）','取扱件数40以上の超過部分（令和6年度：815単位）'],['mC2','モニタリング（児）（Ⅱ）','取扱件数40以上の超過部分（令和6年度：662単位）']];
 function renderSet(){
   const st=S.settings,opt=(arr,cur)=>arr.map(([v,l])=>`<option value="${esc(v)}" ${String(cur)===String(v)?'selected':''}>${esc(l)}</option>`).join('');
@@ -2473,8 +2505,8 @@ function calSimRows(R,ckf,C,ev,E){
       return`<td class="${ev(M)}" title="${ml(M)}：試算 ${g.k} ${g.n}人の${isN?'新規（計画作成）':'モニタリング'}"><span class="dot ${isN?'n':'m'} simDot">${isN?'新':'モ'}</span>${g.n>1?`<small class="simN">×${g.n}</small>`:''}</td>`}).join('');
     tM+=cm;tN+=cn;tY+=cy;const z=v=>v?v:'<i class="zero">·</i>';
     return`<tr class="calSim"><td title="試算：${g.k} ＋${g.n}人（${fqL(g.fq)}・${ml(ms[g.i0])}開始）"><div class="rw"><span class="no nk ${g.k==='児'?'c':'a'}">試</span><span class="cy">${fqL(g.fq)}</span><span class="k2"></span><span class="nm">${g.k} ＋${g.n}人</span><span></span></div></td>${cells}<td class="tc">${z(cm)}</td>${E}<td class="tc">${z(cn)}</td><td class="tc b">${cm+cn}</td><td class="num yt act z0">${yen(0)}</td><td class="num yt est">${yen(cy)}</td></tr>`}).join('');
-  const head=`<tr class="calSimHd"><td colspan="${ms.length+7}">🧪 受入試算（「受入試算・助言」で足した人。まだ決まっていない予定です）　<button type="button" class="btn sm" data-gov="advice">試算を変える ›</button></td></tr>`;
-  const tot=`<tr class="calSum calSumTot calSimTot"><td>試算を入れた合計件数</td>${C.map((c,i)=>`<td class="${ev(c.M)}">${c.p+c.m+per[i].m+per[i].n}</td>`).join('')}<td class="tc">${C.reduce((a,c)=>a+c.m,0)+tM}</td><td class="tc">${C.reduce((a,c)=>a+c.u,0)}</td><td class="tc">${C.reduce((a,c)=>a+c.n,0)+tN}</td><td class="tc">${C.reduce((a,c)=>a+c.p+c.m,0)+tM+tN}</td><td class="num yt act" colspan="2" title="年度合計（実績＋見込み）＋試算">${yen(C.reduce((a,c)=>a+c.y,0)+tY)}<small>（試算 ＋${yen(tY)}）</small></td></tr>`;
+  const head=`<tr class="calSimHd"><td colspan="${ms.length+7}"><span class="simHdIn">🧪 受入試算（「受入試算・助言」で足した人。まだ決まっていない予定です）　<button type="button" class="btn sm" data-gov="advice">試算を変える ›</button></span></td></tr>`;
+  const tot=`<tr class="calSum calSumTot calSimTot"><td>試算を入れた<wbr>合計件数</td>${C.map((c,i)=>`<td class="${ev(c.M)}">${c.p+c.m+per[i].m+per[i].n}</td>`).join('')}<td class="tc">${C.reduce((a,c)=>a+c.m,0)+tM}</td><td class="tc">${C.reduce((a,c)=>a+c.u,0)}</td><td class="tc">${C.reduce((a,c)=>a+c.n,0)+tN}</td><td class="tc">${C.reduce((a,c)=>a+c.p+c.m,0)+tM+tN}</td><td class="num yt act" colspan="2" title="年度合計（実績＋見込み）＋試算">${yen(C.reduce((a,c)=>a+c.y,0)+tY)}<small>（試算 ＋${yen(tY)}）</small></td></tr>`;
   return head+rows+tot}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.calSimHd [data-gov]');if(b){location.hash='#'+b.dataset.gov}});
 // ---- 試算：どこに・いつ・いくら払うか（会社の税金・社会保険・役員の手取り）----
@@ -4022,7 +4054,7 @@ function route(){const v=(location.hash||'#home').slice(1);const ok=['home','wor
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+ok);
   document.querySelectorAll('.nav a,.topNav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));const ny=navEnter(ok);window.scrollTo(0,ny);
   if(ok==='forms'){renderFormsBar();ensureFormsLoaded()}
-  requestAnimationFrame(()=>{initSx($('#v-'+ok));if(ok==='people')scrollPT();if(ny)window.scrollTo(0,ny)})}
+  requestAnimationFrame(()=>{initSx($('#v-'+ok));if(ok==='people')scrollPT();if(ok==='calendar')calNow();if(ny)window.scrollTo(0,ny)})}
 window.addEventListener('hashchange',route);
 
 // カラーテーマ（オーシャン／エメラルド／サクラ／モカ）＆ライト・ダーク切替
