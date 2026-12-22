@@ -1962,10 +1962,8 @@ function card(r){const c=r.c,n=nexts(c),fl=clientLawFlags(c);return`<div class="
    <dl><dt>実績 ／ 収入見込み</dt><dd class="num"><span style="color:var(--ok)">${yen(r.actYen)}</span> <small style="color:var(--sub);font-weight:600">／</small> ${yen(r.remYen)}</dd></dl>
    </div>`}
 WIDE.addEventListener('change',()=>renderPeople(calc()));
-// 利用者の詳細確認ダイアログを開く共通ヘルパー
-function askClientDetail(id){const p=S.clients.find(x=>x.id===id);ask('詳細を開きますか？',`<p>「${esc(p?dname(p):'')}」の詳細（予定・金額）を開きます。</p>`,'開く',()=>detail(id))}
-// テーブル表示では左固定の利用者列（td.pn）をクリックした時だけ詳細確認を開く
-$('#cards').addEventListener('click',e=>{const pn=e.target.closest('tr.pr[data-id] td.pn');if(!pn)return;const tr=pn.closest('tr.pr[data-id]');if(tr)askClientDetail(tr.dataset.id)});
+// テーブル表示では左固定の利用者列（td.pn）をクリックした時だけ詳細を開く
+$('#cards').addEventListener('click',e=>{const pn=e.target.closest('tr.pr[data-id] td.pn');if(!pn)return;const tr=pn.closest('tr.pr[data-id]');if(tr)detail(tr.dataset.id)});
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;kf=b.dataset.k;try{localStorage.setItem(KEY+'-kf',kf)}catch(err){};renderPeople(calc())});
 function renderCal(R){
   const cls=k=>k==='◎'?'u':k==='●'?'m':k==='計'?'n':'';
@@ -2799,6 +2797,17 @@ $('#cf').addEventListener('click',e=>{
 });
 let tt=null;function toast(t,ms){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,ms||2400)}
 function closeSheet(){$('#ov').hidden=true}
+// 二度押しの2回目を無視する：画面が切り替わった直後（0.5秒以内）に、ほぼ同じ場所で、さっきと別の物を押したとき
+{let at=-1e9,px=0,py=0,last=null,sel='';const picked=()=>{const g=getSelection();return g&&!g.isCollapsed?String(g):''},mark=()=>{at=performance.now()},ob=new MutationObserver(mark);
+for(const q of ['#ov','#cf'])ob.observe($(q),{attributes:true,attributeFilter:['hidden']});
+for(const q of ['#sheet','#dlg'])ob.observe($(q),{childList:true});
+addEventListener('hashchange',mark);
+const what=e=>e.target.closest('button,a,summary,label,input,select,textarea,[role=button],td')||e.target;
+for(const t of ['mousedown','click'])document.addEventListener(t,e=>{if(!e.isTrusted||!e.target.closest)return;
+  if(Math.min(e.timeStamp||Infinity,performance.now())-at<500&&Math.abs(e.clientX-px)<40&&Math.abs(e.clientY-py)<40&&what(e)!==last){e.preventDefault();e.stopPropagation();return}
+  if(t==='mousedown'){sel=picked();return}
+  if(e.target.closest('#cards,#calT,#bars')){const g=picked();if(g&&g!==sel){e.stopPropagation();return}} // 文字をなぞって選んだだけ
+  px=e.clientX;py=e.clientY;last=what(e)},true)}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')leave(closeSheet)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#cf').hidden)closeAsk(false);else if(!$('#ov').hidden)leave(closeSheet)}});
 
@@ -2988,22 +2997,21 @@ function breakdown(sel){
   <h3>市町村別</h3><table><thead><tr><th>市町村</th><th>件数</th><th>金額</th></tr></thead><tbody>${cities.map(c=>`<tr><td>${esc(c)}</td><td>${byCity[c].n}</td><td class="num">${yen(byCity[c].y)}</td></tr>`).join('')||'<tr><td colspan="3">ありません</td></tr>'}</tbody></table>
   ${people}<p class="note">厚労省報酬告示に準拠し、${TK}特別地域加算（＋${st.sp}%）および減算は所定単位数に乗じて<b>単位段階で四捨五入</b>、体制加算（＋${ts}単位）・初回加算（者${st.iA}・児${st.iC}単位）を加算後、総単位数×1単位単価（${st.yen}円）の<b>1円未満を切り捨て</b>て算出しています。${sel==='all'?'':'名前を押すと台帳へ移れます。'}</p><div class="acts"><button class="btn" data-a="close">閉じる</button></div></div>`);
 }
-const askBk=v=>ask('内訳に進みますか？',`<p>${v==='all'?fyl(S.settings.fy)+'全体':lab(+v)}の金額の内訳を開きます。</p>`,'進む',()=>breakdown(v));
-$('#bars').addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(b)askBk(b.dataset.mm)});
-$('#bars').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest('[data-mm]');if(b){e.preventDefault();askBk(b.dataset.mm)}});
+$('#bars').addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(b)breakdown(b.dataset.mm)});
+$('#bars').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest('[data-mm]');if(b){e.preventDefault();breakdown(b.dataset.mm)}});
 function kpiGo(v){
   if(v==='people'){location.hash='#people';return}
   if(v==='bars'){const sw=$('#swp'),h=sw&&sw.previousElementSibling,pn=$('#bars').closest('.panel');(h||sw).scrollIntoView({behavior:'smooth',block:'start'});if(pn){pn.classList.remove('kgoFlash');void pn.offsetWidth;pn.classList.add('kgoFlash')}return}
   breakdown(v)}
 $('#kpis').addEventListener('click',e=>{const k=e.target.closest('[data-kgo]');if(k)kpiGo(k.dataset.kgo)});
 $('#kpis').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const k=e.target.closest('[data-kgo]');if(k){e.preventDefault();kpiGo(k.dataset.kgo)}});
-$('#sheet').addEventListener('click',e=>{const cp=e.target.closest('[data-cp]');if(cp){askLedger(cp.dataset.cp);return}});
+$('#sheet').addEventListener('click',e=>{const cp=e.target.closest('[data-cp]');if(cp){openLedger(cp.dataset.cp);return}});
 $('#sheet').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
   if(a==='addsvc'){$('#svcList').insertAdjacentHTML('beforeend',svRow(''));$('#sheet').dataset.dirty='1';formAuto(true);const ins=$('#svcList').querySelectorAll('.svn');ins[ins.length-1].focus();return}
   if(a==='delsvc'){const r=b.closest('.svr');const n=r.querySelector('.svn').value.trim();ask('このサービスを削除しますか？',`<p>「${esc(n||'（未入力）')}」を一覧から外します（保存するまで確定しません）。</p>`,'削除する',()=>{r.remove();if(!$('#svcList .svr'))$('#svcList').insertAdjacentHTML('beforeend',svRow(''));$('#sheet').dataset.dirty='1';formAuto(true)},true);return}
   if(a==='close')leave(closeSheet);
-  if(a==='edit')askLedger(id);
+  if(a==='edit')openLedger(id);
   if(a==='forms'){openFormsFor(id,b.dataset.ftab||'ichiran','');return}
   if(a==='del'){const c=S.clients.find(x=>x.id===id);if(!c)return;ask('この利用者を削除しますか？',`<p>「${esc(dname(c))}」の情報と予定をすべて削除します。元に戻せません。</p>`,'削除する',()=>{S.clients=S.clients.filter(x=>x.id!==id);closeSheet();commit();toast('削除しました')},true)}
   if(a==='save'){
@@ -3028,7 +3036,7 @@ function applyForm(d){if(d.id){const c=S.clients.find(x=>x.id===d.id)||d.c;Objec
 function leave(next,back){const d=formDiff();if(!d||!d.ch.length){next();return}
   ask(d.id?'変更しますか？':'保存しますか？',`<p>保存していない${d.id?'変更':'入力'}があります。</p>${d.list}${d.err?`<p class="note">※${d.err}（このままでは${d.id?'変更':'保存'}できません）</p>`:''}`,d.id?'変更する':'保存する',()=>{if(d.err){fErr(d.err);if(back)back();return}applyForm(d);next()},false,{label:d.id?'変更しないで進む':'保存しないで進む',fn:next});
   cfCancel=back||null}
-function askLedger(id){const c=S.clients.find(x=>x.id===id);if(!c)return;ask('台帳へ移りますか？',`<p>「${esc(dname(c))}」の台帳（編集画面）を開きます。</p>`,'移る',()=>form(id))}
+function openLedger(id){if(S.clients.some(x=>x.id===id))form(id)}
 // 年間予定表の月マスをクリックしたときに画面遷移せずその場で追加・変更・移動できるダイアログを開く
 function openCalCellEdit(id,M){
   const c=S.clients.find(x=>x.id===id);if(!c)return;
@@ -3075,18 +3083,18 @@ $('#calT').addEventListener('click',e=>{
   const td=e.target.closest('tbody tr[data-id] td[data-cm]');
   if(td){const tr=td.closest('tr[data-id]');if(tr)openCalCellEdit(tr.dataset.id,+td.dataset.cm);return}
   const nameTd=e.target.closest('tbody tr[data-id] td:first-child');
-  if(nameTd){const tr=nameTd.closest('tr[data-id]');if(tr)askLedger(tr.dataset.id)}
+  if(nameTd){const tr=nameTd.closest('tr[data-id]');if(tr)openLedger(tr.dataset.id)}
 });
 $('#calT').addEventListener('keydown',e=>{
   if(e.key!=='Enter'&&e.key!==' ')return;
   const td=e.target.closest('tbody tr[data-id] td[data-cm]');
   if(td){e.preventDefault();const tr=td.closest('tr[data-id]');if(tr)openCalCellEdit(tr.dataset.id,+td.dataset.cm);return}
   const nameTd=e.target.closest('tbody tr[data-id] td:first-child');
-  if(nameTd){e.preventDefault();const tr=nameTd.closest('tr[data-id]');if(tr)askLedger(tr.dataset.id)}
+  if(nameTd){e.preventDefault();const tr=nameTd.closest('tr[data-id]');if(tr)openLedger(tr.dataset.id)}
 });
-$('#cards').addEventListener('click',e=>{if(e.target.closest('.sxb'))return;const c=e.target.closest('.card');if(c)askClientDetail(c.dataset.id)});
-$('#cards').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card')){detail(e.target.dataset.id);return}const pn=(e.key==='Enter'||e.key===' ')&&e.target.closest('tr.pr[data-id] td.pn');if(pn){e.preventDefault();const tr=pn.closest('tr.pr[data-id]');if(tr)askClientDetail(tr.dataset.id)}});
-$('#addBtn').addEventListener('click',()=>ask('新しい利用者を追加しますか？','<p>利用者を追加する画面を開きます。</p>','開く',()=>form('')));
+$('#cards').addEventListener('click',e=>{if(e.target.closest('.sxb'))return;const c=e.target.closest('.card');if(c)detail(c.dataset.id)});
+$('#cards').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card')){detail(e.target.dataset.id);return}const pn=(e.key==='Enter'||e.key===' ')&&e.target.closest('tr.pr[data-id] td.pn');if(pn){e.preventDefault();const tr=pn.closest('tr.pr[data-id]');if(tr)detail(tr.dataset.id)}});
+$('#addBtn').addEventListener('click',()=>form(''));
 $('#q').addEventListener('input',()=>renderPeople(calc()));
 function swipeFY(el,sc){let x0=null,y0=0,t0=0,atL=true,atR=true;
   el.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();if(sc){atL=sc.scrollLeft<=2;atR=sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-2}},{passive:true});

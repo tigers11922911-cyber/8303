@@ -923,6 +923,34 @@ crep(".late{color:#b42318}.now{color:#b45309}", ".late{color:var(--bad)}.now{col
 crep("color:#fff;background:#8a958f}.ck-ok .ckmark{background:var(--accent)}", "color:#fff;background:#66726c}.ck-ok .ckmark{background:var(--accent);color:var(--accent-ink)}")
 crep(".btn.danger{color:#b42318;", ".btn.danger{color:var(--bad);")
 crep(".note.warn{color:#9a4b07}", ".note.warn{color:light-dark(#9a4b07,#fbbf24)}")
+# ---------------------------------------------------------------- v6：画面を開くだけの確認をなくす・二度押しで誤って動かないようにする
+# 詳細・台帳・内訳・利用者の追加は、押すとすぐ開く（開くだけでデータは変わらない）。保存・変更・削除・読み込みの前の確認は残す
+rep("""// 利用者の詳細確認ダイアログを開く共通ヘルパー
+function askClientDetail(id){const p=S.clients.find(x=>x.id===id);ask('詳細を開きますか？',`<p>「${esc(p?dname(p):'')}」の詳細（予定・金額）を開きます。</p>`,'開く',()=>detail(id))}
+""", "")
+rep("をクリックした時だけ詳細確認を開く", "をクリックした時だけ詳細を開く")
+rep("askClientDetail(", "detail(", 3)
+rep("function askLedger(id){const c=S.clients.find(x=>x.id===id);if(!c)return;ask('台帳へ移りますか？',`<p>「${esc(dname(c))}」の台帳（編集画面）を開きます。</p>`,'移る',()=>form(id))}", "function openLedger(id){if(S.clients.some(x=>x.id===id))form(id)}")
+rep("askLedger(", "openLedger(", 4)
+rep("const askBk=v=>ask('内訳に進みますか？',`<p>${v==='all'?fyl(S.settings.fy)+'全体':lab(+v)}の金額の内訳を開きます。</p>`,'進む',()=>breakdown(v));\n", "")
+rep("askBk(", "breakdown(", 2)
+rep("$('#addBtn').addEventListener('click',()=>ask('新しい利用者を追加しますか？','<p>利用者を追加する画面を開きます。</p>','開く',()=>form('')));", "$('#addBtn').addEventListener('click',()=>form(''));")
+# 二度押しの2回目を無視する。画面が開く・閉じる・切り替わると、同じ場所に別のボタンや「外側（押すと閉じる）」が来るため
+# （これまでは「保存」を二度押しすると画面がすぐ閉じ、年間予定表のマスの二度押しで予定が変わることがあった）。同じボタンの連打（戻る・＋−）はそのまま効く
+# 台帳・年間予定表・棒グラフの文字をなぞって選んだとき（受給者証番号のコピーなど）も、押したことにしない
+rep("$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')leave(closeSheet)});\n", """// 二度押しの2回目を無視する：画面が切り替わった直後（0.5秒以内）に、ほぼ同じ場所で、さっきと別の物を押したとき
+{let at=-1e9,px=0,py=0,last=null,sel='';const picked=()=>{const g=getSelection();return g&&!g.isCollapsed?String(g):''},mark=()=>{at=performance.now()},ob=new MutationObserver(mark);
+for(const q of ['#ov','#cf'])ob.observe($(q),{attributes:true,attributeFilter:['hidden']});
+for(const q of ['#sheet','#dlg'])ob.observe($(q),{childList:true});
+addEventListener('hashchange',mark);
+const what=e=>e.target.closest('button,a,summary,label,input,select,textarea,[role=button],td')||e.target;
+for(const t of ['mousedown','click'])document.addEventListener(t,e=>{if(!e.isTrusted||!e.target.closest)return;
+  if(Math.min(e.timeStamp||Infinity,performance.now())-at<500&&Math.abs(e.clientX-px)<40&&Math.abs(e.clientY-py)<40&&what(e)!==last){e.preventDefault();e.stopPropagation();return}
+  if(t==='mousedown'){sel=picked();return}
+  if(e.target.closest('#cards,#calT,#bars')){const g=picked();if(g&&g!==sel){e.stopPropagation();return}} // 文字をなぞって選んだだけ
+  px=e.clientX;py=e.clientY;last=what(e)},true)}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')leave(closeSheet)});
+""")
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]
