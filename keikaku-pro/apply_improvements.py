@@ -682,6 +682,74 @@ addEventListener('popstate',()=>{const st=history.state||{},prev=navCur;
   tb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg><small>上へ</small>';
   tb.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(tb)}
 function route(){const v=(location.hash||'#home').slice(1);""")
+# ---------------------------------------------------------------- v3：見やすさの改善（進捗の個別加算は選んだものだけ・受入試算は頻度を切替・配色は設定へ）
+rep("let wkM=T,wkFlt='all',wkStaff='all';", "let wkM=T,wkFlt='all',wkStaff='all';\nconst wkAddsOpen=new Set();   // 個別加算の一覧を開いている利用者（再描画しても開いたまま）")
+rep(r"""      <div class="addsWrap">
+        <span class="albl">""", r"""      <div class="addsWrap${wkAddsOpen.has(c.id)?' open':''}">
+        <span class="albl">""")
+rep(r"""      </div>
+      <div class="wkMemo">""", r"""        <button type="button" class="addsTog" data-wadds-tog="${esc(c.id)}" aria-expanded="${wkAddsOpen.has(c.id)}">${wkAddsOpen.has(c.id)?'閉じる ▴':availAdds.some(a=>curAdds.includes(a.id))?`選んだ加算 ${availAdds.filter(a=>curAdds.includes(a.id)).length}件 ・ 変更 ▾`:`＋ 個別加算を選ぶ（${availAdds.length}種類） ▾`}</button>
+      </div>
+      <div class="wkMemo">""")
+rep("$('#wkList').addEventListener('change',e=>{", r"""$('#wkList').addEventListener('click',e=>{const t=e.target.closest('[data-wadds-tog]');if(!t)return;
+  const id=t.dataset.waddsTog;if(wkAddsOpen.has(id))wkAddsOpen.delete(id);else wkAddsOpen.add(id);renderWork()});
+$('#wkList').addEventListener('change',e=>{""")
+rep('  <div class="capGrid" id="advCap"></div>', r"""  <div class="seg capTabs" id="capTabs" role="tablist" aria-label="モニタリング頻度の切替">
+    <button type="button" role="tab" data-capt="3" class="on">3か月ごと</button>
+    <button type="button" role="tab" data-capt="6">6か月ごと</button>
+    <button type="button" role="tab" data-capt="12">年1回</button>
+    <button type="button" role="tab" data-capt="all">全合計</button>
+  </div>
+  <div class="capGrid" id="advCap"></div>""")
+rep(r'''    <div class="capCard" style="--cc:${x.c}">''', r'''    <div class="capCard" data-fq="${x.fqN}" style="--cc:${x.c}">''')
+rep(r'''    <div class="capCard totCard${hasAnyOver?' hasOver':''}" style=''', r'''    <div class="capCard totCard${hasAnyOver?' hasOver':''}" data-fq="all" style=''')
+rep("function renderAdvice(R){\n  lastR=R;", r"""// 受入試算：頻度（3か月・6か月・年1回・全合計）を1つずつ見る。選んだ頻度は画面を開いている間ずっと残る
+let capTabSel='3';
+function capTabApply(){document.querySelectorAll('#capTabs [data-capt]').forEach(b=>{const on=b.dataset.capt===capTabSel;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});
+  document.querySelectorAll('#advCap .capCard').forEach(el=>{el.hidden=el.dataset.fq!==capTabSel})}
+function renderAdvice(R){
+  lastR=R;""")
+rep("  if(prevSc.length)document.querySelectorAll('#advCap .csScroll').forEach((el,i)=>{if(prevSc[i])el.scrollLeft=prevSc[i]});", "  capTabApply();\n  if(prevSc.length)document.querySelectorAll('#advCap .csScroll').forEach((el,i)=>{if(prevSc[i])el.scrollLeft=prevSc[i]});")
+rep("$('#advCap').addEventListener('click',e=>{", r"""document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#capTabs [data-capt]');if(b){capTabSel=b.dataset.capt;capTabApply()}});
+$('#advCap').addEventListener('click',e=>{""")
+rep("""    <div class="palGrp" role="group" aria-label="カラーテーマ">
+      <button type="button" class="palDot" data-pal="ocean" title="オーシャンブルー"></button>
+      <button type="button" class="palDot" data-pal="emerald" title="エメラルドグリーン"></button>
+      <button type="button" class="palDot" data-pal="sakura" title="サクラコーラル"></button>
+      <button type="button" class="palDot" data-pal="mocha" title="カフェモカ（薄茶）"></button>
+    </div>
+""", "")
+rep('<section class="view" id="v-settings" hidden>', r"""<section class="view" id="v-settings" hidden>
+  <div class="palSet">
+    <div class="palSetT"><b>🎨 画面の配色</b><small>この端末の画面の色を変えられます（この端末に記憶されます）</small></div>
+    <div class="palGrp palOpts" role="group" aria-label="カラーテーマ">
+      <button type="button" class="palDot palOpt" data-pal="ocean"><i></i><span>オーシャンブルー</span></button>
+      <button type="button" class="palDot palOpt" data-pal="emerald"><i></i><span>エメラルドグリーン</span></button>
+      <button type="button" class="palDot palOpt" data-pal="sakura"><i></i><span>サクラコーラル</span></button>
+      <button type="button" class="palDot palOpt" data-pal="mocha"><i></i><span>カフェモカ（薄茶）</span></button>
+    </div>
+  </div>""")
+rep("#swp,#v-home>.sec,#v-home>.note{max-width:none}\n", "#swp,#v-home>.sec,#v-home>.note{max-width:none}\n" + r"""/* 見やすさ（v3）：個別加算は選んだものだけ・頻度は1つずつ・配色は設定の中 */
+.addsWrap:not(.open) .addChip:not(.on){display:none}
+.addsTog{margin-left:auto;border:1.5px dashed color-mix(in srgb,var(--pri) 55%,transparent);background:var(--priSoft);color:var(--pri);border-radius:99px;padding:5px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.addsTog:hover,.addsWrap.open .addsTog{border-style:solid}
+.capCard[hidden]{display:none!important}
+.capTabs{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 12px}
+.capTabs button{font-size:13.5px}
+@media(max-width:600px){.capTabs button{font-size:12.5px;padding:0 4px}}
+.palSet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--sh)}
+.palSetT{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+.palSetT b{font-size:15px}
+.palSetT small{color:var(--sub);font-size:12px}
+.palOpts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;background:none;border:0;padding:0;border-radius:0}
+.palDot.palOpt{width:100%;height:auto;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px 8px 9px;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:13.5px;font-weight:800;box-shadow:var(--sh);cursor:pointer}
+.palDot.palOpt i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgb(255 255 255/.5)}
+.palDot.palOpt[data-pal=ocean] i{background:linear-gradient(135deg,#1d63dc,#0ea5e9)}
+.palDot.palOpt[data-pal=emerald] i{background:linear-gradient(135deg,#059669,#14b8a6)}
+.palDot.palOpt[data-pal=sakura] i{background:linear-gradient(135deg,#db2777,#8b5cf6)}
+.palDot.palOpt[data-pal=mocha] i{background:linear-gradient(135deg,#7c5130,#c5894f)}
+.palDot.palOpt.on{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent);transform:none}
+""")
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]

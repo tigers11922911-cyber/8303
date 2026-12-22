@@ -182,12 +182,6 @@ main{max-width:1600px;margin:0 auto;padding:18px max(3.5vw,14px) 28px}
 <header class="top">
   <div class="brand"><button type="button" class="navBack" id="navBackBtn" disabled title="前の画面はありません" aria-label="戻る：前の画面はありません"><span class="nbI" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg></span><span class="nbT">戻る<small class="nbTo"></small></span></button><span class="logo" aria-hidden="true">✦</span><div class="btxt"><h1>計画相談 管理 <span class="pro">PRO</span></h1><span class="bsub" id="bizSub">特定相談支援・障害児相談支援 業務＆経営管理</span></div></div>
   <div class="fy">
-    <div class="palGrp" role="group" aria-label="カラーテーマ">
-      <button type="button" class="palDot" data-pal="ocean" title="オーシャンブルー"></button>
-      <button type="button" class="palDot" data-pal="emerald" title="エメラルドグリーン"></button>
-      <button type="button" class="palDot" data-pal="sakura" title="サクラコーラル"></button>
-      <button type="button" class="palDot" data-pal="mocha" title="カフェモカ（薄茶）"></button>
-    </div>
     <button type="button" class="lawBtn prtBtn" id="prtBtn" title="現在の画面をA4印刷・PDF保存">🖨<span> 印刷/PDF</span></button>
     <button type="button" class="lawBtn" id="lawBtn" title="関係法令・報酬早見表（令和6年度改定・令和8年度臨時改定）">⚖<span> 法令早見</span></button>
     <label for="fySel">年度</label><select id="fySel"></select>
@@ -1009,6 +1003,26 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
 .ahPL th{white-space:nowrap}
 .txRow span{flex:0 0 auto;white-space:nowrap}
 #swp,#v-home>.sec,#v-home>.note{max-width:none}
+/* 見やすさ（v3）：個別加算は選んだものだけ・頻度は1つずつ・配色は設定の中 */
+.addsWrap:not(.open) .addChip:not(.on){display:none}
+.addsTog{margin-left:auto;border:1.5px dashed color-mix(in srgb,var(--pri) 55%,transparent);background:var(--priSoft);color:var(--pri);border-radius:99px;padding:5px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.addsTog:hover,.addsWrap.open .addsTog{border-style:solid}
+.capCard[hidden]{display:none!important}
+.capTabs{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 12px}
+.capTabs button{font-size:13.5px}
+@media(max-width:600px){.capTabs button{font-size:12.5px;padding:0 4px}}
+.palSet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--sh)}
+.palSetT{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+.palSetT b{font-size:15px}
+.palSetT small{color:var(--sub);font-size:12px}
+.palOpts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;background:none;border:0;padding:0;border-radius:0}
+.palDot.palOpt{width:100%;height:auto;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px 8px 9px;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:13.5px;font-weight:800;box-shadow:var(--sh);cursor:pointer}
+.palDot.palOpt i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgb(255 255 255/.5)}
+.palDot.palOpt[data-pal=ocean] i{background:linear-gradient(135deg,#1d63dc,#0ea5e9)}
+.palDot.palOpt[data-pal=emerald] i{background:linear-gradient(135deg,#059669,#14b8a6)}
+.palDot.palOpt[data-pal=sakura] i{background:linear-gradient(135deg,#db2777,#8b5cf6)}
+.palDot.palOpt[data-pal=mocha] i{background:linear-gradient(135deg,#7c5130,#c5894f)}
+.palDot.palOpt.on{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent);transform:none}
 #bars .tWrap{grid-template-columns:minmax(0,1fr)}
 @media(max-width:440px){#bars .bar{grid-template-columns:2.3rem minmax(4.9rem,1.3fr) repeat(3,minmax(1.6rem,1fr)) minmax(2rem,1.1fr) repeat(2,minmax(1.4rem,1fr)) minmax(2rem,1.1fr);column-gap:2px;padding:6px 3px;font-size:12.5px}}
 .advHeroBot>.ahTx>div,.advHeroBot>#advHeroGauge,.advHeroBot>.advHeroSum{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgb(0 0 0/.08);border-radius:14px}
@@ -1070,6 +1084,12 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
   <div id="advHero"></div>
   <p class="txJump"><button type="button" class="btn sm" data-txjump="1">💴 税金・社会保険の支払い（どこに・いつ・いくら）へ</button></p>
   <div class="capSecHd"><h2 class="sec" style="margin:0">モニタリング頻度別：何月にあと何人 受入れできる？</h2><button type="button" class="csSimRst" id="capSimReset" hidden>↺ 試算リセット</button></div>
+  <div class="seg capTabs" id="capTabs" role="tablist" aria-label="モニタリング頻度の切替">
+    <button type="button" role="tab" data-capt="3" class="on">3か月ごと</button>
+    <button type="button" role="tab" data-capt="6">6か月ごと</button>
+    <button type="button" role="tab" data-capt="12">年1回</button>
+    <button type="button" role="tab" data-capt="all">全合計</button>
+  </div>
   <div class="capGrid" id="advCap"></div>
   <h2 class="sec" id="txSec">💴 どこに・いつ・いくら払うか（会社の税金・社会保険）</h2>
   <div id="txBox"></div>
@@ -1151,6 +1171,15 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
 textarea{min-height:110px;font-size:13px}
 </style>
 <section class="view" id="v-settings" hidden>
+  <div class="palSet">
+    <div class="palSetT"><b>🎨 画面の配色</b><small>この端末の画面の色を変えられます（この端末に記憶されます）</small></div>
+    <div class="palGrp palOpts" role="group" aria-label="カラーテーマ">
+      <button type="button" class="palDot palOpt" data-pal="ocean"><i></i><span>オーシャンブルー</span></button>
+      <button type="button" class="palDot palOpt" data-pal="emerald"><i></i><span>エメラルドグリーン</span></button>
+      <button type="button" class="palDot palOpt" data-pal="sakura"><i></i><span>サクラコーラル</span></button>
+      <button type="button" class="palDot palOpt" data-pal="mocha"><i></i><span>カフェモカ（薄茶）</span></button>
+    </div>
+  </div>
   <h2 class="sec" style="margin-top:0">事業所体制・地域区分・体制加算（令和6年度報酬改定）</h2>
   <div class="form" id="setBiz"></div>
   <h2 class="sec">運営基準・減算リスク自己点検（令和6・7年度義務化）</h2>
@@ -1623,6 +1652,7 @@ function renderOps(R){
 }
 // 新設：月次進捗・個別加算ワークフロー画面
 let wkM=T,wkFlt='all',wkStaff='all';
+const wkAddsOpen=new Set();   // 個別加算の一覧を開いている利用者（再描画しても開いたまま）
 function wkLowSet(M){
   const staff=Math.max(+S.settings.staff||1,0.5);
   let sum=0;for(let k=1;k<=6;k++)sum+=S.clients.filter(c=>mark(c,M-k)).length;
@@ -1721,9 +1751,10 @@ function renderWork(){
         const cls=isCur?' on':(reached?' p':'');
         return`<button type="button" class="stp${cls}" data-wst="${s.st}" data-wjump="${s.tab}"${s.wym?` data-wym="${s.wym}"`:''} title="${esc(s.tip)}（左の丸で進捗のみ切替）"><span class="stpChk" data-wst-only="${s.st}" title="進捗のみ切替（画面移動しない）">${reached?'✓':''}</span><span class="stpLbl">${s.lbl}</span></button>`;
       }).join('')}</div>
-      <div class="addsWrap">
+      <div class="addsWrap${wkAddsOpen.has(c.id)?' open':''}">
         <span class="albl">個別加算：</span>
         ${availAdds.map(a=>{const on=curAdds.includes(a.id),uv=addUnitVal(a,k),n=on?addCnt(p,a):0;return`<button type="button" class="addChip${on?' on':''}" data-wadd="${a.id}" aria-pressed="${on}" title="${esc(a.tip+(a.max>1?'（押すたびに回数が増え、'+a.max+'回の次で解除）':''))}">${on?'✓ ':''}${esc(a.name)} +${uv}${a.max>1&&on?'×'+n:''}</button>`}).join('')}
+        <button type="button" class="addsTog" data-wadds-tog="${esc(c.id)}" aria-expanded="${wkAddsOpen.has(c.id)}">${wkAddsOpen.has(c.id)?'閉じる ▴':availAdds.some(a=>curAdds.includes(a.id))?`選んだ加算 ${availAdds.filter(a=>curAdds.includes(a.id)).length}件 ・ 変更 ▾`:`＋ 個別加算を選ぶ（${availAdds.length}種類） ▾`}</button>
       </div>
       <div class="wkMemo"><input type="text" placeholder="面談日・担当者会議日・引継ぎメモなど" value="${esc(p.memo||'')}" data-wmemo="${esc(c.id)}"></div>
       <div class="wkFrmRow">${frmBtns}</div>
@@ -2185,7 +2216,7 @@ function renderAdviceTop(R){
         <div class="moN"><span>現在 <b>${fBase[a.i]}件</b></span><span>計画 <b class="${fAdd[a.i]>0?'chg':''}">${fAdd[a.i]}件</b></span></div>
         <div class="moS"><div>${kb('者')}${stepOne('a','障害者',a)}</div><div>${kb('児')}${stepOne('c','障害児',a)}</div></div></div>`}).join('')}</div>`;
     return`
-    <div class="capCard" style="--cc:${x.c}">
+    <div class="capCard" data-fq="${x.fqN}" style="--cc:${x.c}">
       <div class="capHd">
         <div class="capHdL">
           <span class="ctit" title="${x.tag}">${x.tit}</span>
@@ -2232,7 +2263,7 @@ function renderAdviceTop(R){
     const totYenPill=`<span class="cyen${SS.addRev?' on':''}" title="全頻度＋更新・新規の年間見込報酬合計：現在 ${yen(R.total)} → 計画 ${yen(planRevTotal)}">${SS.addRev?`${yen(R.total)}→${yen(planRevTotal)}`:`合計 ${yen(R.total)}`}</span>`;
     const yearCurSum=mStats.reduce((a,s)=>a+s.curM,0),yearPlanSum=mStats.reduce((a,s)=>a+s.totM,0);
     return`
-    <div class="capCard totCard${hasAnyOver?' hasOver':''}" style="--cc:${hasAnyOver?'var(--warn)':'var(--pri)'}">
+    <div class="capCard totCard${hasAnyOver?' hasOver':''}" data-fq="all" style="--cc:${hasAnyOver?'var(--warn)':'var(--pri)'}">
       <div class="capHd">
         <div class="capHdL">
           <span class="ctit" title="全モニタリング頻度＋更新・新規を含めた月別総件数（年間：現在 ${yearCurSum}件 → 計画 ${yearPlanSum}件）">全合計一覧</span>
@@ -2266,8 +2297,13 @@ function renderAdviceTop(R){
         </div>
       </div>
     </div>`})();
+  capTabApply();
   if(prevSc.length)document.querySelectorAll('#advCap .csScroll').forEach((el,i)=>{if(prevSc[i])el.scrollLeft=prevSc[i]});
 }
+// 受入試算：頻度（3か月・6か月・年1回・全合計）を1つずつ見る。選んだ頻度は画面を開いている間ずっと残る
+let capTabSel='3';
+function capTabApply(){document.querySelectorAll('#capTabs [data-capt]').forEach(b=>{const on=b.dataset.capt===capTabSel;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});
+  document.querySelectorAll('#advCap .capCard').forEach(el=>{el.hidden=el.dataset.fq!==capTabSel})}
 function renderAdvice(R){
   lastR=R;
   const st=S.settings,staff=Math.max(+st.staff||1,0.5),tier=TIERS[st.tier]||TIERS.std;
@@ -3120,6 +3156,7 @@ $('#advHero').addEventListener('input',e=>{
 function simCycleCnt(fq,kd,i){let n=0;const a=sim.months[fq][kd]||[];for(let j=0;j<12;j++)if(((i-j)%fq+fq)%fq===0)n+=a[j]||0;return n}
 function simCycleFrom(fq,kd,i){const a=sim.months[fq][kd]||[];for(let k=1;k<=12;k++){const j=((i-k)%12+12)%12;if(((i-j)%fq+fq)%fq===0&&(a[j]||0)>0)return j}return -1}
 $('#capSimReset').addEventListener('click',resetSim);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#capTabs [data-capt]');if(b){capTabSel=b.dataset.capt;capTabApply()}});
 $('#advCap').addEventListener('click',e=>{
   const sm=e.target.closest('button[data-smf]');
   if(sm){
@@ -3235,6 +3272,8 @@ $('#wkList').addEventListener('click',e=>{
     commit();return;
   }
 });
+$('#wkList').addEventListener('click',e=>{const t=e.target.closest('[data-wadds-tog]');if(!t)return;
+  const id=t.dataset.waddsTog;if(wkAddsOpen.has(id))wkAddsOpen.delete(id);else wkAddsOpen.add(id);renderWork()});
 $('#wkList').addEventListener('change',e=>{
   const cid=e.target.dataset.wmemo;if(!cid)return;
   const p=ensureProg(wkM,cid);p.memo=e.target.value.trim();save();toast('メモを保存しました');
