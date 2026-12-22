@@ -16,12 +16,12 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# 「まとめる」と「公開する」を別の段階に分ける（GitHub の推奨の形）。
+# 1つの段階で続けて行うと、送ったファイルが GitHub 側の一覧に載る前に公開が始まり、「0件」で失敗することがある。
+# 分けておくと、失敗したとき「公開する」だけをやり直せる。
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: ファイルを取り出す
         uses: actions/checkout@v5
@@ -29,6 +29,14 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: GitHub Pages に公開する
         id: deployment
         uses: actions/deploy-pages@v4
