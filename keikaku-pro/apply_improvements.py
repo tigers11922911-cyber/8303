@@ -5,6 +5,7 @@
 import base64
 import gzip
 import json
+import re
 import sys
 
 src, dst = sys.argv[1], sys.argv[2]
@@ -750,6 +751,178 @@ rep("#swp,#v-home>.sec,#v-home>.note{max-width:none}\n", "#swp,#v-home>.sec,#v-h
 .palDot.palOpt[data-pal=mocha] i{background:linear-gradient(135deg,#7c5130,#c5894f)}
 .palDot.palOpt.on{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent);transform:none}
 """)
+# ---------------------------------------------------------------- v4：最初の画面を広く・進捗のカードを低く・文字を切らない
+# 説明文は短く（スマホでは出さない）。CSVのボタンは、出す表のそばへ移す
+rep("<b>ダッシュボード</b>：年間の売上見込み・今月の予定・制度移行アラートをひと目で確認できます。月の行を押すと詳細な計算内訳が開きます。", "<b>ダッシュボード</b>：売上見込みと今月の予定をまとめた画面です。月の行を押すと計算の内訳が開きます。")
+rep("<b>月次進捗・個別加算チェック</b>：面談〜書類作成〜同意交付〜請求OKまでの進捗と、当月の個別加算（担当者会議・医療教育連携・集中支援等）をワンタップで記録し、売上見込みに即時反映します。", "<b>月次進捗</b>：利用者ごとの進捗と個別加算を記録します。加算は入力するとすぐ売上見込みに反映されます。")
+rep('<button type="button" class="btn sm pri" data-nav="work">✅ 今月の進捗・加算を入力</button><button type="button" class="btn sm" id="csvSumBtn">📥 月別売上CSV</button></div>', '<button type="button" class="btn sm pri" data-nav="work">✅ 今月の進捗・加算を入力</button></div>')
+rep('<h2 class="sec">月別の売上見込みと件数（年度）</h2>', '<div class="secRow"><h2 class="sec">月別の売上見込みと件数（年度）</h2><button type="button" class="btn sm" id="csvSumBtn">📥 月別売上CSV</button></div>')
+rep('\n    <div class="pgA"><button type="button" class="btn sm" id="wkNowBtn">今月へ戻る</button><button type="button" class="btn sm" id="wkCsvBtn">📥 当月実績CSV</button></div>', '')
+# 「今月へ戻る」は、ほかの月を見ているときだけ月の横に出す
+rep('<b id="wkMonthLab"></b><button type="button" class="btn" data-wkm="1">', '<span class="wkMid"><b id="wkMonthLab"></b><button type="button" class="btn" id="wkNowBtn" hidden>今月へ<span class="adL">戻る</span></button></span><button type="button" class="btn" data-wkm="1">')
+rep("if(labEl){labEl.textContent=labL(wkM)+(wkM===T?'（今月）':'');labEl.classList.toggle('cur',wkM===T)}", "if(labEl){labEl.innerHTML=labL(wkM).replace(/（\\d+）$/,'<i class=\"wkY\">$&</i>')+(wkM===T?'（今月）':'');labEl.classList.toggle('cur',wkM===T);$('#wkNowBtn').hidden=wkM===T}")
+rep("""'🎉 全件請求OK！':`残り ${allItems.length-doneCnt} 件`}</span>
+    </div>""", """'🎉 全件請求OK！':`残り ${allItems.length-doneCnt} 件`}</span><button type="button" class="btn sm" id="wkCsvBtn">📥 当月実績CSV</button></div>
+    </div>""")
+rep("""      <span class="pillB ${doneCnt===allItems.length&&allItems.length?'n':'m'}">""", """      <div class="wkTopR"><span class="pillB ${doneCnt===allItems.length&&allItems.length?'n':'m'}">""")
+rep("$('#wkCsvBtn').addEventListener('click',()=>{\n", "$('#wkTop').addEventListener('click',e=>{if(!e.target.closest('#wkCsvBtn'))return;\n")
+rep("＋ 予定外の利用者（集中支援・入院連携等）を追加…</option>", "＋ 予定外の利用者を追加（集中支援など）</option>")
+# 上のメニュー：よくあるノートPCの幅（1024〜1439px）で2段に折れていたのを1段にする（せまい幅では絵文字を隠す）
+for _v, _ic in [("home", "📊"), ("work", "✅"), ("people", "👥"), ("calendar", "📅"), ("forms", "📝"), ("advice", "💡"), ("settings", "⚙️")]:
+    rep(f'  <a href="#{_v}" data-v="{_v}">{_ic} ', f'  <a href="#{_v}" data-v="{_v}"><i class="nvI">{_ic}</i>')
+rep("pill.textContent=`● 未保存変更（前回 ${fmtDTShort(m.lastAt)}）`;", "pill.innerHTML=`● 未保存変更<span class=\"bkW\">（前回 ${esc(fmtDTShort(m.lastAt))}）</span>`;")
+rep("pill.textContent=`✓ 保存済 ${fmtDTShort(m.lastAt)}`;", "pill.innerHTML=`✓ 保存済 <span>${esc(fmtDTShort(m.lastAt))}</span>`;")
+# 手順ボタンの文字は「・」のところでだけ折り返す
+rep('<span class="stpLbl">${s.lbl}</span>', '<span class="stpLbl"><i>${s.lbl.replace(" ","&nbsp;").replace("・","・</i><wbr><i>")}</i></span>')
+# 進捗のカード：加算を選んでいないときは、書類ボタン・メモ・加算を1行に並べる
+rep("""    return`<div class="wkCard ${kCls}${p.st>=4?' done':''}" data-wcid=""", """    const adx=wkAddsOpen.has(c.id)||availAdds.some(a=>curAdds.includes(a.id));   // 加算の一覧を開いている、または選んだ加算がある
+    return`<div class="wkCard ${kCls}${p.st>=4?' done':''}${adx?' adx':''}" data-wcid=""")
+rep("`＋ 個別加算を選ぶ（${availAdds.length}種類） ▾`", "`＋ <span class=\"adL\">個別</span>加算を選ぶ（${availAdds.length}<span class=\"adL\">種類</span>） ▾`")
+rep(".palDot.palOpt.on{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent);transform:none}\n", ".palDot.palOpt.on{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent);transform:none}\n" + r"""/* v4：最初の画面を広く・進捗のカードを低く・文字を切らない */
+.pageGuide .pgT>span{flex:none}
+.secRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 12px;scroll-margin-top:110px}
+.secRow .sec{margin:0;min-width:0}.secRow .btn{flex:none}
+.wkMid{display:flex;align-items:center;gap:8px;min-width:0}.wkY{font-style:normal}
+.wkTopR{display:flex;align-items:center;gap:10px;flex:none}
+.wkCard{display:flex;flex-wrap:wrap;align-items:center;gap:9px 10px}
+.wkCard>.wkHd,.wkCard>.steps{flex:1 1 100%;margin:0;min-width:0}
+.wkAmt{display:flex;align-items:baseline;justify-content:flex-end;gap:8px}.wkAmt small{order:-1}
+.wkCard>.wkFrmRow{order:3;flex:0 1 auto;margin:0;padding:0;border:0}
+.wkCard>.wkMemo{order:4;flex:1 1 170px;margin:0;min-width:0}
+.wkCard>.addsWrap{order:5;padding:0;border:0}
+.wkCard:not(.adx)>.addsWrap .albl{display:none}
+.wkCard.adx>.addsWrap{order:2;flex:1 1 100%;padding-top:9px;border-top:1px dashed var(--line)}
+.stpLbl{white-space:normal;overflow:visible;text-align:left}.stpLbl i{font-style:normal;white-space:nowrap}
+.moC .moH b{font-size:15px;letter-spacing:-.06em}
+.palSet{max-width:1280px;margin-inline:auto}
+.txLine small.txF.wrap{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;overflow-x:visible}
+.txLine small.txF:not(.wrap) wbr{display:none}
+@media(min-width:641px){#cityFlt{flex:0 1 138px;width:138px}#nameFlt{flex:0 1 124px;width:124px}}
+@media(max-width:859px){.addsTog .adL{display:none}}
+@media(max-width:640px){
+  .pageGuide:not(.pplBar){display:none}
+  .adL{display:none}
+  .secRow{margin:20px 0 10px}.secRow .sec{font-size:16px}.secRow .btn.sm{min-height:36px;padding:3px 10px;font-size:12.5px}
+  .grp{gap:6px;padding:8px 10px}.grp h2{font-size:clamp(13px,3.7vw,16px)}.grp span{font-size:clamp(12px,3.3vw,14px)}
+  #wkMonthBar{gap:5px}#wkMonthBar b{padding-inline:10px}.wkMid{gap:5px}
+  .wkTop{padding:12px 14px;margin-bottom:10px}
+  .wkTopHd{flex-wrap:nowrap;align-items:flex-start;gap:8px;margin-bottom:9px}
+  .wkStats{flex:1 1 0;min-width:0;flex-flow:column nowrap;gap:3px}.wkStats .wsBig{font-size:19px}.wkStats .wsSub{font-size:13px}
+  .wkTopR{flex-direction:column;align-items:flex-end;gap:6px}.wkTopR .btn.sm{min-height:34px;padding:3px 9px;font-size:12px}
+  .wkProg{height:9px}.wkBar{margin-bottom:10px}.wkBar select{flex:1 1 100%;min-width:0}
+  .wkCard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 6px;padding:12px}
+  .wkCard>.wkHd,.wkCard>.wkMemo,.wkCard>.wkFrmRow,.wkCard>.addsWrap{grid-column:1/-1}
+  .wkCard>.steps{display:contents}
+  .wkCard:not(.adx)>.addsWrap{order:0}.wkCard.k-u:not(.adx)>.addsWrap,.wkCard.k-n:not(.adx)>.addsWrap{grid-column:auto}
+  .wkCard.adx>.steps:not(.cols4)>.stp:last-child{grid-column:1/-1}
+  .wkCard:not(.adx)>.addsWrap .addsTog{width:100%;min-height:40px;border-radius:10px;padding:4px 6px}
+  .wkHd{justify-content:flex-start;gap:5px 7px}.wkWho{display:contents}
+  .wkWho .wmeta{flex:1 1 calc(100% - 150px);min-width:0}.wkAmt{flex:none;margin-left:auto}
+  .palSet{padding:11px 12px}.palSetT{margin-bottom:8px}.palOpts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .palDot.palOpt{font-size:clamp(11px,3.2vw,12.5px);padding:7px 8px 7px 7px;gap:7px}.palDot.palOpt i{width:18px;height:18px}
+}
+.topNav .nvI{font-style:normal}
+@media(max-width:1639px){.bkPill .bkW{display:none}}
+@media(min-width:860px) and (max-width:1439px){.topNav{gap:6px 2px}.topNav>a{padding-inline:9px;gap:4px}.bkGrp{gap:5px;flex-wrap:nowrap}.bkBtns{gap:5px}.bkBtn{padding-inline:10px}}
+@media(min-width:860px) and (max-width:1299px){.topNav .nvI{display:none}}
+@media(min-width:860px) and (max-width:1139px){.topNav>a{padding-inline:7px;font-size:12.5px;letter-spacing:0}.bkPill{padding-inline:8px;font-size:11.5px}.bkBtn{padding-inline:8px;font-size:12.5px;gap:3px}}
+@media(max-width:560px){.top .fy{justify-content:flex-start;gap:8px}.top .fy>select{flex:1 1 auto;order:-1}}
+@media(max-width:480px){.wkY{display:none}}
+@media(max-width:380px){#sb-city{padding-inline:8px 2px;letter-spacing:-.02em}}
+@media(max-width:640px){.toast.toast{white-space:normal;width:max-content;border-radius:18px;text-align:center;line-height:1.45;font-size:13.5px}}
+@media print{.secRow .btn,.wkTopR .btn,.wkBar,.wkFrmRow,.addsTog,.wkCard:not(.adx)>.addsWrap,.wkMid .btn{display:none!important}.wkCard{break-inside:avoid}}
+""")
+# ---------------------------------------------------------------- v5：文字をはっきり（背景とのコントラスト比 4.5 以上）
+# 同じ色を「文字」と「白い文字をのせる地」の両方に使っていたので分ける。文字用は名前の末尾に T（明るい画面では濃く、暗い画面では明るく）
+rep("  --pri:#1d63dc;\n  --pri2:#0284c7;\n", "  --pri:#1d63dc;\n  --pri2:#057bb9;\n  --priT:light-dark(#0e56ce,#80affe);\n")
+rep("  --pri:#059669;\n  --pri2:#0d9488;\n", "  --pri:#01855d;\n  --pri2:#078379;\n  --priT:light-dark(#026747,#45bb8c);\n")
+rep("  --pri:#db2777;\n  --pri2:#7c3aed;\n", "  --pri:#db2777;\n  --pri2:#7c3aed;\n  --priT:light-dark(#b2005c,#ff74a8);\n")
+rep("  --pri:light-dark(#8b5a2b,#d49b63);\n  --pri2:light-dark(#b0743d,#e2b27e);\n", "  --pri:light-dark(#8b5a2b,#9b6230);\n  --pri2:#a26730;\n  --priT:light-dark(#7d4d1f,#d49b63);\n")
+rep("  --mo:#0284c7;\n", "  --mo:#057bb9;\n  --moT:light-dark(#046498,#56b5f5);\n")
+rep("  --up:#e11d48;\n", "  --up:#e11d48;\n  --upT:light-dark(#bf0138,#ff8a92);\n")
+rep("  --nw:#059669;\n", "  --nw:#01855d;\n  --nwT:light-dark(#026747,#4ec494);\n")
+rep("  --ad:#d97706;\n", "  --ad:#b16002;\n  --adT:light-dark(#914d01,#f2984a);\n")
+rep("  --ch:#7c3aed;\n", "  --ch:#7c3aed;\n  --chT:light-dark(#752fe3,#b39bff);\n")
+rep("  --tk:#0d9488;\n  --ok:light-dark(#058c5f,#34d399);\n  --warn:light-dark(#dc2626,#f87171);\n", "  --tk:#078379;\n  --ok:light-dark(#026443,#34d399);\n  --warn:light-dark(#c10413,#fe7c6f);\n")
+head, _n = re.subn(r'(?<![-\w])color:var\(--(pri|mo|up|nw|ch)\)', r'color:var(--\1T)', head)
+assert _n > 60, _n
+rep("border-radius:50%;background:#fff;color:var(--priT)", "border-radius:50%;background:#fff;color:var(--pri)")   # 戻るボタンの矢印は、いつも白い丸の中
+# 白い文字をのせる地：色みはそのままで少し濃く
+for _old, _new, _c in [
+    ("#0f3d7a 0%,#1d63dc 55%,#0284c7 100%", "#0f3d7a 0%,#0f57cf 55%,#036397 100%", 1),
+    ("#064e3b 0%,#059669 55%,#0d9488 100%", "#064e3b 0%,#056b4a 55%,#046961 100%", 1),
+    ("#831843 0%,#db2777 52%,#7c3aed 100%", "#831843 0%,#cb096a 52%,#7732e6 100%", 1),
+    ("#4e331f 0%,#7c5130 55%,#a87549 100%", "#4e331f 0%,#6f4829 55%,#815124 100%", 1),
+    ("(135deg,#f59e0b,#f97316)", "(135deg,#c05504,#cb4a03)", 5), ("(135deg,#f59e0b,#ea580c)", "(135deg,#c05504,#cb4a03)", 1),
+    ("(135deg,#8b5cf6,#a855f7)", "(135deg,#7c3aed,#9333ea)", 2), ("(135deg,#8b5cf6,#9333ea)", "(135deg,#7c3aed,#9333ea)", 1),
+    ("(135deg,#0d9488,#14b8a6)", "(135deg,#0f766e,#058376)", 1), ("(135deg,#059669,#10b981)", "(135deg,#01855d,#08855c)", 2),
+    ("(135deg,#10b981,#059669)", "(135deg,#08855c,#01855d)", 1), ("(135deg,#059669,#0d9488)", "(135deg,#01855d,#078379)", 2),
+    ("(135deg,#0ea5e9,#0284c7)", "(135deg,#027cb2,#057bb9)", 1), ("(135deg,#f43f5e,#e11d48)", "(135deg,#df264e,#d0153f)", 1),
+    ("(135deg,#e11d48,#f43f5e)", "(135deg,#d0153f,#df264e)", 1), ("#059669 0%,#0d9488 55%,#0284c7 100%", "#056b4a 0%,#046961 55%,#036397 100%", 1),
+    ("#1d4ed8 0%,#4f46e5 55%,#7c3aed 100%", "#1d4ed8 0%,#4338ca 55%,#6d28d9 100%", 1), ("#d97706 0%,#ea580c 60%,#e11d48 100%", "#9a4f00 0%,#ad4108 60%,#be123c 100%", 1),
+    ("#be123c 0%,#e11d48 55%,#9333ea 100%", "#9f1239 0%,#be123c 55%,#7e22ce 100%", 1), ("(135deg,#0f766e,#1e293b)", "(135deg,#0b5f58,#1e293b)", 1),
+    (".txPay.pm{background:#14b8a6}", ".txPay.pm{background:#058376}", 1), (".txPay.py2{background:#d97706}", ".txPay.py2{background:#b16002}", 1),
+]:
+    rep(_old, _new, _c)
+# 直書きの文字色と、淡い箱（年末調整・確定申告の案内）：暗い画面でも読めるように
+for _old, _new in [
+    (".advHeroBot .ahTxH button{color:#0f766e}", ".advHeroBot .ahTxH button{color:light-dark(#0f766e,#5eead4)}"),
+    (".ahPL td.neg{color:#dc2626}.ahPL td.dv.up{color:#059669}.ahPL td.dv.dn{color:#dc2626}", ".ahPL td.neg,.ahPL td.dv.dn{color:var(--warn)}.ahPL td.dv.up{color:var(--nwT)}"),
+    (".moN b.chg{color:#b45309}.moN b.ovr{color:#dc2626}.moN b.wrn{color:#d97706}", ".moN b.chg,.moN b.wrn{color:var(--adT)}.moN b.ovr{color:var(--warn)}"),
+    (".csSt.inh .csStV{color:#a16207;", ".csSt.inh .csStV{color:light-dark(#7a4b00,#fbbf24);"),
+    (".advHeroBot .ahQw{margin:0;font-size:10.5px;font-weight:700;color:#b45309!important;", ".advHeroBot .ahQw{margin:0;font-size:10.5px;font-weight:700;color:var(--adT)!important;"),
+    (".txQuickW{margin:0;font-size:11.5px;color:#b45309;", ".txQuickW{margin:0;font-size:11.5px;color:var(--adT);"),
+    (".cal .simN{display:block;font-size:10.5px;font-weight:800;color:#ca8a04;", ".cal .simN{display:block;font-size:10.5px;font-weight:800;color:light-dark(#7a4b00,#fbbf24);"),
+    (".cal tr.calSimTot td small{display:block;font-size:10.5px;color:#a16207}", ".cal tr.calSimTot td small{display:block;font-size:10.5px;color:light-dark(#7a4b00,#fbbf24)}"),
+    (".txQuickH{margin:0;font-size:14px;font-weight:900;color:#0f766e}", ".txQuickH{margin:0;font-size:14px;font-weight:900;color:light-dark(#0f766e,#5eead4)}"),
+    (".txWarn{margin:0;font-size:12px;font-weight:700;color:#b45309}", ".txWarn{margin:0;font-size:12px;font-weight:700;color:var(--adT)}"),
+    (".txCardH small{display:block;font-size:11px;font-weight:800;color:var(--tc)}", ".txCardH small{display:block;font-size:11px;font-weight:800;color:light-dark(color-mix(in oklab,var(--tc) 76%,#000),color-mix(in oklab,var(--tc) 60%,#fff))}"),
+    (".txOk{background:#ecfdf5}.txOk b{color:#047857}.txNg{background:#fffbeb}.txNg>b{color:#92400e}", ".txOk{background:light-dark(#ecfdf5,#0c2f27)}.txOk b{color:light-dark(#047857,#6ee7b7)}.txNg{background:light-dark(#fffbeb,#33260c)}.txNg>b{color:light-dark(#92400e,#fcd34d)}"),
+    (':root[data-theme="dark"] .txOk,:root[data-theme="dark"] .txNg{color:#1f2937}\n', ""),
+    (".txWho.c{background:#ccfbf1;color:#115e59}.txWho.p{background:#dbeafe;color:#1e40af}:root[data-theme=\"dark\"] .txWho.c{color:#115e59!important}:root[data-theme=\"dark\"] .txWho.p{color:#1e40af!important}", ".txWho.c{background:light-dark(#ccfbf1,#134e4a);color:light-dark(#115e59,#99f6e4)}.txWho.p{background:light-dark(#dbeafe,#1e3a8a);color:light-dark(#1e40af,#dbeafe)}"),
+    (".txIc{font-size:30px;line-height:1}", ".txIc{font-size:30px;line-height:1;flex:none}"),
+    (".capHd .cbest{display:inline-flex;align-items:center;gap:2px;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--cc,var(--pri)) 16%,var(--card));color:var(--cc,var(--pri));", ".capHd .cbest{display:inline-flex;align-items:center;gap:2px;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--cc,var(--pri)) 16%,var(--card));color:light-dark(color-mix(in oklab,var(--cc,var(--pri)) 80%,#000),color-mix(in oklab,var(--cc,var(--pri)) 58%,#fff));"),
+    (".csCur span.cyc{color:var(--cc,var(--pri));", ".csCur span.cyc{color:light-dark(color-mix(in oklab,var(--cc,var(--pri)) 80%,#000),color-mix(in oklab,var(--cc,var(--pri)) 58%,#fff));"),
+    (".csMl span.nw{color:var(--hi)}", ".csMl span.nw{color:var(--adT)}"),
+    (".pt thead th.svcTop small{font-weight:600;margin-left:4px;opacity:.85", ".pt thead th.svcTop small{font-weight:600;margin-left:4px;opacity:1"),
+    (".csPillBtn small{font-size:8.5px;font-weight:700;opacity:.88", ".csPillBtn small{font-size:8.5px;font-weight:700;opacity:1"),
+    (".csPillBtn.z0{opacity:.48;", ".csPillBtn.z0{opacity:.85;"),
+    (".seg small{font-weight:600;margin-left:2px;opacity:.8", ".seg small{font-weight:600;margin-left:2px;opacity:1"),
+    (".pt td.amt.z0{color:var(--sub);opacity:.44;", ".pt td.amt.z0{color:var(--sub);opacity:.9;"),
+    (".navBack .nbT small{font-size:10px;font-weight:700;opacity:.86", ".navBack .nbT small{font-size:10px;font-weight:700;opacity:1"),
+    ("background:rgb(255 255 255/.24);letter-spacing:.06em}", "background:rgb(255 255 255/.14);letter-spacing:.06em}"),
+    (".top .bsub{font-size:11.5px;color:rgb(255 255 255/.82)", ".top .bsub{font-size:11.5px;color:rgb(255 255 255/.94)"),
+    (".kpi.main .pill{background:rgb(255 255 255/.22)", ".kpi.main .pill{background:rgb(255 255 255/.1)"),
+    ("border-radius:99px;background:rgb(255 255 255/.2);backdrop-filter:blur(6px);font-size:12px;", "border-radius:99px;background:rgb(255 255 255/.12);backdrop-filter:blur(6px);font-size:12px;"),
+    (".stp.on .stpChk{opacity:1;background:color-mix(in srgb,currentColor 18%,transparent)}", ".stp.on .stpChk{opacity:1;background:color-mix(in srgb,currentColor 6%,transparent)}"),
+    (".pt .pyBar .pySum{font-size:12px;color:var(--sub);", ".pt .pyBar .pySum{font-size:12px;color:var(--ink);"),
+    ("box-shadow:none!important;font-weight:700;opacity:.82}", "box-shadow:none!important;font-weight:700}"),
+    ("color:var(--ok);background:color-mix(in srgb,var(--nw) 10%,var(--plane))}", "color:var(--ok);background:color-mix(in srgb,var(--nw) 5%,var(--plane))}"),
+    ("color:var(--priT);background:color-mix(in srgb,var(--pri) 10%,var(--plane))}", "color:var(--priT);background:color-mix(in srgb,var(--pri) 5%,var(--plane))}"),
+    (".pt tfoot td.amt.act{background:color-mix(in srgb,var(--nw) 12%,var(--plane))", ".pt tfoot td.amt.act{background:color-mix(in srgb,var(--nw) 5%,var(--plane))"),
+    (".pt tfoot td.amt.est{background:color-mix(in srgb,var(--pri) 12%,var(--plane))", ".pt tfoot td.amt.est{background:color-mix(in srgb,var(--pri) 5%,var(--plane))"),
+]:
+    rep(_old, _new)
+rep("td.yt.z0{color:var(--sub);opacity:.45;", "td.yt.z0{color:var(--sub);", 2)
+rep("background:var(--hi);color:#fff", "background:#c05504;color:#fff", head.count("background:var(--hi);color:#fff"))
+rep(".ct th.now{background:var(--hi)!important;", ".ct th.now{background:#c05504!important;")
+rep("background:var(--warn);color:#fff", "background:#dc2626;color:#fff", head.count("background:var(--warn);color:#fff"))
+rep(".csTotPill.over{background:var(--warn);border-color:var(--warn);color:#fff", ".csTotPill.over{background:#dc2626;border-color:#dc2626;color:#fff")
+rep("@media print{.secRow .btn,", "::placeholder{color:var(--sub);opacity:.9}\n@media print{.secRow .btn,")
+# 様式の画面へ渡す主役の色と、様式の画面の「実施済・今月・期限切れ」の印も同じ考え方で
+for _old, _new in [
+    ("pri:'#3b82f6',priSoft:'#172e54'", "pri:'#80affe',priSoft:'#172e54'"), ("pri:'#1d63dc',priSoft:'#e7eef8'", "pri:'#0e56ce',priSoft:'#e7eef8'"),
+    ("pri:'#10b981',priSoft:'#11382c'", "pri:'#45bb8c',priSoft:'#11382c'"), ("pri:'#059669',priSoft:'#e3f3ec'", "pri:'#026747',priSoft:'#e3f3ec'"),
+    ("pri:'#ec4899',priSoft:'#3c1630'", "pri:'#ff74a8',priSoft:'#3c1630'"), ("pri:'#db2777',priSoft:'#f7e5ee'", "pri:'#b2005c',priSoft:'#f7e5ee'"),
+    ("pri:'#8b5a2b',priSoft:'#efe2d0'", "pri:'#7d4d1f',priSoft:'#efe2d0'"),
+]:
+    rep(_old, _new)
+crep(".mc-done,.mc-extra{background:var(--ok);color:#fff}.mc-now{background:var(--warn);color:#fff}", ".mc-done,.mc-extra{background:var(--ok);color:light-dark(#fff,#0b1512)}.mc-now{background:var(--warn);color:light-dark(#fff,#0b1512)}")
+crep(".mc-late{background:var(--bad);color:#fff}", ".mc-late{background:var(--bad);color:light-dark(#fff,#0b1512)}")
+crep(".late{color:#b42318}.now{color:#b45309}", ".late{color:var(--bad)}.now{color:var(--warn)}")
+crep("color:#fff;background:#8a958f}.ck-ok .ckmark{background:var(--accent)}", "color:#fff;background:#66726c}.ck-ok .ckmark{background:var(--accent);color:var(--accent-ink)}")
+crep(".btn.danger{color:#b42318;", ".btn.danger{color:var(--bad);")
+crep(".note.warn{color:#9a4b07}", ".note.warn{color:light-dark(#9a4b07,#fbbf24)}")
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]

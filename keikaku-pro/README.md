@@ -33,7 +33,7 @@ python3 -I build_pages.py 計画相談_管理アプリ_改善版.html index.html
 ```
 
 - 元ファイルの SHA-256：`a906480d04f2092cc49cbe88acf22a76400cd947eaeb83616c0a5ccbd158af27`
-- 改善版の SHA-256：`df8b5d9dd2190ac591c4bb1cb540080df68a3afaccc4381ecd70c3b9a6602107`
+- 改善版の SHA-256：`b20d485e7c601790ca9a959208798ce0cf8601b43c871d99e0aa4077d0d27645`
 - 元ファイルの版が違うときは、直す場所が見つからない時点で止まり、何も書き出しません。
 
 公開版では、中の様式アプリの保存名を `keikaku_pro_forms_v1` にしています。同じサイトの「計画相談 様式アプリ」（`/8303/keikaku/`、保存名 `keikaku_soudan_v1`）とデータがぶつからないようにするためです。
