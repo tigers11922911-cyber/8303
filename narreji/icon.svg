@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2f6f5e"/>
-  <rect x="96" y="132" width="250" height="248" rx="28" fill="#ffffff"/>
-  <rect x="132" y="178" width="150" height="22" rx="11" fill="#2f6f5e"/>
-  <rect x="132" y="228" width="178" height="16" rx="8" fill="#9cc7b8"/>
-  <rect x="132" y="264" width="160" height="16" rx="8" fill="#9cc7b8"/>
-  <rect x="132" y="300" width="120" height="16" rx="8" fill="#9cc7b8"/>
-  <path d="M372 206a72 72 0 0 1 0 100" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
-  <path d="M406 168a124 124 0 0 1 0 176" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" opacity=".7"/>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a8a74"/><stop offset="1" stop-color="#1d5043"/></linearGradient></defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <rect x="78" y="126" width="256" height="260" rx="30" fill="#fff"/>
+  <rect x="114" y="174" width="150" height="28" rx="14" fill="#2f6f5e"/>
+  <rect x="106" y="226" width="200" height="40" rx="14" fill="#ffd659"/><rect x="118" y="238" width="176" height="16" rx="8" fill="#7a5a00" opacity=".55"/>
+  <rect x="114" y="292" width="184" height="20" rx="10" fill="#a9cdc1"/><rect x="114" y="332" width="128" height="20" rx="10" fill="#a9cdc1"/>
+  <path d="M362 206a72 72 0 0 1 0 100M396 168a124 124 0 0 1 0 176" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round"/>
 </svg>

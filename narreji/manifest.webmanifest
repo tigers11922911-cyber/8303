@@ -1,15 +1,92 @@
 {
   "name": "ナレジ 朗読カード",
   "short_name": "ナレジ",
+  "description": "PDF・写真・メモを、耳で聴けるカードに。読んでいる所に色がつく、朗読の単語帳アプリです。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6f5f1",
-  "theme_color": "#2f6f5e",
+  "theme_color": "#f6f5f1",
   "lang": "ja",
+  "dir": "ltr",
+  "categories": [
+    "education",
+    "productivity",
+    "books"
+  ],
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "カードを追加",
+      "short_name": "追加",
+      "url": "./?go=add",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "カードの一覧",
+      "short_name": "一覧",
+      "url": "./?go=list",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "about/img/reading.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "読んでいる文に色がつく"
+    },
+    {
+      "src": "about/img/home.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "ホーム：つづきから聴ける"
+    },
+    {
+      "src": "about/img/add.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "PDF・写真・メモからカードを作る"
+    }
   ]
 }

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#141816" media="(prefers-color-scheme:dark)">
+<title>データの取りあつかい ― ナレジ 朗読カード</title>
+<meta name="description" content="ナレジ 朗読カードが、どのデータをどこに保存し、どんなときに外へ送るかを説明します。">
+<link rel="canonical" href="https://tigers11922911-cyber.github.io/8303/narreji/about/data.html">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+:root{
+  --bg:#f6f5f1;--surface:#fff;--ink:#1a221e;--muted:#59635d;--line:#dcdbd1;
+  --accent:#2f6f5e;--soft:#e3efe8;--hl:#ffe08a;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141816;--surface:#1d2320;--ink:#eef2ef;--muted:#a9b2ad;--line:#333b37;
+  --accent:#74c3aa;--soft:#22352e;--hl:#6d5512;color-scheme:dark;
+}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.9 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;line-break:strict;overflow-wrap:anywhere}
+.w{max-width:820px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+header{padding-top:calc(16px + env(safe-area-inset-top))}
+.bar{display:flex;align-items:center;gap:12px}
+.bar img{width:38px;height:38px;border-radius:10px;display:block}
+.bar b{font-size:1.15rem}
+.bar nav{margin-left:auto;display:flex;gap:18px;font-size:.92rem;font-weight:700}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+h1,h2,h3{font-weight:800;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.8rem,6vw,2.7rem);line-height:1.4;margin:44px 0 18px}
+h2{font-size:clamp(1.3rem,4vw,1.6rem);line-height:1.5;margin:60px 0 12px}
+h3{font-size:1.08rem;line-height:1.6}
+p{margin:0 0 14px;text-wrap:pretty}
+.nb{display:inline-block}
+.sum{list-style:none;margin:26px 0 0;padding:22px 24px;border-radius:20px;background:var(--soft);display:grid;gap:12px}
+.sum li{padding-left:30px;position:relative;font-weight:700;line-height:1.75}
+.sum li::before{content:"";position:absolute;left:4px;top:.42em;width:8px;height:14px;border-right:3.5px solid var(--accent);border-bottom:3.5px solid var(--accent);transform:rotate(42deg)}
+dl{margin:18px 0 0;border-top:1px solid var(--line)}
+dl>div{display:grid;grid-template-columns:13em minmax(0,1fr);gap:4px 26px;padding:16px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:800}
+dd{margin:0}
+dd p{margin:0}
+dd p+p{margin-top:6px}
+.to{color:var(--muted);font-size:.93rem;line-height:1.75}
+ul.dot{margin:0 0 14px;padding-left:1.3em}
+ul.dot li{margin:6px 0}
+.warn{border-left:4px solid var(--hl);padding:4px 0 4px 18px;margin:20px 0}
+.warn p:last-child{margin:0}
+footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 calc(38px + env(safe-area-inset-bottom));font-size:.9rem;color:var(--muted)}
+footer .w{display:flex;flex-wrap:wrap;gap:8px 24px}
+footer a{color:var(--ink)}
+@media (max-width:640px){body{font-size:16px}dl>div{grid-template-columns:minmax(0,1fr)}.sum{padding:18px 18px}h2{margin-top:48px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="w bar"><img src="../icon.svg" alt="" width="38" height="38"><b>ナレジ</b><nav><a href="./">紹介</a><a href="../">アプリ</a></nav></div>
+</header>
+<main class="w">
+  <h1><span class="nb">データの</span><span class="nb">取りあつかい</span></h1>
+  <p>ナレジ 朗読カードが、どのデータをどこに置き、どんなときに外へ送るかをまとめました。</p>
+  <ul class="sum">
+    <li>カードも、聴いた記録も、あなたの端末（ブラウザ）の中に保存します。</li>
+    <li>このアプリを作った人のところへは、何も送りません。</li>
+    <li>広告も、利用のようすを調べるしくみも、入っていません。</li>
+    <li>アプリがカードの中身を外へ送るのは、GeminiのAIや声、Googleドライブとの同期を使うときだけです。どちらも、あなたが設定するまで動きません。</li>
+  </ul>
+
+  <h2>端末に保存するもの</h2>
+  <dl>
+    <div><dt>カード・設定・聴いた記録</dt><dd>アプリを開いているブラウザの中に、2か所に分けて保存します。</dd></div>
+    <div><dt>書きかけの文章</dt><dd>「追加」の画面で書いているとちゅうの文章です。登録するか、「消す」をおすまで残ります。</dd></div>
+    <div><dt>作った声</dt><dd>Geminiで作った声です。同じ文章を聴くときに、もう一度作らずにすみます。「設定」の「声を消す」で消せます。</dd></div>
+    <div><dt>APIキー・合言葉</dt><dd>入れた端末の中だけに保存します。書き出したファイルや、同期の中身には入りません。</dd></div>
+  </dl>
+
+  <h2>外とつながるとき</h2>
+  <dl>
+    <div><dt>アプリを開くとき</dt><dd><p>アプリの画面を、GitHub Pages（GitHub社）から受け取ります。</p><p class="to">GitHub社は、安全のために、開いた人のIPアドレスを記録しています（<a href="https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages">GitHubの説明</a>）。</p></dd></div>
+    <div><dt>Geminiの声で聴くとき</dt><dd><p>読み上げる文章と、えらんだ声・話し方を、Googleに送ります。</p><p class="to">一度作った声は端末に残すので、同じ声で聴き直すときは送りません。</p></dd></div>
+    <div><dt>写真・AIを使うとき</dt><dd><p>えらんだ写真やPDF、カードの文章、書いた質問を、Googleに送ります。</p><p class="to">「写真」「AIで作る」「AI分析」と、PDFの「AIで単語帳にする」が当てはまります。PDFの「全ページを1枚に」と「1ページ＝1枚」は、端末の中だけで読むので、送りません。</p></dd></div>
+    <div><dt>同期・ドライブを使うとき</dt><dd><p>カードと朗読の設定を、あなたが自分で用意したGoogle Apps Scriptを通して、あなたのGoogleドライブに保存します。</p><p class="to">「えらんで書き出す」で保存するファイルには、聴いた記録も入れられます。</p></dd></div>
+    <div><dt>端末の声で聴くとき</dt><dd><p>スマホやパソコンに入っている声で読みます。</p><p class="to">ブラウザの種類によっては、声を作るために、文章がそのブラウザの会社に送られることがあります。</p></dd></div>
+  </dl>
+
+  <h2>Geminiに送った内容のあつかい</h2>
+  <p>Geminiは、Googleのサービスです。送った内容のあつかいは、Googleの決まりにしたがいます。</p>
+  <ul class="dot">
+    <li>無料枠で使うと、送った内容が、Googleのサービスの改善に使われたり、人が読んで確かめたりすることがあります。</li>
+    <li>GeminiのAPIは、18歳以上の人が使うものと決められています。</li>
+  </ul>
+  <p>くわしくは、Googleの<a href="https://ai.google.dev/gemini-api/terms">Gemini APIの追加規約</a>をごらんください。決まりは、変わることがあります。</p>
+  <div class="warn"><p>名前・住所・電話番号・健康のこと・仕事の秘密など、人に知られてこまる内容は、Geminiに送らないでください。</p></div>
+
+  <h2>データが消えることがあります</h2>
+  <p>ブラウザの中に保存しているので、次のようなときに、カードが消えることがあります。</p>
+  <ul class="dot">
+    <li>ブラウザの「履歴とサイトのデータ」を消したとき</li>
+    <li>長いあいだ開かず、ブラウザが自動で片づけたとき</li>
+    <li>端末の空き容量が、とても少なくなったとき</li>
+    <li>プライベートブラウズ（シークレット）で使ったとき</li>
+  </ul>
+  <p>大事なカードは、「設定」の「データとバックアップ」から、ときどき書き出しておいてください。</p>
+
+  <h2>データを消したいとき</h2>
+  <ul class="dot">
+    <li>カード：「設定」の「データとバックアップ」にある「すべてのカードを消去」</li>
+    <li>作った声：同じ所にある「声を消す」</li>
+    <li>APIキー：「設定」の「声と読み方」で、欄を空にして保存</li>
+    <li>全部：ブラウザの設定から、このサイトのデータを削除</li>
+    <li>Googleドライブに保存した分：ドライブの「【100】アプリ › 【3】単語帳」フォルダから削除</li>
+  </ul>
+
+  <h2>この説明について</h2>
+  <p>アプリの動きを変えたときは、このページも書きなおします。</p>
+  <p class="to">さいごに書きなおした日：2026年12月22日</p>
+</main>
+<footer>
+  <div class="w"><a href="./">紹介</a><a href="../">アプリ</a><a href="../manual/">使い方</a></div>
+</footer>
+</body>
+</html>

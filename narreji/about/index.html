@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16392f">
+<title>ナレジ 朗読カード ― 「読む」を、「聴く」に。</title>
+<meta name="description" content="PDF・写真・メモを、声で読み上げるカードにするアプリです。読んでいる文に色がつき、とちゅうで止めても、つづきから聴けます。">
+<link rel="canonical" href="https://tigers11922911-cyber.github.io/8303/narreji/about/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ナレジ">
+<meta property="og:title" content="ナレジ 朗読カード ― 「読む」を、「聴く」に。">
+<meta property="og:description" content="PDF・写真・メモを、声で読み上げるカードに。通勤中も、家事中も、寝る前も。">
+<meta property="og:url" content="https://tigers11922911-cyber.github.io/8303/narreji/about/">
+<meta property="og:image" content="https://tigers11922911-cyber.github.io/8303/narreji/about/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --bg:#f6f5f1;--surface:#fff;--ink:#1a221e;--muted:#59635d;--line:#dcdbd1;
+  --accent:#2f6f5e;--accent-ink:#fff;--soft:#e3efe8;--hl:#ffe08a;--deep:#16392f;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141816;--surface:#1d2320;--ink:#eef2ef;--muted:#a9b2ad;--line:#333b37;
+  --accent:#74c3aa;--accent-ink:#0c1a15;--soft:#22352e;--hl:#6d5512;--deep:#102b23;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.85 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;overflow-x:clip;line-break:strict;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{margin:0;font-weight:800;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.w{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.nb{display:inline-block}
+mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:8px 28px;border-radius:999px;border:0;font:inherit;font-weight:800;text-decoration:none;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* いちばん上 */
+.hero{position:relative;background:linear-gradient(150deg,#1b4a3d,#16392f 45%,#0f2a22);color:#fff;overflow:hidden;padding-top:env(safe-area-inset-top)}
+.hero .bars{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;stroke:#fff;stroke-width:7;stroke-linecap:round;opacity:.07}
+.bar{position:relative;display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:16px}
+.bar b{font-size:1.15rem}.bar .mark{width:38px;height:38px;border-radius:10px}
+.bar small{font-size:.8rem;opacity:.8}
+.bar a{margin-left:auto;color:#fff;font-weight:700;font-size:.92rem;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 18px;white-space:nowrap}
+.hero-g{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:end}
+.hero-t{padding:44px 0 72px;align-self:center}
+h1{font-size:clamp(2.7rem,8.4vw,5rem);line-height:1.22;letter-spacing:.01em}
+.hero p.lead{margin:22px 0 30px;font-size:clamp(1.02rem,1.9vw,1.18rem);max-width:30em;color:rgba(255,255,255,.92)}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero .btn{background:#fff;color:#16392f}
+.hero .btn.line{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.hero .note{margin-top:16px;font-size:.9rem;color:rgba(255,255,255,.82)}
+.demo{margin:0 0 30px;padding:18px 20px;border-radius:18px;background:rgba(0,0,0,.24);font-size:1.02rem;line-height:2;max-width:32em}
+.demo span{border-radius:6px;padding:2px 1px;transition:background-color .2s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.demo span.now{background:#ffe08a;color:#1a221e}
+.phone{width:min(330px,100%);border-radius:48px;padding:11px;background:#0a1713;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.phone img{border-radius:38px;width:100%}
+.hero .phone{margin:0 auto;border-bottom:0;border-radius:48px 48px 0 0;padding-bottom:0;max-height:640px;overflow:hidden}
+.hero .phone img{border-radius:38px 38px 0 0}
+
+/* 区切り */
+section{padding:84px 0}
+section.alt{background:var(--surface)}
+h2{font-size:clamp(1.75rem,4.8vw,2.7rem);line-height:1.4}
+.sub{margin-top:14px;color:var(--muted);max-width:40em}
+h3{font-size:1.16rem;line-height:1.55}
+
+/* こんな時間に */
+.when{list-style:none;margin:38px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px}
+.when li{border-top:3px solid var(--accent);padding-top:18px}
+.when svg{width:34px;height:34px;color:var(--accent);margin-bottom:10px}
+.ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.when p{font-size:.95rem;color:var(--muted);margin-top:4px;line-height:1.75}
+
+/* 写真と説明 */
+.feat{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:center}
+.feat.rev{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}.feat.rev .phone{order:2}
+.feat .phone{margin:0 auto;border-color:var(--line);box-shadow:0 18px 44px rgba(16,40,32,.2)}
+.list{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:0}
+.list li{padding:15px 0;border-top:1px solid var(--line)}
+.list li:last-child{border-bottom:1px solid var(--line)}
+.list p{font-size:.97rem;color:var(--muted);line-height:1.75}
+.fine{margin-top:16px;font-size:.88rem;color:var(--muted);line-height:1.75}
+
+/* 安心 */
+.safe{margin:36px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}
+.safe p{font-size:.97rem;color:var(--muted);margin-top:4px;line-height:1.75}
+.safe div{padding-left:18px;border-left:3px solid var(--hl)}
+
+/* 声のくらべ */
+table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:32px;font-size:1rem}
+th,td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--line);line-height:1.65}
+thead th{font-size:1.08rem;border-bottom:3px solid var(--accent)}
+thead td{width:20%}thead th:nth-child(2){width:34%}
+tbody th{font-weight:700;color:var(--muted);font-size:.93rem}
+td b{color:var(--accent)}
+
+/* はじめかた */
+.steps{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;counter-reset:s}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:1.2rem;margin-bottom:14px}
+.steps p{font-size:.97rem;color:var(--muted);margin-top:4px;line-height:1.75}
+
+/* 質問 */
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:1px solid var(--line);margin-top:32px}
+summary{cursor:pointer;list-style:none;display:flex;gap:14px;align-items:center;justify-content:space-between;font-weight:700;padding:18px 0;min-height:60px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:10px;height:10px;margin-right:6px;border-right:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(45deg) translate(-3px,-3px);transition:transform .15s}
+details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+details p{padding:0 0 20px;color:var(--muted);max-width:46em}
+
+.last{background:linear-gradient(150deg,#1b4a3d,#0f2a22);color:#fff;text-align:center;position:relative;overflow:hidden}
+.last .btn{background:#fff;color:#16392f;margin-top:28px;font-size:1.08rem}
+.last .bars{position:absolute;left:0;right:0;bottom:0;width:100%;height:70%;stroke:#fff;stroke-width:7;stroke-linecap:round;opacity:.07}
+.last .w{position:relative}
+footer{padding:30px 0 calc(38px + env(safe-area-inset-bottom));font-size:.9rem;color:var(--muted)}
+footer .w{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}
+footer a{color:var(--ink)}
+footer span{margin-left:auto}
+
+@media (max-width:860px){
+  .hero-g,.feat,.feat.rev{grid-template-columns:minmax(0,1fr);gap:34px}
+  .hero-t{padding:26px 0 6px}
+  .hero .phone{max-height:430px;width:min(300px,82vw)}
+  .feat.rev .phone{order:0}
+  .feat .phone{width:min(280px,76vw)}
+  .when{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 22px}
+  .safe{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section{padding:62px 0}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .hero .cta .btn{flex:1 1 100%}
+  .safe,.steps{grid-template-columns:minmax(0,1fr);gap:24px}
+  .steps li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 16px}
+  .steps li::before{grid-row:1/3;margin:0}
+  th,td{padding:12px 8px;font-size:.93rem}
+  thead td{width:23%}thead th:nth-child(2){width:33%}
+  tbody th{padding-left:0;padding-right:4px;font-size:.82rem}
+  .bar small{display:none}
+  footer span{margin-left:0;flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.demo span,summary::after{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="bars" viewBox="0 0 1268 200" preserveAspectRatio="none" aria-hidden="true"><path d="M4 200V163M24 200V138M44 200V97M64 200V114M84 200V97M104 200V117M124 200V144M144 200V147M164 200V166M184 200V160M204 200V161M224 200V148M244 200V122M264 200V92M284 200V118M304 200V120M324 200V125M344 200V151M364 200V119M384 200V91M404 200V26M424 200V74M444 200V20M464 200V76M484 200V113M504 200V149M524 200V142M544 200V86M564 200V93M584 200V61M604 200V64M624 200V96M644 200V113M664 200V152M684 200V167M704 200V155M724 200V143M744 200V156M764 200V155M784 200V137M804 200V134M824 200V141M844 200V143M864 200V141M884 200V125M904 200V83M924 200V63M944 200V30M964 200V46M984 200V94M1004 200V101M1024 200V164M1044 200V116M1064 200V63M1084 200V76M1104 200V47M1124 200V86M1144 200V71M1164 200V102M1184 200V144M1204 200V135M1224 200V131M1244 200V111M1264 200V119"/></svg>
+  <div class="w bar"><img class="mark" src="../icon.svg" alt="" width="38" height="38"><b>ナレジ</b><small>朗読カード</small><a href="../">アプリを開く</a></div>
+  <div class="w hero-g">
+    <div class="hero-t">
+      <h1><span class="nb">「読む」を、</span><br><span class="nb">「聴く」に。</span></h1>
+      <p class="lead">PDFや写真、メモを、声で読み上げるカードにするアプリです。<br>手や目がふさがっている時間も、耳は空いています。</p>
+      <p class="demo" id="demo" aria-live="off"><span>おつかれさまです。</span><span>読みたかったあの資料も、目を閉じたまま、聴けます。</span><span>読んでいる所には、こうして色がつきます。</span></p>
+      <div class="cta">
+        <a class="btn" href="../">アプリを開く</a>
+        <button class="btn line" id="play" type="button" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg><span>声を聴いてみる</span></button>
+      </div>
+      <p class="note">会員登録はいりません。スマホでもパソコンでも、ブラウザで開くだけで使えます。</p>
+    </div>
+    <div class="phone"><img src="img/reading.png" width="780" height="1688" alt="カードを読み上げている画面。読んでいる文に、黄色い色がついている"></div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="w">
+    <h2><span class="nb">空いているのは、</span><mark class="nb">耳だけの時間。</mark></h2>
+    <p class="sub">机に向かう時間がなくても、くり返し聴くことはできます。</p>
+    <ul class="when">
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l1.500-4M15 21l-1.500-4M9 14h.01M15 14h.01"/></svg><h3>通勤・通学で</h3><p>先に声を作っておけば、電波のない所でも聴けます。</p></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v3a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7zM8 7c0-1.500 1.500-1.500 1.500-3M13 7c0-1.500 1.500-1.500 1.500-3"/></svg><h3>家事をしながら</h3><p>読み終わると、自動で次のカードへ進みます。</p></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/></svg><h3>歩きながら</h3><p>イヤホンのボタンで、止めたり、次のカードへ進めたりできます。</p></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></svg><h3>寝る前に</h3><p>おやすみタイマーで、決めた時間に止まります。</p></li>
+    </ul>
+    <p class="fine">電波のない所での再生・イヤホンでの操作・画面を消したままの再生は、Geminiの声で聴くときの機能です。端末の種類や設定によっては、止まることがあります。</p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="w feat">
+    <div class="phone"><img loading="lazy" src="img/add.png" width="780" height="1688" alt="カードを追加する画面。PDF・写真・自分で書く・AIで作る・まとめて・ファイルの6つの作り方がならんでいる"></div>
+    <div>
+      <h2>手もとの資料が、<br><mark class="nb">そのままカードに。</mark></h2>
+      <ul class="list">
+        <li><h3>PDFを入れる</h3><p>全部のページを、1枚のカードにまとめます。たて書きも読めて、ふりがなやページ番号は、はぶきます。</p></li>
+        <li><h3>写真をとる</h3><p>本やノート、プリントの文字を読み取ります。10枚まで、いっしょに読めます。</p></li>
+        <li><h3>テーマを伝える</h3><p>「簿記3級の、まちがえやすい言葉」のように書くと、AIがカードの下書きを作ります。</p></li>
+        <li><h3>書く・貼り付ける</h3><p>コピーした文章の、よけいな空白や改行は、ボタン1つで整います。</p></li>
+      </ul>
+      <p class="fine">写真とAIは、Geminiを使います。登録する前に「登録してよろしいですか？」と一度たずねるので、まちがえて入れる心配がありません。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w feat rev">
+    <div class="phone"><img loading="lazy" src="img/player.png" width="780" height="1688" alt="朗読のパネル。進み具合の横棒、10秒もどる・すすむ、読む速さ、くり返し、段落の合間のボタンがある"></div>
+    <div>
+      <h2>聴きのがしても、<br><mark class="nb">すぐもどれる。</mark></h2>
+      <ul class="list">
+        <li><h3>読んでいる文に、色がつく</h3><p>目で追うときも、どこを読んでいるかが分かります。聴きたい文をさわると、そこから読みます。</p></li>
+        <li><h3>つづきから聴ける</h3><p>長いPDFも、とちゅうで止めた所を覚えています。アプリを閉じても大丈夫です。</p></li>
+        <li><h3>速さも、間も、自分に合わせて</h3><p>0.8倍から1.6倍まで。段落と段落のあいだの休みも変えられます。</p></li>
+        <li><h3>読みまちがいを直せる</h3><p>「LLM」を「エルエルエム」のように、読み方を教えておけます。</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="w feat">
+    <div class="phone"><img loading="lazy" src="img/quiz.png" width="780" height="1688" alt="4択クイズの画面。正しい答えに丸がつき、その理由が出ている"></div>
+    <div>
+      <h2>聴いたあとは、<br><mark class="nb">クイズでたしかめる。</mark></h2>
+      <p class="sub">カードの内容から、AIが4択の問題を作ります。まちがえた問題だけ、もう一度ためせます。</p>
+      <ul class="list">
+        <li><h3>要約・大事なポイント</h3><p>長いカードを、短くまとめます。</p></li>
+        <li><h3>やさしい説明</h3><p>むずかしい内容を、身近なたとえで言いかえます。</p></li>
+        <li><h3>質問</h3><p>「例を出して」「ここをくわしく」と、その場で聞けます。</p></li>
+      </ul>
+      <p class="fine">AIは、まちがえることがあります。大事なことは、もとの資料で確かめてください。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w feat rev">
+    <div class="phone"><picture><source media="(prefers-color-scheme:dark)" srcset="img/home-dark.png"><img loading="lazy" src="img/home.png" width="780" height="1688" alt="ホーム画面。つづきを聴くボタン、きょう聴いた時間、7日間のグラフ、カテゴリごとの本棚がある"></picture></div>
+    <div>
+      <h2>聴いた時間が、<br><mark class="nb">目に見える。</mark></h2>
+      <ul class="list">
+        <li><h3>開いたら、つづきが先頭に</h3><p>「つづきを聴く」をおすだけ。さがす手間がありません。</p></li>
+        <li><h3>きょうの分と、つづけた日数</h3><p>7日間のグラフで、がんばりが見えます。</p></li>
+        <li><h3>カテゴリごとの本棚</h3><p>カードが、本のようにならびます。▶ をおすと、その本をつづきから読みます。</p></li>
+        <li><h3>文字の大きさ・暗い画面</h3><p>見やすい大きさと色に変えられます。</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="w">
+    <h2><span class="nb">カードは、</span><mark class="nb">あなたの端末の中に。</mark></h2>
+    <div class="safe">
+      <div><h3>作った人には届きません</h3><p>カードや聴いた記録を、このアプリを作った人が見ることはできません。</p></div>
+      <div><h3>2か所に保存</h3><p>端末の中の2つの場所に、同じものを保存します。片方がこわれても、もう片方からもどします。</p></div>
+      <div><h3>ファイルに書き出せる</h3><p>機種変更のときも、カード・設定・聴いた記録を引っこしできます。</p></div>
+      <div><h3>Googleドライブと同期</h3><p>自分のGoogleドライブを使って、スマホとパソコンで同じカードを使えます（はじめに設定が必要です）。</p></div>
+      <div><h3>電波がなくても開ける</h3><p>一度開いておけば、圏外でもアプリが開き、カードを読んだり、直したりできます。ブラウザの種類によっては、使えないことがあります。</p></div>
+      <div><h3>消すときは、2回たずねる</h3><p>カードを消す前に、2回たしかめます。消した直後なら、元に戻せます。</p></div>
+    </div>
+    <p class="fine">くわしくは「<a href="data.html">データの取りあつかい</a>」をごらんください。</p>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2>声は、2種類から。</h2>
+    <p class="sub">まずは端末の声で始めて、気に入ったらGeminiの声に。いつでも変えられます。</p>
+    <table>
+      <thead><tr><td></td><th scope="col">端末の声</th><th scope="col">Geminiの声</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">声</th><td>スマホやパソコンに入っている声</td><td><b>30種類</b>からえらべる、自然な声</td></tr>
+        <tr><th scope="row">準備</th><td><b>いりません</b></td><td>自分のAPIキー（Googleのページで作れます）</td></tr>
+        <tr><th scope="row">お金</th><td><b>かかりません</b></td><td>Googleの無料枠で始められます（1日の回数に上限があります）</td></tr>
+        <tr><th scope="row">2回目から</th><td>そのまま聴けます</td><td>作った声を端末に保存するので、<b>通信も回数も使いません</b></td></tr>
+        <tr><th scope="row">画面オフ</th><td>止まることがあります</td><td><b>読みつづけられます</b></td></tr>
+        <tr><th scope="row">使える人</th><td>だれでも</td><td>18歳以上の人（Googleの決まり）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="w">
+    <h2>はじめかた</h2>
+    <ol class="steps">
+      <li><h3>アプリを開く</h3><p>「聴いてみる」をおすと、読み上げと色のつき方をためせます。見本のカードも入れられます。</p></li>
+      <li><h3>1枚つくる</h3><p>PDFをえらぶか、文章を貼り付けて「登録する」。すぐに聴けます。</p></li>
+      <li><h3>ホーム画面に置く</h3><p>ブラウザの「ホーム画面に追加」で、ふつうのアプリのように開けます。</p></li>
+    </ol>
+    <p class="fine">くわしい使い方は「<a href="../manual/">使い方（マニュアル）</a>」にあります。</p>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2>よくある質問</h2>
+    <details><summary>どの端末で使えますか？</summary><p>iPhone・iPad・Android・パソコンの、新しいブラウザ（Safari・Chrome・Edge など）で使えます。アプリストアからのインストールはいりません。</p></details>
+    <details><summary>長いPDFも読めますか？</summary><p>全部のページを読み取って、長い文章は自動で区切りながら、最後まで読みます。文字の入っていないPDF（紙をスキャンしたものなど）は、「AIで単語帳にする」か、写真の読み取りをお使いください。</p></details>
+    <details><summary>Geminiの声に、お金はかかりますか？</summary><p>Googleの無料枠の中なら、かかりません。無料枠の回数や条件は、Googleが変えることがあります。上限になった日は、自動で端末の声に切りかわります。</p></details>
+    <details><summary>入れた文章は、どこかに送られますか？</summary><p>このアプリが文章を送るのは、Geminiの声・写真・AIを使うとき（Googleへ）と、Googleドライブと同期するとき（自分のドライブへ）だけです。無料枠では、送った内容がGoogleのサービスの改善に使われることがあるので、個人情報や秘密の文章は送らないでください。くわしくは「<a href="data.html">データの取りあつかい</a>」にまとめました。</p></details>
+    <details><summary>機種変更をしたら、カードはどうなりますか？</summary><p>「設定」の「えらんで書き出す」でファイルに保存し、新しい端末で「前に保存したデータを読み込む」をおすと、カード・設定・聴いた記録がもどります。</p></details>
+    <details><summary>買った本やPDFを入れてもいいですか？</summary><p>自分で聴くために使ってください。作った声やカードを、人に配ったり、公開したりすることは、著作権の決まりにふれることがあります。</p></details>
+  </div>
+</section>
+
+<section class="last">
+  <svg class="bars" viewBox="0 0 1268 200" preserveAspectRatio="none" aria-hidden="true"><path d="M4 200V163M24 200V138M44 200V97M64 200V114M84 200V97M104 200V117M124 200V144M144 200V147M164 200V166M184 200V160M204 200V161M224 200V148M244 200V122M264 200V92M284 200V118M304 200V120M324 200V125M344 200V151M364 200V119M384 200V91M404 200V26M424 200V74M444 200V20M464 200V76M484 200V113M504 200V149M524 200V142M544 200V86M564 200V93M584 200V61M604 200V64M624 200V96M644 200V113M664 200V152M684 200V167M704 200V155M724 200V143M744 200V156M764 200V155M784 200V137M804 200V134M824 200V141M844 200V143M864 200V141M884 200V125M904 200V83M924 200V63M944 200V30M964 200V46M984 200V94M1004 200V101M1024 200V164M1044 200V116M1064 200V63M1084 200V76M1104 200V47M1124 200V86M1144 200V71M1164 200V102M1184 200V144M1204 200V135M1224 200V131M1244 200V111M1264 200V119"/></svg>
+  <div class="w">
+    <h2><span class="nb">今日の帰り道から、</span><span class="nb">聴いてみませんか。</span></h2>
+    <a class="btn" href="../">アプリを開く</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="w">
+    <a href="../">アプリ</a><a href="../manual/">使い方</a><a href="data.html">データの取りあつかい</a>
+    <span>画面の写真は、見本のカードを入れたものです（2026年12月版）</span>
+  </div>
+</footer>
+
+<script>
+/* 「声を聴いてみる」：この端末の声で読みながら、読んでいる文に色をつける */
+(()=>{
+  const S=window.speechSynthesis,b=document.getElementById("play"),t=b.querySelector("span"),p=[...document.querySelectorAll("#demo span")];
+  if(!S||!window.SpeechSynthesisUtterance)return;
+  b.hidden=false;
+  let run=0;
+  const stop=()=>{run=0;S.cancel();p.forEach(e=>e.classList.remove("now"));t.textContent="声を聴いてみる"};
+  const read=(i,id)=>{
+    if(run!==id)return;
+    p.forEach((e,k)=>e.classList.toggle("now",k===i));
+    if(i>=p.length){stop();return}
+    const u=new SpeechSynthesisUtterance(p[i].textContent),v=S.getVoices().find(v=>/^ja/i.test(v.lang));
+    u.lang="ja-JP";if(v)u.voice=v;
+    u.onend=()=>read(i+1,id);
+    u.onerror=()=>{if(run===id)stop()};
+    S.speak(u);
+  };
+  b.onclick=()=>{if(run){stop();return}S.cancel();run=Date.now();t.textContent="止める";read(0,run)};
+  addEventListener("pagehide",stop);
+})();
+</script>
+</body>
+</html>
