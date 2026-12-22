@@ -53,8 +53,10 @@ head = head.replace(viewport, viewport + APP_META)
 # ブラウザで開いているとき（ホーム画面から開いていないとき）だけ、全画面で使う方法を1度案内する
 A2HS = r"""
 <style>
-#a2hs{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px max(3.5vw,14px) 0;padding:10px 14px;border-radius:12px;background:var(--priSoft);border:1px solid color-mix(in srgb,var(--pri) 35%,var(--line));color:var(--ink);font-size:13.5px;line-height:1.6}
-#a2hs b{color:var(--pri)}#a2hs button{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+#a2hs{position:relative;margin:10px max(3.5vw,14px) 0;padding:6px 14px;border-radius:12px;background:var(--priSoft);border:1px solid color-mix(in srgb,var(--pri) 35%,var(--line));color:var(--ink);font-size:13.5px;line-height:1.6}
+#a2hs b{color:var(--pri)}#a2hs button{position:absolute;top:6px;right:8px;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+#a2hs summary{cursor:pointer;list-style:none;min-height:36px;padding-right:78px;display:flex;align-items:center;gap:6px;font-weight:700}#a2hs summary::-webkit-details-marker{display:none}
+#a2hs summary::after{content:'▾';color:var(--pri)}#a2hs details[open] summary::after{content:'▴'}#a2hs p{margin:6px 0 8px}#a2hs p small{font-size:12px;color:var(--sub)}
 @media print{#a2hs{display:none}}
 </style>
 <script>
@@ -67,7 +69,7 @@ A2HS = r"""
   function show(){
     var top=document.querySelector('.topWrap');if(!top||document.getElementById('a2hs'))return;
     var d=document.createElement('div');d.id='a2hs';d.setAttribute('role','note');
-    d.innerHTML='<span>📱 アドレスバーなしの全画面で使うには：'+how+'。ホーム画面のアイコンから開いてください。<br><small>※ホーム画面のアプリとブラウザではデータの保存場所が別です。先にこの画面の「💾 保存」で書き出し、ホーム画面のアプリで「📂 読み込み」してください。</small></span><button type="button">閉じる</button>';
+    d.innerHTML='<details><summary>📱 全画面アプリとして使う方法</summary><p>'+how+'。ホーム画面のアイコンから開いてください。</p><p><small>※ホーム画面のアプリとブラウザではデータの保存場所が別です。先にこの画面の「💾 保存」で書き出し、ホーム画面のアプリで「📂 読み込み」してください。</small></p></details><button type="button">閉じる</button>';
     d.querySelector('button').onclick=function(){d.remove();try{localStorage.setItem(KEY,'1')}catch(e){}};
     top.insertAdjacentElement('afterend',d);
   }
