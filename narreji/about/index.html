@@ -326,7 +326,7 @@ footer span{margin-left:auto}
   const S=window.speechSynthesis,b=document.getElementById("play"),t=b.querySelector("span"),p=[...document.querySelectorAll("#demo span")];
   if(!S||!window.SpeechSynthesisUtterance)return;
   b.hidden=false;
-  let run=0;
+  let run=0,hold;   // hold：読んでいる文を持っておく（片づけられて、とちゅうで止まるのを防ぐ）
   const stop=()=>{run=0;S.cancel();p.forEach(e=>e.classList.remove("now"));t.textContent="声を聴いてみる"};
   const read=(i,id)=>{
     if(run!==id)return;
@@ -336,7 +336,7 @@ footer span{margin-left:auto}
     u.lang="ja-JP";if(v)u.voice=v;
     u.onend=()=>read(i+1,id);
     u.onerror=()=>{if(run===id)stop()};
-    S.speak(u);
+    hold=u;S.speak(u);
   };
   b.onclick=()=>{if(run){stop();return}S.cancel();run=Date.now();t.textContent="止める";read(0,run)};
   addEventListener("pagehide",stop);
