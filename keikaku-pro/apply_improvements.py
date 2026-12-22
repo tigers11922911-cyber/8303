@@ -993,6 +993,75 @@ $('#calHf').addEventListener('click',e=>{const t=e.target.closest('button[data-h
 {let k=0;$('.cal').addEventListener('scroll',()=>{if(!k)k=requestAnimationFrame(()=>{k=0;calHfUpd()})},{passive:true})}
 """)
 rep("if(ok==='people')scrollPT();", "if(ok==='people')scrollPT();if(ok==='calendar')calNow();")
+# ---------------------------------------------------------------- v8：スマホの台帳で、1画面に3〜4人見えるようにする
+# 上の操作（11個）を2段にまとめ、1人分の枠を3行に詰める。出す内容は減らさない。パソコン・iPad・印刷は変えない（screen かつ 640px 以下だけ）
+rep("/* v7：スマホの年間予定表。", """.pplTog,.card .cdL{display:none}
+/* v8：スマホの台帳。1段目＝検索・追加、2段目＝区分・「絞り込みなど」。年度・市町村・氏名・担当者・一覧表・CSV は押すと出る */
+@media screen and (max-width:640px){
+.pplBar{--rw:100px;gap:6px;padding:8px 10px;margin-bottom:10px}
+.pplLeft,.pplRight,.pplCtrls,.pplBar .pgA{display:contents}
+.pplCtrls #q{order:1;flex:1 1 calc(100% - var(--rw) - 8px);height:40px;min-height:40px;font-size:16px}.pplCtrls #q::placeholder{font-size:13px}
+.pplBar .pgA #addBtn{order:2;flex:0 0 var(--rw);height:40px;min-height:40px;padding:0 4px;font-size:0}.pplBar .pgA #addBtn::after{content:"＋ 追加";font-size:14px}
+.pplBar #seg{order:3;flex:1 1 calc(100% - var(--rw) - 8px);min-width:0;height:38px;grid-template-columns:repeat(3,auto)}.pplBar #seg button{min-height:32px;height:32px;padding:0 3px}
+.pplBar .pplTog{order:4;flex:0 0 var(--rw);display:inline-flex;align-items:center;justify-content:center;height:38px;min-height:38px;padding:0 2px;font-size:12px;border-radius:9px;white-space:nowrap}
+.pplBar .pplTog:not(.on):hover{border-color:var(--line);background:var(--card);color:var(--ink)}.pplBar .pplTog.on,.pplCtrls #staffFlt.on{border-color:var(--pri);background:var(--priSoft);color:var(--priT)}
+.pplBar #pplFy{order:5;height:38px}.pplBar #pplFy .btn{min-width:52px;height:32px;font-size:16px}
+.pplFltGrp{order:6}.pplCtrls #staffFlt{order:7;flex:1 1 100%}
+.pplFltGrp select,.pplCtrls #staffFlt{font-size:13px}
+.pplBar .pgA #viewModeBtn,.pplBar .pgA #csvPplBtn{order:8;flex:1 1 40%;height:38px;min-height:38px;font-size:13px}
+.pplBar:not(.open) #pplFy,.pplBar:not(.open) .pgA #viewModeBtn,.pplBar:not(.open) .pgA #csvPplBtn,.pplBar:not(.open) select:not(.on),.pplBar:not(.open):not(.flt) .pplFltGrp,.pplBar:not(.open)~#staffBar{display:none}
+/* 1人分の枠：1行目＝名前・サービス・頻度、2行目＝市町村・年齢など、3行目＝次の予定・金額 */
+#cards .grp{flex-wrap:wrap;gap:0 6px;padding:5px 10px;margin:0 0 7px}#cards .grp>span{margin-left:auto}#cards .cards+.grp{margin-top:14px}#cards .cards{gap:8px}
+#cards .card{display:grid;grid-template:"nm sv tg" auto "mt mt mt" auto "ft ft ft" auto/auto minmax(0,1fr) auto;align-items:baseline;gap:2px 6px;padding:6px 10px 7px;border-radius:12px}
+#cards .card>.n,#cards .card>.m{display:contents}
+#cards .card>.n>span:first-child{grid-area:nm;width:calc(100% + 3px);max-width:calc(100vw - 2*max(3.5vw,14px) - 170px);margin-right:-3px;font-size:16px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}#cards .card rt{font-size:9.5px;line-height:1.1}
+#cards .card .svbs{grid-area:sv;margin:0;gap:3px}#cards .card .svb{padding:1px 7px;font-size:11px}
+#cards .card .tag{grid-area:tg;padding:1px 8px;font-size:12px}#cards .card .tag .lk:empty{display:none}
+#cards .card .cdM{grid-area:mt;font-size:12.5px;line-height:1.4;color:var(--sub);word-break:keep-all;overflow-wrap:anywhere}#cards .card .cdN{white-space:nowrap}#cards .card.off .cdM::after{content:"・終了"}
+#cards .card>.m br,#cards .card .cdE,#cards .card dt,#cards .card dd small{display:none}
+#cards .card .cdF{grid-area:ft;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 5px}
+#cards .card .nxt{margin:0;gap:3px 6px}#cards .card .nxt>span:not(.pillB){padding:0;background:none;gap:0;font-size:0}#cards .card .nxt>span[data-r]::after{content:attr(data-r);margin-left:3px;font-size:12px}
+#cards .card dl{margin:0 0 0 auto;padding:0;border:0}#cards .card dd{font-size:13px;white-space:nowrap}
+#cards .card .cdL{display:inline;margin-right:2px;font-size:11px;font-weight:600;font-style:normal;color:var(--sub)}#cards .card dd>.cdL{margin:0 -1px 0 4px}
+/* 一覧表：年間予定表と同じく、名前の下に番号・市町村を小さく入れて左の列を細くする */
+.pt{width:calc(var(--ptw) - 21rem + 112px)!important}.pt col.cNm{width:112px!important}
+.pt thead th.pn,.pt td.pn{padding:5px 5px 5px 8px;white-space:normal}.pt .pnw{gap:4px;font-size:12.5px;line-height:1.25;word-break:keep-all}
+.pt .rw{grid-template:"nm nm nm" auto "no cy k2" auto/auto minmax(0,1fr) auto;gap:2px 3px}
+.pt .rw .nm{grid-area:nm;padding:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25}
+.pt .rw .no{grid-area:no}.pt .rw .cy{grid-area:cy;font-size:11px;line-height:1.3;white-space:normal}.pt .rw .k2{grid-area:k2}
+.pt .rw .nk{min-width:1.6em;height:1.5em;padding:0 2px;border-radius:5px;font-size:10.5px}.pt .rw .k2 .kb{font-size:9px}
+.pt .rw>span:last-child,.pt .rw.hd .no{display:none}
+.pt .rw.hd{grid-template:"nm nm" auto "cy k2" auto/auto 1fr;gap:3px}.pt .rw.hd .nm,.pt .rw.hd .cy,.pt .rw.hd .k2{justify-self:start}.pt .rw.hd .srtBtn{padding:2px 5px;min-height:24px;font-size:11px;gap:2px}
+}
+/* iPhoneの「拡大表示」など、幅が350px以下のとき */
+@media screen and (max-width:350px){
+.pplBar{--rw:84px}.pplCtrls #q{padding-left:8px;padding-right:6px}.pplCtrls #q::placeholder,.pplFltGrp select{font-size:12px}
+.pplBar .pplTog{padding:0;font-size:11px}
+.pplBar #seg button{padding:0 1px;font-size:11px;gap:2px}.pplBar #seg small{margin:0;font-size:10.5px}
+}
+/* v7：スマホの年間予定表。""")
+# サービスの印のうち、白い字が読みにくかった3色（GHなど・生介など・居宅など）を少し濃くする（一覧表の丸印も同じ色にそろえる）
+for k in ("svb", "svo"):
+    for n, o, w in (("h", "#d97706", "#b45309"), ("d", "#0891b2", "#0e7490"), ("v", "#059669", "#047857")):
+        rep(".%s.%s{background:%s}" % (k, n, o), ".%s.%s{background:%s}" % (k, n, w))
+rep(".card .nxt span{display:inline-flex;", ".card .nxt span:not(.pillB){display:inline-flex;")
+rep('<div class="seg compact" id="seg" role="tablist" aria-label="区分で切り替え"></div>\n', '<div class="seg compact" id="seg" role="tablist" aria-label="区分で切り替え"></div>\n      <button type="button" class="btn sm pplTog" id="pplTog" aria-expanded="false">絞り込みなど ▾</button>\n')
+rep('id="addBtn">＋ 利用者を追加</button>', 'id="addBtn" aria-label="利用者を追加">＋ 利用者を追加</button>')
+rep("「＋ 利用者を追加」から登録してください", '「＋ <span class="adL">利用者を</span>追加」から登録してください')
+rep("""  const staffs=staffList();
+  const hasUnassigned""", """  $('.pplBar').classList.toggle('flt',!!clrBtn&&!clrBtn.hidden);
+  const staffs=staffList();
+  const hasUnassigned""")
+rep("  const vmb=$('#viewModeBtn');", "  $('#staffFlt').classList.toggle('on',staffFltVal!=='all');$('#pplTog').classList.toggle('on',staffFltVal!=='all'||$('.pplBar').classList.contains('flt'));\n  const vmb=$('#viewModeBtn');")
+rep("<div class=\"m\">${esc([c.city,ageText(c),c.shienKubun,c.staffName?'担当:'+c.staffName:''].filter(Boolean).join('・'))}${(c.city||c.birth||c.shienKubun||c.staffName)?'<br>':''}${svBadges(c)}${c.status==='終了'?'・終了':''}</div>\n   ${(n.mon", "<div class=\"m\"><span class=\"cdM\">${[c.city,ageText(c),c.shienKubun,c.staffName?'担当:'+c.staffName:''].filter(Boolean).map((x,i,l)=>c.staffName&&i===l.length-1?`<span class=\"cdN\">${esc(x)}</span>`:esc(x)).join('・')}</span>${(c.city||c.birth||c.shienKubun||c.staffName)?'<br>':''}${svBadges(c)}${c.status==='終了'?'<span class=\"cdE\">・終了</span>':''}</div>\n   <div class=\"cdF\">${(n.mon")
+rep('<dd class="num"><span style="color:var(--ok)">${yen(r.actYen)}</span> <small style="color:var(--sub);font-weight:600">／</small> ${yen(r.remYen)}</dd></dl>\n   </div>`}', '<dd class="num"><span style="color:var(--ok)"><em class="cdL">実績</em>${yen(r.actYen)}</span> <small style="color:var(--sub);font-weight:600">／</small><em class="cdL">見込</em> ${yen(r.remYen)}</dd></dl></div>\n   </div>`}')
+rep("${n.mon!=null?`<span><i class=\"m\">モ</i>${lab(n.mon)}</span>`:''}${n.up!=null?`<span><i class=\"u\">更</i>${lab(n.up)}</span>`:''}", "${n.mon!=null?`<span data-r=\"${labR(n.mon)}\"><i class=\"m\">モ</i>${lab(n.mon)}</span>`:''}${n.up!=null?`<span data-r=\"${labR(n.up)}\"><i class=\"u\">更</i>${lab(n.up)}</span>`:''}")
+rep("function card(r){const c=r.c", "const labR=M=>lab(M).replace(/^令和/,'R');\nfunction card(r){const c=r.c")
+rep('<col style="width:${colW.nm}rem">', '<col class="cNm" style="width:${colW.nm}rem">')
+rep('<table class="pt" style="width:${tblRem}rem">', '<table class="pt" style="--ptw:${tblRem}rem;width:${tblRem}rem">')
+rep("$('#addBtn').addEventListener('click',()=>form(''));", """$('#addBtn').addEventListener('click',()=>form(''));
+// スマホの台帳：「絞り込みなど」を押すと、年度・市町村・氏名・担当者・一覧表・CSV が出る（続けて2回押しても閉じない）
+{const b=$('#pplTog');let t=0;b.addEventListener('click',()=>{const n=Date.now();if(n-t<450)return;t=n;const o=$('.pplBar').classList.toggle('open');b.setAttribute('aria-expanded',String(o));b.textContent=o?'閉じる ▴':'絞り込みなど ▾'})}""")
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]

@@ -631,7 +631,7 @@ main{max-width:1600px;margin:0 auto;padding:18px max(3.5vw,14px) 28px}
 .svb.spare{background:transparent!important;color:var(--sub)!important;border:1.5px dashed color-mix(in srgb,var(--line) 95%,var(--sub));box-shadow:none!important;font-weight:700}
 .pt td.svc{text-align:center;padding:6px 3px;color:var(--sub);font-size:12.5px}
 .pt td.svc.spare{background:color-mix(in srgb,var(--plane) 24%,var(--card))}
-.svo{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;box-shadow:0 2px 5px rgb(0 0 0/.2),inset 0 1px 1px rgb(255 255 255/.38)}.svo.h{background:#d97706}.svo.d{background:#0891b2}.svo.w{background:#2563eb}.svo.v{background:#059669}.svo.s{background:#e11d48}.svo.k{background:#7c3aed}.svo.c{background:#475569}.svo.o{background:#64748b}
+.svo{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;box-shadow:0 2px 5px rgb(0 0 0/.2),inset 0 1px 1px rgb(255 255 255/.38)}.svo.h{background:#b45309}.svo.d{background:#0e7490}.svo.w{background:#2563eb}.svo.v{background:#047857}.svo.s{background:#e11d48}.svo.k{background:#7c3aed}.svo.c{background:#475569}.svo.o{background:#64748b}
 .pt tr.pg td.svc,.pt tfoot td.svc{font-weight:800;color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
 .pt tr.pg td.svc small,.pt tfoot td.svc small{font-size:10.5px;font-weight:700;color:var(--sub);margin-left:1px}
 .pt tr.pg td.svc .zDot,.pt tfoot td.svc .zDot{opacity:.28;font-style:normal}
@@ -667,7 +667,7 @@ main{max-width:1600px;margin:0 auto;padding:18px max(3.5vw,14px) 28px}
 .pt tfoot td.amt.est{background:color-mix(in srgb,var(--pri) 5%,var(--plane));color:var(--priT)}
 .pt td.sv{min-width:10em}.pt td.sv .svbs{flex-wrap:nowrap}
 .svbs{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}.svb{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1.5;white-space:nowrap;color:#fff;box-shadow:0 1px 2px rgb(0 0 0/.12)}
-.svb.h{background:#d97706}.svb.d{background:#0891b2}.svb.w{background:#2563eb}.svb.v{background:#059669}.svb.s{background:#e11d48}.svb.k{background:#7c3aed}.svb.c{background:#475569}.svb.o{background:#64748b}
+.svb.h{background:#b45309}.svb.d{background:#0e7490}.svb.w{background:#2563eb}.svb.v{background:#047857}.svb.s{background:#e11d48}.svb.k{background:#7c3aed}.svb.c{background:#475569}.svb.o{background:#64748b}
 .card .m .svbs{margin-top:5px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .card{border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:14px;padding:13px 15px;text-align:left;background:var(--card);width:100%;box-shadow:var(--sh);cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
@@ -677,7 +677,7 @@ main{max-width:1600px;margin:0 auto;padding:18px max(3.5vw,14px) 28px}
 .card .m{font-size:13.5px;color:var(--sub);margin-top:3px}
 ruby rt{font-size:11px;color:var(--sub);font-weight:500}
 .card .nxt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px}
-.card .nxt span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:var(--plane);font-weight:700}
+.card .nxt span:not(.pillB){display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:var(--plane);font-weight:700}
 .card .nxt i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font-style:normal;font-size:10px;color:#fff;font-weight:800}
 .card .nxt i.m{background:var(--mo)}.card .nxt i.u{background:var(--up)}
 .card dl{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:14px}
@@ -710,6 +710,7 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
     <div class="pplLeft">
       <div class="fyb" id="pplFy"><button type="button" class="btn" data-fyb="-1" aria-label="前の年度" title="前の年度">‹</button><b class="fyLab"></b><button type="button" class="btn" data-fyb="1" aria-label="次の年度" title="次の年度">›</button></div>
       <div class="seg compact" id="seg" role="tablist" aria-label="区分で切り替え"></div>
+      <button type="button" class="btn sm pplTog" id="pplTog" aria-expanded="false">絞り込みなど ▾</button>
       <div class="pplFltGrp" aria-label="市町村別・氏名別絞り込み">
         <select id="cityFlt" aria-label="市町村別で絞り込み"></select>
         <select id="nameFlt" aria-label="氏名別で絞り込み"></select>
@@ -721,7 +722,7 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
         <input id="q" type="search" placeholder="名前・番号・市町村で検索" aria-label="検索" title="名前・ふりがな・受給者証番号・市町村・サービスで検索">
         <select id="staffFlt" aria-label="担当者で絞り込み"></select>
       </div>
-      <div class="pgA"><button type="button" class="btn sm" id="viewModeBtn" title="一覧表とカード表示を切り替え">🪪 カード表示</button><button type="button" class="btn sm" id="csvPplBtn" title="利用者台帳CSVを出力">📥 CSV出力</button><button type="button" class="btn sm pri" id="addBtn">＋ 利用者を追加</button></div>
+      <div class="pgA"><button type="button" class="btn sm" id="viewModeBtn" title="一覧表とカード表示を切り替え">🪪 カード表示</button><button type="button" class="btn sm" id="csvPplBtn" title="利用者台帳CSVを出力">📥 CSV出力</button><button type="button" class="btn sm pri" id="addBtn" aria-label="利用者を追加">＋ 利用者を追加</button></div>
     </div>
   </div>
   <div id="staffBar"></div>
@@ -1117,6 +1118,50 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
 .cal tr.calSim td{background:color-mix(in srgb,#facc15 10%,var(--card))}.cal tr.calSim td:first-child{background:color-mix(in srgb,#facc15 16%,var(--card))}.cal tr.calSim .simDot{outline:2px dashed #ca8a04;outline-offset:1px;opacity:.9}.cal .simN{display:block;font-size:10.5px;font-weight:800;color:light-dark(#7a4b00,#fbbf24);line-height:1.1}
 .cal tr.calSimHd td{background:color-mix(in srgb,#facc15 22%,var(--card));font-size:12.5px;font-weight:800;color:var(--ink);text-align:left;padding:6px 10px;position:static}.cal tr.calSimTot td{background:color-mix(in srgb,#facc15 14%,var(--card))}.cal tr.calSimTot td small{display:block;font-size:10.5px;color:light-dark(#7a4b00,#fbbf24)}
 .fySegBar .seg.calHf{display:none}
+.pplTog,.card .cdL{display:none}
+/* v8：スマホの台帳。1段目＝検索・追加、2段目＝区分・「絞り込みなど」。年度・市町村・氏名・担当者・一覧表・CSV は押すと出る */
+@media screen and (max-width:640px){
+.pplBar{--rw:100px;gap:6px;padding:8px 10px;margin-bottom:10px}
+.pplLeft,.pplRight,.pplCtrls,.pplBar .pgA{display:contents}
+.pplCtrls #q{order:1;flex:1 1 calc(100% - var(--rw) - 8px);height:40px;min-height:40px;font-size:16px}.pplCtrls #q::placeholder{font-size:13px}
+.pplBar .pgA #addBtn{order:2;flex:0 0 var(--rw);height:40px;min-height:40px;padding:0 4px;font-size:0}.pplBar .pgA #addBtn::after{content:"＋ 追加";font-size:14px}
+.pplBar #seg{order:3;flex:1 1 calc(100% - var(--rw) - 8px);min-width:0;height:38px;grid-template-columns:repeat(3,auto)}.pplBar #seg button{min-height:32px;height:32px;padding:0 3px}
+.pplBar .pplTog{order:4;flex:0 0 var(--rw);display:inline-flex;align-items:center;justify-content:center;height:38px;min-height:38px;padding:0 2px;font-size:12px;border-radius:9px;white-space:nowrap}
+.pplBar .pplTog:not(.on):hover{border-color:var(--line);background:var(--card);color:var(--ink)}.pplBar .pplTog.on,.pplCtrls #staffFlt.on{border-color:var(--pri);background:var(--priSoft);color:var(--priT)}
+.pplBar #pplFy{order:5;height:38px}.pplBar #pplFy .btn{min-width:52px;height:32px;font-size:16px}
+.pplFltGrp{order:6}.pplCtrls #staffFlt{order:7;flex:1 1 100%}
+.pplFltGrp select,.pplCtrls #staffFlt{font-size:13px}
+.pplBar .pgA #viewModeBtn,.pplBar .pgA #csvPplBtn{order:8;flex:1 1 40%;height:38px;min-height:38px;font-size:13px}
+.pplBar:not(.open) #pplFy,.pplBar:not(.open) .pgA #viewModeBtn,.pplBar:not(.open) .pgA #csvPplBtn,.pplBar:not(.open) select:not(.on),.pplBar:not(.open):not(.flt) .pplFltGrp,.pplBar:not(.open)~#staffBar{display:none}
+/* 1人分の枠：1行目＝名前・サービス・頻度、2行目＝市町村・年齢など、3行目＝次の予定・金額 */
+#cards .grp{flex-wrap:wrap;gap:0 6px;padding:5px 10px;margin:0 0 7px}#cards .grp>span{margin-left:auto}#cards .cards+.grp{margin-top:14px}#cards .cards{gap:8px}
+#cards .card{display:grid;grid-template:"nm sv tg" auto "mt mt mt" auto "ft ft ft" auto/auto minmax(0,1fr) auto;align-items:baseline;gap:2px 6px;padding:6px 10px 7px;border-radius:12px}
+#cards .card>.n,#cards .card>.m{display:contents}
+#cards .card>.n>span:first-child{grid-area:nm;width:calc(100% + 3px);max-width:calc(100vw - 2*max(3.5vw,14px) - 170px);margin-right:-3px;font-size:16px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}#cards .card rt{font-size:9.5px;line-height:1.1}
+#cards .card .svbs{grid-area:sv;margin:0;gap:3px}#cards .card .svb{padding:1px 7px;font-size:11px}
+#cards .card .tag{grid-area:tg;padding:1px 8px;font-size:12px}#cards .card .tag .lk:empty{display:none}
+#cards .card .cdM{grid-area:mt;font-size:12.5px;line-height:1.4;color:var(--sub);word-break:keep-all;overflow-wrap:anywhere}#cards .card .cdN{white-space:nowrap}#cards .card.off .cdM::after{content:"・終了"}
+#cards .card>.m br,#cards .card .cdE,#cards .card dt,#cards .card dd small{display:none}
+#cards .card .cdF{grid-area:ft;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 5px}
+#cards .card .nxt{margin:0;gap:3px 6px}#cards .card .nxt>span:not(.pillB){padding:0;background:none;gap:0;font-size:0}#cards .card .nxt>span[data-r]::after{content:attr(data-r);margin-left:3px;font-size:12px}
+#cards .card dl{margin:0 0 0 auto;padding:0;border:0}#cards .card dd{font-size:13px;white-space:nowrap}
+#cards .card .cdL{display:inline;margin-right:2px;font-size:11px;font-weight:600;font-style:normal;color:var(--sub)}#cards .card dd>.cdL{margin:0 -1px 0 4px}
+/* 一覧表：年間予定表と同じく、名前の下に番号・市町村を小さく入れて左の列を細くする */
+.pt{width:calc(var(--ptw) - 21rem + 112px)!important}.pt col.cNm{width:112px!important}
+.pt thead th.pn,.pt td.pn{padding:5px 5px 5px 8px;white-space:normal}.pt .pnw{gap:4px;font-size:12.5px;line-height:1.25;word-break:keep-all}
+.pt .rw{grid-template:"nm nm nm" auto "no cy k2" auto/auto minmax(0,1fr) auto;gap:2px 3px}
+.pt .rw .nm{grid-area:nm;padding:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25}
+.pt .rw .no{grid-area:no}.pt .rw .cy{grid-area:cy;font-size:11px;line-height:1.3;white-space:normal}.pt .rw .k2{grid-area:k2}
+.pt .rw .nk{min-width:1.6em;height:1.5em;padding:0 2px;border-radius:5px;font-size:10.5px}.pt .rw .k2 .kb{font-size:9px}
+.pt .rw>span:last-child,.pt .rw.hd .no{display:none}
+.pt .rw.hd{grid-template:"nm nm" auto "cy k2" auto/auto 1fr;gap:3px}.pt .rw.hd .nm,.pt .rw.hd .cy,.pt .rw.hd .k2{justify-self:start}.pt .rw.hd .srtBtn{padding:2px 5px;min-height:24px;font-size:11px;gap:2px}
+}
+/* iPhoneの「拡大表示」など、幅が350px以下のとき */
+@media screen and (max-width:350px){
+.pplBar{--rw:84px}.pplCtrls #q{padding-left:8px;padding-right:6px}.pplCtrls #q::placeholder,.pplFltGrp select{font-size:12px}
+.pplBar .pplTog{padding:0;font-size:11px}
+.pplBar #seg button{padding:0 1px;font-size:11px;gap:2px}.pplBar #seg small{margin:0;font-size:10.5px}
+}
 /* v7：スマホの年間予定表。名前の下に番号・市町村を小さく入れて左の列を細くし、6か月がちょうど入る幅にする */
 @media screen and (max-width:640px){
 .fySegBar .seg.calHf{display:grid;grid-template-columns:repeat(3,1fr);flex:1 1 100%;padding:3px}.fySegBar .seg.calHf button{min-height:34px;height:34px}
@@ -1902,6 +1947,7 @@ function renderPeople(R){
   // 表ヘッダからのサービス抽出状態が残っている場合、対象者がいなくなったら解除
   if(svcFltVal!=='all'&&!R.rows.some(r=>svList(r.c).includes(svcFltVal)))svcFltVal='all';
   const clrBtn=$('#fltClrBtn');if(clrBtn)clrBtn.hidden=(cityFltVal==='all'&&nameFltVal==='all'&&svcFltVal==='all');
+  $('.pplBar').classList.toggle('flt',!!clrBtn&&!clrBtn.hidden);
   const staffs=staffList();
   const hasUnassigned=live.some(r=>!r.c.staffName);
   if(staffFltVal!=='all'&&staffFltVal!=='__none__'&&!staffs.includes(staffFltVal))staffFltVal='all';
@@ -1911,6 +1957,7 @@ function renderPeople(R){
     $('#staffBar').innerHTML=`<div class="staffPills">`+staffs.map(s=>{const rs=live.filter(r=>(r.c.staffName||'')===s),cnt=rs.reduce((a,r)=>a+r.mks.filter(Boolean).length,0),yv=rs.reduce((a,r)=>a+r.yen,0);return`<span class="staffPill">👤 ${esc(s)}：<b>${rs.length}人</b>（年${cnt}件・${yen(yv)}）</span>`}).join('')+(hasUnassigned?`<span class="staffPill">未設定：<b>${live.filter(r=>!r.c.staffName).length}人</b></span>`:'')+`</div>`;
   }else{$('#staffBar').innerHTML=''}
   const useTable=pplMode==='table'||(pplMode==='auto'&&WIDE.matches);
+  $('#staffFlt').classList.toggle('on',staffFltVal!=='all');$('#pplTog').classList.toggle('on',staffFltVal!=='all'||$('.pplBar').classList.contains('flt'));
   const vmb=$('#viewModeBtn');if(vmb)vmb.textContent=useTable?'🪪 カード表示':'▦ 一覧表';
   const matchName=c=>nameFltVal==='all'?true:nameFltVal.startsWith('id:')?c.id===nameFltVal.slice(3):nameFltVal.startsWith('g:')?kanaRow(c)===nameFltVal.slice(2):nameFltVal.startsWith('i:')?engInit(c)===nameFltVal.slice(2):true;
   const matchNoSvc=r=>(!q||(dname(r.c)+kana(r.c)+(r.c.city||'')+(r.c.certNo||'')+(r.c.shienKubun||'')+(r.c.staffName||'')+r.c.service+r.c.note).includes(q))&&(cityFltVal==='all'||(r.c.city||'その他')===cityFltVal)&&matchName(r.c)&&(staffFltVal==='all'||(staffFltVal==='__none__'?!r.c.staffName:(r.c.staffName||'')===staffFltVal));
@@ -1918,7 +1965,7 @@ function renderPeople(R){
   const cnt=k=>live.filter(r=>matchFlt(r)&&(k==='all'||r.c.kind===k)).length;
   $('#seg').innerHTML=[['all','すべて','すべて'],['者',kb('者'),'障害者'],['児',kb('児'),'障害児']].map(([k,l,lb])=>`<button role="tab" aria-selected="${kf===k}" aria-label="${lb}" class="${kf===k?'on':''}" data-k="${k}">${l}<small>${cnt(k)}人</small></button>`).join('');
   const list=R.rows.filter(r=>matchFlt(r)&&(kf==='all'||r.c.kind===kf));
-  if(!list.length){$('#cards').innerHTML='<p class="empty">該当する利用者がいません。検索条件を変えるか、「＋ 利用者を追加」から登録してください。</p>';return}
+  if(!list.length){$('#cards').innerHTML='<p class="empty">該当する利用者がいません。検索条件を変えるか、「＋ <span class="adL">利用者を</span>追加」から登録してください。</p>';return}
   const allSvcUsed=new Set();R.rows.filter(r=>matchNoSvc(r)&&(kf==='all'||r.c.kind===kf)).forEach(r=>svList(r.c).forEach(x=>allSvcUsed.add(x)));
   const yMap={},actMap={},remMap={};R.rows.forEach(r=>{yMap[r.c.id]=r.yen;actMap[r.c.id]=r.actYen;remMap[r.c.id]=r.remYen});
   const grp=k=>{const g=sortPeopleGroup(list.filter(r=>r.c.kind===k),yMap,actMap,remMap);if(!g.length)return'';const y=g.reduce((a,r)=>a+r.yen,0);
@@ -1944,7 +1991,7 @@ function peopleTable(list,R,svcPool){
   // 均等幅レイアウト：左固定列を年間予定表と同一配列（No.・市町村・特・利用者・›）に統一＋ソートボタン幅を確保
   const colW={nm:21.0,stf:5.8,age:5.0,frq:5.4,svc:4.6,act:7.4,est:7.8};
   const tblRem=(colW.nm+(hasStf?colW.stf:0)+colW.age+colW.frq+svcTotCols*colW.svc+colW.act+colW.est).toFixed(1);
-  const colgroup=`<colgroup><col style="width:${colW.nm}rem">${hasStf?`<col style="width:${colW.stf}rem">`:''}<col style="width:${colW.age}rem"><col style="width:${colW.frq}rem">${Array.from({length:svcTotCols},()=>`<col style="width:${colW.svc}rem">`).join('')}<col style="width:${colW.act}rem"><col style="width:${colW.est}rem"></colgroup>`;
+  const colgroup=`<colgroup><col class="cNm" style="width:${colW.nm}rem">${hasStf?`<col style="width:${colW.stf}rem">`:''}<col style="width:${colW.age}rem"><col style="width:${colW.frq}rem">${Array.from({length:svcTotCols},()=>`<col style="width:${colW.svc}rem">`).join('')}<col style="width:${colW.act}rem"><col style="width:${colW.est}rem"></colgroup>`;
   const sb=(k,lb,cls='')=>{
     const on=pplSort.key===k,ic=on?(pplSort.dir==='asc'?'▲':'▼'):'⇅';
     const dTxt=on?(pplSort.dir==='asc'?'昇順':'降順'):'標準順';
@@ -1976,13 +2023,14 @@ function peopleTable(list,R,svcPool){
       return`<tr class="pr${cs?' csep':''}${c.status==='終了'?' off':''}" data-id="${esc(c.id)}"><td class="pn" tabindex="0" role="button" title="詳細を開く" aria-label="${esc(dname(c))}の詳細を開く"><div class="rw"><span class="no nk ${k==='児'?'c':'a'}">${i+1}</span><span class="cy">${esc(c.city||'—')}</span><span class="k2">${c.special?TK:''}</span><span class="nm">${nameHtml(c)}</span><span class="go">›</span></div></td>${hasStf?`<td class="frqC">${esc(c.staffName||'—')}</td>`:''}<td class="ageC num">${a?a.n+'歳':'—'}</td><td class="frqC">${c.freq===1?'毎月':c.freq===12?'年1回':c.freq+'か月'}</td>${cols.map((x,idx)=>`<td class="svc${idx===0?' firstSvc':''}${svcFltVal===x?' on':''}">${sv.includes(x)?`<span class="svo ${SVAB[x]?SVAB[x][1]:'o'}" title="${esc(x)}"></span>`:''}</td>`).join('')}${SPARES.map((_,idx)=>`<td class="svc spare${cols.length===0&&idx===0?' firstSvc':''}"></td>`).join('')}<td class="amt act${av?'':' z0'}">${yen(av)}</td><td class="amt est${rv?'':' z0'}">${yen(rv)}</td></tr>`}).join('')};
   const totCnt=x=>list.filter(r=>svList(r.c).includes(x)).length;
   const foot=`<tfoot><tr><td class="pn"><div class="pnw">合計　${list.length}人</div></td><td colspan="${hasStf?3:2}"></td>${cols.map((x,idx)=>`<td class="svc${idx===0?' firstSvc':''}${svcFltVal===x?' on':''}">${fmtNin(totCnt(x))}</td>`).join('')}${SPARES.map((_,idx)=>`<td class="svc spare${cols.length===0&&idx===0?' firstSvc':''}"><i class="zDot">·</i></td>`).join('')}<td class="amt act">${yen(allAct)}</td><td class="amt est">${yen(allRem)}</td></tr></tfoot>`;
-  return`<div class="ptw" id="ptW"><table class="pt" style="width:${tblRem}rem">${colgroup}${head}<tbody>${grp('者')+grp('児')}</tbody>${foot}</table></div><p class="note" style="text-align:center">各列の見出しボタン（⇅）で昇順▲・降順▼に並び替えできます（もう一度押すと元に戻ります）。各サービス列（予備3枠含む）は均等幅で、利用者の列（No.〜利用者）を押すと詳細が開きます。</p>`;
+  return`<div class="ptw" id="ptW"><table class="pt" style="--ptw:${tblRem}rem;width:${tblRem}rem">${colgroup}${head}<tbody>${grp('者')+grp('児')}</tbody>${foot}</table></div><p class="note" style="text-align:center">各列の見出しボタン（⇅）で昇順▲・降順▼に並び替えできます（もう一度押すと元に戻ります）。各サービス列（予備3枠含む）は均等幅で、利用者の列（No.〜利用者）を押すと詳細が開きます。</p>`;
 }
+const labR=M=>lab(M).replace(/^令和/,'R');
 function card(r){const c=r.c,n=nexts(c),fl=clientLawFlags(c);return`<div class="card ${c.kind==='児'?'kc':'ka'}${c.status==='終了'?' off':''}" data-id="${esc(c.id)}" role="button" tabindex="0" aria-label="${esc(dname(c))}の詳細">
    <div class="n"><span>${nameHtml(c)}</span><span class="tag"><i class="lk">${c.special?TK:''}</i><span>${c.freq===1?'毎月':c.freq===12?'年1回':c.freq+'か月'}</span></span></div>
-   <div class="m">${esc([c.city,ageText(c),c.shienKubun,c.staffName?'担当:'+c.staffName:''].filter(Boolean).join('・'))}${(c.city||c.birth||c.shienKubun||c.staffName)?'<br>':''}${svBadges(c)}${c.status==='終了'?'・終了':''}</div>
-   ${(n.mon!=null||n.up!=null||fl.length)?`<div class="nxt">${n.mon!=null?`<span><i class="m">モ</i>${lab(n.mon)}</span>`:''}${n.up!=null?`<span><i class="u">更</i>${lab(n.up)}</span>`:''}${fl.map(f=>`<span class="pillB ${f.type}">${esc(f.badge)}</span>`).join('')}</div>`:''}
-   <dl><dt>実績 ／ 収入見込み</dt><dd class="num"><span style="color:var(--ok)">${yen(r.actYen)}</span> <small style="color:var(--sub);font-weight:600">／</small> ${yen(r.remYen)}</dd></dl>
+   <div class="m"><span class="cdM">${[c.city,ageText(c),c.shienKubun,c.staffName?'担当:'+c.staffName:''].filter(Boolean).map((x,i,l)=>c.staffName&&i===l.length-1?`<span class="cdN">${esc(x)}</span>`:esc(x)).join('・')}</span>${(c.city||c.birth||c.shienKubun||c.staffName)?'<br>':''}${svBadges(c)}${c.status==='終了'?'<span class="cdE">・終了</span>':''}</div>
+   <div class="cdF">${(n.mon!=null||n.up!=null||fl.length)?`<div class="nxt">${n.mon!=null?`<span data-r="${labR(n.mon)}"><i class="m">モ</i>${lab(n.mon)}</span>`:''}${n.up!=null?`<span data-r="${labR(n.up)}"><i class="u">更</i>${lab(n.up)}</span>`:''}${fl.map(f=>`<span class="pillB ${f.type}">${esc(f.badge)}</span>`).join('')}</div>`:''}
+   <dl><dt>実績 ／ 収入見込み</dt><dd class="num"><span style="color:var(--ok)"><em class="cdL">実績</em>${yen(r.actYen)}</span> <small style="color:var(--sub);font-weight:600">／</small><em class="cdL">見込</em> ${yen(r.remYen)}</dd></dl></div>
    </div>`}
 WIDE.addEventListener('change',()=>renderPeople(calc()));
 // テーブル表示では左固定の利用者列（td.pn）をクリックした時だけ詳細を開く
@@ -3127,6 +3175,8 @@ $('#calT').addEventListener('keydown',e=>{
 $('#cards').addEventListener('click',e=>{if(e.target.closest('.sxb'))return;const c=e.target.closest('.card');if(c)detail(c.dataset.id)});
 $('#cards').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card')){detail(e.target.dataset.id);return}const pn=(e.key==='Enter'||e.key===' ')&&e.target.closest('tr.pr[data-id] td.pn');if(pn){e.preventDefault();const tr=pn.closest('tr.pr[data-id]');if(tr)detail(tr.dataset.id)}});
 $('#addBtn').addEventListener('click',()=>form(''));
+// スマホの台帳：「絞り込みなど」を押すと、年度・市町村・氏名・担当者・一覧表・CSV が出る（続けて2回押しても閉じない）
+{const b=$('#pplTog');let t=0;b.addEventListener('click',()=>{const n=Date.now();if(n-t<450)return;t=n;const o=$('.pplBar').classList.toggle('open');b.setAttribute('aria-expanded',String(o));b.textContent=o?'閉じる ▴':'絞り込みなど ▾'})}
 $('#q').addEventListener('input',()=>renderPeople(calc()));
 function swipeFY(el,sc){let x0=null,y0=0,t0=0,atL=true,atR=true;
   el.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();if(sc){atL=sc.scrollLeft<=2;atR=sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-2}},{passive:true});
