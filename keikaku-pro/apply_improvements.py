@@ -1322,6 +1322,204 @@ rep('.detFormsHd{display:flex;align-items:center;', '.detFormsHd span+span{white
 # 編集の途中なら、変更を保存するか先に聞く（詳細からは今までどおり、すぐ移る）
 rep("if(a==='forms'){openFormsFor(id,b.dataset.ftab||'ichiran','');return}", "if(a==='forms'){const t=b.dataset.ftab||'ichiran';leave(()=>openFormsFor(id,t,''));return}")
 
+# ---------------------------------------------------------------- v13：使う人の一日（朝の確認・訪問のあと・月初の請求・はじめて使う日）に沿った見直し
+# 1) 開いただけの空の記録を「実施済」に数えない。書き始めたら（その回のどれかの欄を入れたら）普通の記録になる
+crep("""  function openMonth(ym) {
+    const a = arr('mons'); let i = a.findIndex(r => r && ymOf(r.date) === ym);
+    if (i < 0) {
+      const rec = { date: ym === ymOf(todayISO()) ? todayISO() : `${ym}-01`, method: '居宅を訪問して面接' };
+      i = a.findIndex(r => r && s(r.date) > rec.date); if (i < 0) i = a.length;
+      a.splice(i, 0, rec); touch();
+    }
+    showRec(i);
+  }""", """  // keep＝「記録を足す」で作った回。それ以外（開いただけ）の回には auto を付け、書き始めるまで実施済に数えない
+  function openMonth(ym, keep) {
+    const a = arr('mons'), day = ym === ymOf(todayISO()) ? todayISO() : `${ym}-01`;
+    for (let j = a.length - 1; j >= 0; j--) if (a[j] && a[j].auto && ymOf(a[j].date) !== ym) a.splice(j, 1);
+    let i = a.findIndex(r => r && ymOf(r.date) === ym);
+    if (i >= 0 && a[i].auto) { a[i].date = day; if (keep) { delete a[i].auto; touch(); } }
+    if (i < 0) {
+      const rec = { date: day, method: '居宅を訪問して面接' };
+      if (!keep) rec.auto = true;
+      i = a.findIndex(r => r && s(r.date) > rec.date); if (i < 0) i = a.length;
+      a.splice(i, 0, rec);
+      if (keep) touch(); else if (!unsaved) takeSnap();
+    }
+    showRec(i);
+  }""")
+crep("if (nx) { openMonth(nx.ym); return; }", "if (nx) { openMonth(nx.ym, true); return; }")
+crep("nowYm = ymOf(todayISO()), recs = (d.mons || []).filter(r => r && r.date);\n    const out = [];", "nowYm = ymOf(todayISO()), recs = (d.mons || []).filter(r => r && r.date && !r.auto);\n    const out = [];")
+crep("const ym = r && ymOf(r.date); if (ym && !map[ym]) map[ym] = 'extra';", "const ym = r && !r.auto && ymOf(r.date); if (ym && !map[ym]) map[ym] = 'extra';")
+crep("late = sch.filter(x => x.st === 'late'), recs = (d.mons || []).filter(r => r && r.date), notVisit", "late = sch.filter(x => x.st === 'late'), recs = (d.mons || []).filter(r => r && r.date && !r.auto), notVisit")
+crep("recs = (d.mons || []).filter(r => r && r.date).sort(", "recs = (d.mons || []).filter(r => r && r.date && !r.auto).sort(")
+crep("""</summary><div class="body">
+        ${fields(F.date(b + '.date', '実施日')""", """</summary><div class="body">
+        ${r.auto ? `<p class="note" id="monauto-${i}">まだ書いていない回です。どれか1つでも入力すると「実施済」になります。</p>` : ''}
+        ${fields(F.date(b + '.date', '実施日')""")
+crep("""    const k = e.target.dataset && e.target.dataset.k || '';
+    if (/^mons\\.\\d+\\.(chg|method)|""", """    const k = e.target.dataset && e.target.dataset.k || '';
+    const am = k.match(/^mons\\.(\\d+)\\./), ar = am && (D().mons || [])[am[1]];
+    if (ar && ar.auto) { delete ar.auto; const n = document.getElementById('monauto-' + am[1]); if (n) n.remove(); }
+    if (/^mons\\.\\d+\\.(chg|method)|""")
+
+# 2) 台帳から開いたとき、目当ての場所で止まるようにする（あとから台帳の欄が読み込まれて伸びても、ずれない）
+crep("""    const top = document.querySelector('header.top'), off = (top ? top.getBoundingClientRect().height : 0) + 8;   // 上に止まっている見出しの下に出す
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - off), behavior: 'smooth' });""",
+"""    if (navHold) { navHold.id = 'monrec-' + i; navFix(); return; }
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - navOff()), behavior: 'smooth' });""")
+crep("""function scrollToMasterSec(sec) {
+  if (!sec) return;""", """// 台帳から開いた直後は、自分で画面を動かすまで目当ての場所を保つ
+var navHold = null;
+function navOff() {   // 上に止まっている見出しと「入力中」の帯の高さ
+  const h = document.querySelector('header.top'), n = document.getElementById('mNavSticky'), st = el => el && getComputedStyle(el).position === 'sticky' ? el.offsetHeight : 0;
+  return st(h) + st(n) + 12;
+}
+function navFix() {
+  if (!navHold) return;
+  if (Date.now() > navHold.until) { navHold = null; return; }
+  const el = document.getElementById(navHold.id); if (!el) return;
+  window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - navOff()), behavior: 'instant' });
+  updateMasterLoc();
+}
+function navStart(id) { navHold = { id, until: Date.now() + 5000 }; navFix(); requestAnimationFrame(navFix); }
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { navHold = null; }, { passive: true, capture: true }));
+if (window.ResizeObserver) new ResizeObserver(() => navFix()).observe(document.getElementById('main'));
+function scrollToMasterSec(sec) {
+  if (!sec) return;""")
+crep("    if (targetSec) scrollToMasterSec(targetSec);\n", "    if (targetSec) navStart('msec-' + targetSec);\n")
+crep("      if (targetSec) scrollToMasterSec(targetSec); else window.scrollTo({ top: 0 });", "      if (targetSec) navStart('msec-' + targetSec); else { navHold = null; window.scrollTo({ top: 0 }); }")
+
+# 3) 月次進捗：文字を押すと開く・丸を押すと済。②計画案と③担当者会議を別々に数える（③は 2.5）
+rep("mons=Array.isArray(d.mons)?d.mons.filter(r=>r&&r.date):[];", "mons=Array.isArray(d.mons)?d.mons.filter(r=>r&&r.date&&!r.auto):[];")
+rep("return{hasData:!!c,monCount:mons.length,monYms,", "return{hasData:!!c,monCount:mons.length,monYms,monFull:new Set(mons.filter(monHas).map(r=>String(r.date).slice(0,7))),")
+rep("function formsRecSummary(cid){", """// 日付と方法のほかに、何か書いてあるモニタリング記録か
+const monHas=r=>Object.entries(r||{}).some(([k,v])=>!['date','method','auto'].includes(k)&&(v&&typeof v==='object'?Object.values(v).some(g=>g&&(typeof g==='object'?Object.values(g).some(Boolean):true)):!!v));
+function formsRecSummary(cid){""")
+rep("c.data.mons.filter(r=>r&&r.date).length:0),0);", "c.data.mons.filter(r=>r&&r.date&&!r.auto).length:0),0);")
+rep("""${hasThisMon?'<span class="wkFrmBadge">✓ 今月モニタ記録済</span>':''}""", """${fs.monFull&&fs.monFull.has(wkYm)?'<span class="wkFrmBadge">✓ 今月モニタ記録済</span>':hasThisMon?'<span class="wkFrmBadge wait">今月の記録は日付だけ</span>':''}""")
+rep("if(!rec||!rec.date)return;", "if(!rec||!rec.date||rec.auto)return;")
+rep("const targetSt=hasDetail?3:2;", "const targetSt=hasDetail?3:monHas(rec)?2:1;")
+rep("          if(p.st<2)p.st=2;\n", "          const kt=/[◎計]/.test(mark(cl,mIdx)||'')?2.5:2;if(p.st<kt)p.st=kt;\n")
+rep("{st:2,lbl:'③ 担当者会議',tab:'kaigi'", "{st:2.5,lbl:'③ 担当者会議',tab:'kaigi'")
+rep("${sd.map(s=>{\n        if(s.bill){", "${sd.map((s,si)=>{\n        if(s.bill){")
+_a = head.index('        return`<button type="button" class="stp${cls}" data-wst="${s.st}"')
+_b = head.index('\n', _a)
+head = head[:_a] + """        const pv=si?sd[si-1].st:0,nm=s.lbl.replace(/^\\S+\\s/,'');
+        return`<div class="stp${cls}" data-wst="${s.st}" data-wjump="${s.tab}"${s.wym?` data-wym="${s.wym}"`:''}><button type="button" class="stpChk" data-wst-only="${s.st}" data-wprev="${pv}" aria-pressed="${reached}" aria-label="${esc(nm)}を${reached?'まだに戻す':'済にする'}" title="${reached?'まだに戻す':'済にする'}"><span>${reached?'✓':''}</span></button><button type="button" class="stpLbl" title="${esc(s.tip)}"><i>${s.lbl.replace(" ","&nbsp;").replace("・","・</i><wbr><i>")}</i></button></div>`;""" + head[_b:]
+rep("""    const p=ensureProg(wkM,cid),st=+stOnly.dataset.wstOnly;
+    p.st=(p.st>=st)?Math.max(0,st-1):st;
+    commit();""", """    const st=+stOnly.dataset.wstOnly;
+    if(getProg(wkM,cid).st>=4){toast('請求済です。変えるときは、先に「請求済」を押して戻してください');return}
+    const p=ensureProg(wkM,cid);
+    p.st=(p.st>=st)?+stOnly.dataset.wprev:st;
+    commit();""")
+rep("""    const p=ensureProg(wkM,cid),idx=+stBtn.dataset.wst;
+    if(idx===4){
+""", """    const idx=+stBtn.dataset.wst;
+    if(idx===4){
+      const p=ensureProg(wkM,cid);
+""")
+rep("      if((p.st||0)<idx){p.st=idx;commit();}\n", "")
+rep("kTxt,stName[p.st||0],", "kTxt,p.st===2.5?'書類・会議済':p.st===2&&/[◎計]/.test(k||'')?'計画案済（会議まだ）':stName[p.st||0],")
+rep('  <div class="wkList" id="wkList"></div>', '  <p class="wkHint"><span aria-hidden="true">✓</span>丸で「済」、文字で入力画面が開きます。</p>\n  <div class="wkList" id="wkList"></div>')
+
+# 4) まとめ：今月の残りを先に出す・続きがあると分かる・これから更新の人・先月の請求の残り
+rep("const doneNow=nowItems.filter(x=>x.p.st>=4).length;", """const doneNow=nowItems.filter(x=>x.p.st>=4).length;
+  nowItems.sort((a,b)=>(a.p.st>=4)-(b.p.st>=4));   // 残っている人を上に
+  // 先月の請求の残り（進捗を使っている月だけ）
+  const pvAll=S.clients.filter(c=>c.status!=='終了').map(c=>({k:mark(c,T-1),p:getProg(T-1,c.id)})).filter(x=>x.k||x.p.extra),pvRem=pvAll.filter(x=>!(x.p.st>=4)).length;
+  if(pvRem&&pvAll.some(x=>x.p.st>0))alrts.unshift({cls:'wa',ic:'📮',t:`先月（${(T-1)%12+1}月）の請求が、まだ${pvRem}件残っています`,d:`国保連への請求は、毎月10日までです。済んだ人は「請求済」を押してください。<button type="button" class="btn sm" data-gopm>先月分を開く</button>`});
+  const more=(k,n)=>n>5?`<button type="button" class="opMore" data-opmore="${k}" data-n="${n-5}">${opsMore.has(k)?'閉じる ▴':`ほか${n-5}人を見る ▾`}</button>`:'';
+  const cut=(k,n)=>n>5&&!opsMore.has(k)?' cut':'';""")
+rep("x.n.up!=null&&x.n.up>=T&&x.n.up<=T+2)", "x.n.up!=null&&x.n.up>T&&x.n.up<=T+2)")
+rep("<span class=\"cnt\">${doneNow}/${nowItems.length}完了</span></h3><div class=\"opList\">", "<span class=\"cnt\">${doneNow}/${nowItems.length}完了</span></h3><div class=\"opList${cut('now',nowItems.length)}\">")
+rep("'<p class=\"empty\">今月の予定はありません</p>'}</div></div>`;", "'<p class=\"empty\">今月の予定はありません</p>'}</div>${more('now',nowItems.length)}</div>`;")
+rep("<span>更新準備の目安（2か月以内）</span><span class=\"cnt\">${prepItems.length}件</span></h3><div class=\"opList\">", "<span>これから更新の人（来月・再来月）</span><span class=\"cnt\">${prepItems.length}件</span></h3><div class=\"opList${cut('up',prepItems.length)}\">")
+rep("'<p class=\"empty\">直近2か月の更新予定はありません</p>'}</div></div>`;", "'<p class=\"empty\">来月・再来月に更新の人はいません</p>'}</div>${more('up',prepItems.length)}</div>`;")
+rep("終期：${lab(x.n.up)}・${esc(x.c.city||'—')}", "${lab(x.n.up)}に更新・${esc(x.c.city||'—')}")
+rep("${lawItems.length}件</span></h3><div class=\"opList\">", "${lawItems.length}件</span></h3><div class=\"opList${cut('law',lawItems.length)}\">")
+rep("'<p class=\"empty\">現在、移行・標準期間の要注意項目はありません</p>'}</div></div>`;", "'<p class=\"empty\">現在、移行・標準期間の要注意項目はありません</p>'}</div>${more('law',lawItems.length)}</div>`;")
+rep("  $('#ops').innerHTML=`${alrtHtml}<div class=\"opGrid\">", "  renderStart();\n  $('#ops').innerHTML=`${alrtHtml}<div class=\"opGrid\">")
+rep("// 新設：月次進捗・個別加算ワークフロー画面\n", """const opsMore=new Set();   // まとめの一覧で「ほか◯人」を開いているもの
+// はじめて使う日の案内（見本が入っているとき・利用者が1人もいないとき）
+function renderStart(){
+  const el=$('#startNote');if(!el)return;
+  const n=S.clients.filter(c=>c.sample).length,all=S.clients.length;let off=false;try{off=!!localStorage.getItem(KEY+'-demo-off')}catch(e){}
+  el.innerHTML=!all?`<div class="stNote"><b>はじめに、この2つを入れてください</b><ol><li><span>事業所の所在地と、相談支援専門員の人数を選ぶ</span><button type="button" class="btn sm" data-st="set">設定を開く</button></li><li><span>利用者を追加する（名字と支給決定の開始日だけで保存できます）</span><button type="button" class="btn sm pri" data-st="add">利用者を追加</button></li></ol><p>ほかの端末で使っていたデータは、画面の上の「読み込み」から入れられます。</p></div>`
+    :n&&!off?`<div class="stNote"><b>${n===all?`いま入っている${n}人は、見本です`:`${n}人は、見本のデータです`}</b><p>名前に「（例）」が付いた人が見本です。売上や件数にも、見本の分が入っています。</p><div class="stB"><button type="button" class="btn sm pri" data-st="clear">見本を消す</button><button type="button" class="btn sm" data-st="off">このまま試す</button></div></div>`:'';
+}
+// 新設：月次進捗・個別加算ワークフロー画面
+""")
+rep('  <div class="kpis" id="kpis"></div>', '  <div id="startNote"></div>\n  <div class="kpis" id="kpis"></div>')
+rep("$('#wkNowBtn').addEventListener('click',", """$('#ops').addEventListener('click',e=>{
+  const m=e.target.closest('[data-opmore]');
+  if(m){const k=m.dataset.opmore,on=!opsMore.has(k);on?opsMore.add(k):opsMore.delete(k);m.parentElement.querySelector('.opList').classList.toggle('cut',!on);m.textContent=on?'閉じる ▴':`ほか${m.dataset.n}人を見る ▾`;return}
+  if(e.target.closest('[data-gopm]')){wkM=T-1;wkFlt='rem';wkStaff='all';renderWork();location.hash='#work'}
+});
+$('#startNote').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const a=b.dataset.st;
+  if(a==='set')location.hash='#settings';
+  else if(a==='add')form();
+  else if(a==='clear')$('#smpBtn').click();
+  else{try{localStorage.setItem(KEY+'-demo-off','1')}catch(err){}renderStart()}
+});
+$('#wkNowBtn').addEventListener('click',""")
+
+# 見本データの呼び名を「見本」にそろえる（サンプル・暫定データと3通りあった）
+rep('id="demoBtn">暫定データを入れる（者25・児25）<','id="demoBtn">見本を入れる（者25・児25）<')
+rep("note:'暫定データ',sample:true","note:'見本',sample:true")
+rep("ask('暫定データを入れますか？',`<p>初期設定の暫定データ${d.length}人","ask('見本を入れますか？',`<p>見本${d.length}人")
+rep("今ある「（例）」のサンプルは入れ替わります","今ある見本（「（例）」が付いた人）は入れ替わります")
+rep('id="smpBtn">サンプル・仮データを消す<','id="smpBtn">見本を消す<')
+rep('設定画面の「サンプル・仮データを消す」で','設定画面の「見本を消す」で')
+rep("toast('暫定データ（50人）を入れました')","toast('見本（50人）を入れました')")
+rep("textContent='サンプルはありません'","textContent='見本はありません'")
+rep("ask('サンプルを消しますか？'","ask('見本を消しますか？'")
+rep("toast('サンプル'+n+'人を消しました')","toast('見本の'+n+'人を消しました')")
+
+# 5) 利用者の追加：必ず要る欄が分かるように。足りない欄だけを伝えて、そこへ戻す
+rep("<label>名字<input name=\"sei\" required", "<label><span>名字<em class=\"req\">必須</em></span><input name=\"sei\" required")
+rep('<span class="dl">支給決定期間（開始 〜 終期は自動）</span>', '<span class="dl">支給決定期間（開始 〜 終期は自動）<em class="req">必須</em></span>')
+rep("""${og('者')}${og('児')}</select></div><form id="pf" class="f">""", """${og('者')}${og('児')}</select></div>${id?'':'<p class="note fNew">「必須」の2つを入れれば保存できます。ほかの欄は、あとから足せます。</p>'}<form id="pf" class="f">""")
+rep(":!rec.sei||!rec.start||!rec.end?'名字と支給決定期間を入れてください':", ":!rec.sei&&!rec.start?'名字と、支給決定期間の開始日を入れてください':!rec.sei?'名字を入れてください':!rec.start||!rec.end?'支給決定期間の開始日（年・月・日）を入れてください':")
+rep("'入力に戻る',()=>{})}", """'入力に戻る',()=>{const f=$('#pf');if(!f)return;const t=!f.sei.value.trim()?f.sei:!f.start.value?f.start.closest('.pd').querySelector('select'):null;if(t){t.scrollIntoView({block:'center'});t.focus({preventScroll:true})}})}""")
+
+# 6) 保存の画面：なぜファイルに残すのかを書く
+rep("""（${esc(m.lastName)}）`:'まだ保存されていません'}</b></div>""", """（${esc(m.lastName)}）`:'まだ保存されていません'}</b></div>
+      <div class="bkSub">データは、この端末の中だけにあります。端末の故障のほか、iPhone・iPadのSafariで長く開かないときにも消えることがあります。入力した日は、ファイルにも保存しておくと安心です。</div>""")
+
+rep('<nav class="nav" id="nav">', """<style>
+/* v13：使う人の目線の見直し */
+#sheet .acts{z-index:3}
+.opList{max-height:none;overflow:visible}
+.opList.cut .opItem:nth-child(n+6){display:none}
+.opMore{width:100%;min-height:40px;margin-top:4px;border:0;border-top:1px solid var(--line);background:none;color:var(--priT);font-size:13px;font-weight:700}
+.opMore:hover{background:var(--priSoft)}
+.alrt [data-gopm]{display:block;margin-top:8px}
+.stNote{margin:0 0 16px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--pri) 35%,var(--line));border-radius:14px;background:var(--priSoft);font-size:13.5px;line-height:1.6}
+.stNote>b{font-size:15px}.stNote p{margin:2px 0 0}.stB{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stNote ol{margin:8px 0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:s}
+.stNote li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:var(--card);counter-increment:s}
+.stNote li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:99px;background:var(--pri);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.stNote li span{flex:1;min-width:0}.stNote li .btn{flex:none}
+.wkHint{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;color:var(--sub)}
+.wkHint span{flex:none;width:18px;height:18px;border-radius:99px;border:1.5px solid currentColor;display:grid;place-items:center;font-size:11px;line-height:1}
+div.stp{padding:0;gap:0;align-items:stretch;overflow:hidden;cursor:pointer}
+div.stp>button{border:0;background:none;color:inherit;font:inherit;min-height:38px;cursor:pointer}
+div.stp>.stpChk,div.stp.p>.stpChk,div.stp.on>.stpChk{width:32px;height:auto;border-radius:0;opacity:1;background:none;padding:0 0 0 4px}
+div.stp>.stpChk span{width:20px;height:20px;border-radius:99px;border:1.5px solid currentColor;display:grid;place-items:center;font-size:12px;line-height:1}
+div.stp>.stpLbl{flex:0 1 auto;padding:4px 6px 4px 2px;line-height:1.25}
+div.stp>.stpChk:hover span{background:color-mix(in srgb,currentColor 18%,transparent)}
+div.stp>button:focus-visible{outline-offset:-3px}
+.nbg[hidden]{display:none!important}
+.pd .eo{min-width:0;white-space:normal}.pd .eo b{overflow-wrap:anywhere}
+.wkFrmBadge.wait{background:var(--hiBg,color-mix(in srgb,var(--hi) 16%,var(--card)));color:var(--hiInk)}
+.req{font-style:normal;display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--up) 12%,var(--card));color:var(--upT);font-size:11px;font-weight:800;vertical-align:1px}
+.fNew{margin:0 0 10px}
+@media(max-width:680px){div.stp>.stpChk,div.stp.p>.stpChk,div.stp.on>.stpChk{width:40px}.pd .eo b{font-size:13px}.stNote li{flex-wrap:wrap}.stNote li span{flex:1 1 calc(100% - 40px)}.stNote li .btn{margin-left:34px}}
+@media print{.opList.cut .opItem{display:flex!important}.opMore,#startNote,.wkHint{display:none!important}}
+</style>
+<nav class="nav" id="nav">""")
+
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]
