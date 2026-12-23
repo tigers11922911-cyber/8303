@@ -1520,6 +1520,286 @@ div.stp>button:focus-visible{outline-offset:-3px}
 </style>
 <nav class="nav" id="nav">""")
 
+# ---------------------------------------------------------------- v14：ほかの画面を使う人の目線で見直し（消す・戻す・印刷する・予定の月・設定・読み込み）
+# 1. モニタリングの月を、台帳と様式で同じにする（年間予定表の月をそのまま様式へ渡す）
+rep("service:c.service||'',careDup:+c.careDup||0\n  }));\n}", """service:c.service||'',careDup:+c.careDup||0,monPlan:monPlanOf(c)
+  }));
+}
+// 様式側に渡すモニタリングの予定の月：年間予定表と同じ（手で動かした月も含む）。支給決定の開始から1年先まで
+function monPlanOf(c){
+  const s=mk(c.start);if(s==null)return null;
+  const r=[];if(c.status==='終了')return r;
+  for(let M=Math.max(s,T-24);M<=T+12;M++)if(mark(c,M)==='●')r.push(ymStr(M));
+  return r;
+}""")
+crep("""function applyMainClientToCase(cs, cl, settings) {""", """// 台帳から届いたモニタリングの予定の月（利用者ごと）
+function setPlan(cl) { if (cl && cl.id) (window.KS_PLAN = window.KS_PLAN || {})[cl.id] = Array.isArray(cl.monPlan) ? cl.monPlan : null; }
+function applyMainClientToCase(cs, cl, settings) {
+  setPlan(cl);""")
+crep("""    if (!(unsaved && cs.id === S.cur)) applyMainClientToCase(cs, cl, settings);""", """    setPlan(cl);
+    if (!(unsaved && cs.id === S.cur)) applyMainClientToCase(cs, cl, settings);""")
+crep("""  function monSchedule(d) {
+    const n = FREQ""", """  // 台帳とつながっている人は、年間予定表の月を使う（頻度と開始年月から数え直すと、台帳と月がずれるため）
+  function mainPlan(d) { const c = S.cases.find(x => x.data === d), p = c && c.clientId && window.KS_PLAN && window.KS_PLAN[c.clientId]; return Array.isArray(p) ? p : null; }
+  function monSchedule(d) {
+    const pl = mainPlan(d);
+    if (pl) {
+      const e = ymOf(getPath(d, 'end.date')), now = ymOf(todayISO()), rs = (d.mons || []).filter(r => r && r.date && !r.auto);
+      return pl.filter(ym => !e || ym <= e).map(ym => { const done = rs.find(r => ymOf(r.date) === ym); return { ym, done, st: done ? 'done' : ym < now ? 'late' : ym === now ? 'now' : 'plan' }; });
+    }
+    const n = FREQ""")
+crep("""return { late, next, ended: !!getPath(d, 'end.date') };""", """const off = !!(c.mainMeta && c.mainMeta.status === '終了');
+    return { late, next, ended: !!getPath(d, 'end.date') || off, off, plan: !!mainPlan(d) };""")
+crep("""<td>${a.ended ? '終結' : '支援中'}</td>""", """<td>${a.off ? '終了' : a.ended ? '終結' : '支援中'}</td>""")
+crep("""'<span class="muted">頻度と開始年月が未設定</span>'""", """`<span class="muted">${a.plan ? '1年以内の予定なし' : '頻度と開始年月が未設定'}</span>`""")
+crep("""'モニタリングの予定と、記録がまだない月です。この画面を開いたときに確かめます(アプリを閉じている間に通知は届きません)。'""", """'モニタリングの予定と、このアプリにまだ記録がない月です。予定の月は年間予定表と同じです。開いたときに確かめます(閉じている間に通知は届きません)。'""")
+crep("""'支給決定で決まった期間(標準期間)を入れます。⑤の「モニタリング期間」と同じ欄です。'""", """(mainPlan(d) ? '予定の月は年間予定表と同じです。月を変えるときは、年間予定表のマスを押します。この欄の頻度と開始年月は、⑤の「モニタリング期間」に印字されます。' : '支給決定で決まった期間(標準期間)を入れます。⑤の「モニタリング期間」と同じ欄です。')""")
+crep("""'<p class="note">頻度と開始年月を入れると、予定の月と期限を出します。</p>'""", """`<p class="note">${mainPlan(d) ? '年間予定表に、1年以内のモニタリングの予定がありません。' : '頻度と開始年月を入れると、予定の月と期限を出します。'}</p>`""")
+
+# 2. 消す・終了にする・元に戻す
+rep("""let tt=null;function toast(t,ms){""", """// 知らせに「元に戻す」を付ける（押し間違いを、その場で取り消せるようにする）
+function toastU(t,fn){toast(t,12000);const el=$('#toast'),b=document.createElement('button');b.type='button';b.className='tUndo';b.textContent='元に戻す';b.addEventListener('click',()=>{el.hidden=true;fn()});el.append(b)}
+const FORMS_LS='keikaku_pro_forms_v1';
+const formsCases=()=>S.formsStore&&Array.isArray(S.formsStore.cases)?S.formsStore.cases:[];
+// 利用者を消す：台帳だけでなく、月次進捗と様式の記録もいっしょに消す。返り値を呼ぶと元に戻る
+function dropClients(ids){
+  const z=new Set(ids),cl=S.clients.map((c,i)=>[i,c]).filter(x=>z.has(x[1].id)),cs=formsCases().filter(c=>c&&z.has(c.clientId));
+  const pg=Object.keys(S.progress||{}).filter(k=>z.has(k.slice(k.indexOf(':')+1))).map(k=>[k,S.progress[k]]);
+  S.clients=S.clients.filter(c=>!z.has(c.id));
+  if(cs.length)S.formsStore.cases=formsCases().filter(c=>!(c&&z.has(c.clientId)));
+  pg.forEach(([k])=>delete S.progress[k]);
+  try{const o=JSON.parse(localStorage.getItem(FORMS_LS)||'null');if(o&&Array.isArray(o.cases)&&o.cases.some(c=>c&&z.has(c.clientId))){o.cases=o.cases.filter(c=>!(c&&z.has(c.clientId)));localStorage.setItem(FORMS_LS,JSON.stringify(o))}}catch(e){}
+  return()=>{
+    cl.forEach(([i,c])=>{if(!S.clients.some(x=>x.id===c.id))S.clients.splice(Math.min(i,S.clients.length),0,c)});
+    if(!S.formsStore||!Array.isArray(S.formsStore.cases))S.formsStore={cases:[],cur:'',tab:'ichiran'};
+    cs.forEach(c=>{const i=S.formsStore.cases.findIndex(x=>x&&x.clientId===c.clientId);if(i>=0)S.formsStore.cases[i]=c;else S.formsStore.cases.push(c)});
+    S.progress=S.progress||{};pg.forEach(([k,v])=>{S.progress[k]=v});
+    commit();toast('元に戻しました')};
+}
+function endClient(id){const c=S.clients.find(x=>x.id===id);if(!c)return;const old=c.status;c.status='終了';closeSheet();commit();
+  toastU(`「${dname(c)}」を終了にしました（記録は残っています）`,()=>{const x=S.clients.find(y=>y.id===id);if(x){x.status=old;commit();toast('元に戻しました')}})}
+// 年間予定表のマスを変える前の状態を覚える
+function calBak(c){const id=c.id,o=c.calOvr?{...c.calOvr}:null;return()=>{const x=S.clients.find(y=>y.id===id);if(!x)return;if(o)x.calOvr=o;else delete x.calOvr;commit();toast('元に戻しました')}}
+// 台帳にいない人の様式の記録（以前の「削除」では、様式の記録が残っていた）
+function orphCases(){const z=new Set(S.clients.map(c=>c.id));return formsCases().filter(c=>c&&c.clientId&&!z.has(c.clientId))}
+function renderOrph(){const b=$('#orphBox');if(!b)return;const o=orphCases();b.hidden=!o.length;if(!o.length){b.innerHTML='';return}
+  const nm=o.map(c=>(c.data&&c.data.initial)||(c.mainMeta&&c.mainMeta.name)||'名前なし');
+  b.innerHTML=`<b>台帳から消した${o.length}人の記録が、様式に残っています</b><p>${esc(nm.slice(0,6).join('、'))}${nm.length>6?` ほか${nm.length-6}人`:''}</p><button type="button" class="btn danger" id="orphDel">この記録を消す</button>`}
+let tt=null;function toast(t,ms){""")
+rep("""ask('この利用者を削除しますか？',`<p>「${esc(dname(c))}」の情報と予定をすべて削除します。元に戻せません。</p>`,'削除する',()=>{S.clients=S.clients.filter(x=>x.id!==id);closeSheet();commit();toast('削除しました')},true)}""",
+    """const r=formsRecSummary(id),n=Object.keys(S.progress||{}).filter(k=>k.endsWith(':'+id)).length,has=[n?`月次進捗${n}か月分`:'',r.monCount?`モニタリングの記録${r.monCount}回分`:'',r.hasPlan?'計画案':'',r.hasKaigi?'担当者会議の記録':''].filter(Boolean),on=c.status!=='終了';
+    ask('この利用者を削除しますか？',`<p>「${esc(dname(c))}」の台帳・予定・月次進捗・様式の記録を消します。</p>${has.length?`<p class="delHas">いっしょに消える記録：<b>${has.join('・')}</b></p>`:''}${on?'<p class="delTip">利用が終わった人は「終了にする」を選んでください。予定と売上から外れ、記録は残ります（記録は完結の日から5年間の保存が必要です）。</p>':''}`,'削除する',()=>{const nm=dname(c),u=dropClients([id]);closeSheet();commit();toastU(`「${nm}」を削除しました`,u)},true,on?{label:'終了にする',pri:true,fn:()=>endClient(id)}:null)}""")
+rep("""${alt?`<button class="btn" data-c="alt">${alt.label}</button>`:''}""", """${alt?`<button class="btn${alt.pri?' pri':''}" data-c="alt">${alt.label}</button>`:''}""")
+rep("""を削除します。自分で登録した人や、編集した人は残ります。</p>`,'消す',()=>{S.clients=S.clients.filter(c=>!c.sample);commit();toast('見本の'+n+'人を消しました')},true)""",
+    """を、進捗や様式の記録もいっしょに消します。自分で登録した人や、編集した人は残ります。</p>`,'消す',()=>{const u=dropClients(S.clients.filter(c=>c.sample).map(c=>c.id));commit();toastU('見本の'+n+'人を消しました',u)},true)""")
+# 予定表の変更で「読み込み前に戻す」の控えを上書きしない（代わりに、その場で取り消せる）
+_a = head.index("  if(calEditCtx){\n    const c=S.clients.find(x=>x.id===calEditCtx.id);")
+_b = head.index("  const b=e.target.closest('button[data-c]');if(!b)return;const f=cfOk", _a)
+_g = head[_a:_b]
+assert _g.count('saveUndoSnap();') == 4
+_g = _g.replace('saveUndoSnap();', 'const cb=calBak(c);')
+_g, _n = re.subn(r"toast\((.+)\);(?=\n)", r"toastU(\1,cb);", _g)
+assert _n == 5, _n
+head = head[:_a] + _g + head[_b:]
+# 様式側：消した人を開いて入力中だったときも、その記録を戻さない
+crep("""  if (incomingStore && !unsaved) {""", """  if (incomingStore && unsaved && Array.isArray(pl.clients)) {   // 台帳で消された人の入力中の内容は、書き戻さない
+    const cc = cur();
+    if (cc && cc.clientId && !pl.clients.some(x => x.id === cc.clientId) && !incomingStore.cases.some(x => x.clientId === cc.clientId)) unsaved = false;
+  }
+  if (incomingStore && !unsaved) {""")
+
+# 3. 読み込み：控えが端末に書けないときも戻せる／人数が減るときは知らせる／読み込んだあと、その場で戻せる
+rep("""function getUndoSnap(){try{const r=JSON.parse(localStorage.getItem(BK_UNDO_KEY)||'null');return r&&r.data&&Array.isArray(r.data.clients)?r:null}catch(e){return null}}
+function saveUndoSnap(){try{localStorage.setItem(BK_UNDO_KEY,JSON.stringify({at:Date.now(),data:JSON.parse(JSON.stringify(S))}))}catch(e){}}""",
+    """let undoMem=null;
+function getUndoSnap(){if(undoMem)return undoMem;try{const r=JSON.parse(localStorage.getItem(BK_UNDO_KEY)||'null');return r&&r.data&&Array.isArray(r.data.clients)?r:null}catch(e){return null}}
+// 端末の容量が足りず控えを書けないときは、画面を閉じるまで覚えておく
+function saveUndoSnap(){const o={at:Date.now(),data:JSON.parse(JSON.stringify(S))};undoMem=null;try{localStorage.setItem(BK_UNDO_KEY,JSON.stringify(o))}catch(e){undoMem=o;try{localStorage.removeItem(BK_UNDO_KEY)}catch(x){}}}
+function undoLoadNow(){const snap=getUndoSnap();if(!snap){toast('戻せる直前データがありません');return}
+  S=migrate({settings:{...DEF,...(snap.data.settings||{})},clients:JSON.parse(JSON.stringify(snap.data.clients)),progress:snap.data.progress?JSON.parse(JSON.stringify(snap.data.progress)):{},formsStore:snap.data.formsStore?JSON.parse(JSON.stringify(snap.data.formsStore)):{cases:[],cur:'',tab:'ichiran'},savedAt:Date.now()});
+  commit();renderSet();updateBkUI();toast('読み込み前のデータに戻しました')}
+// 様式に何か書いてある人の数
+const wroteCnt=st=>(st&&Array.isArray(st.cases)?st.cases:[]).filter(c=>{const d=c&&c.data;return d&&((d.mons||[]).some(r=>r&&r.date&&!r.auto)||d.overview||d.policy||d.longGoal||(d.mt&&d.mt.date)||(d.pri||[]).some(p=>p&&p.need))}).length;""")
+_a = head.index("'元に戻す',()=>{\n    S=migrate({settings:{...DEF,...(snap.data.settings||{})}")
+_b = head.index("toast('読み込み前のデータに戻しました');\n  },true);", _a)
+head = head[:_a] + "'元に戻す',undoLoadNow,true);" + head[_b + len("toast('読み込み前のデータに戻しました');\n  },true);"):]
+rep("""このアプリの「保存」ボタンで保存した .json ファイルを選んでください。</p>`,'閉じる',()=>{});""", """このアプリの「保存」で作ったファイル（名前が「計画相談データ_」で始まるもの）を選んでください。今のデータは変わっていません。</p>`,'別のファイルを選ぶ',triggerLoadFile);""")
+rep("""  const curPg=Object.keys(S.progress||{}).length;
+  openSheet(""", """  const curPg=Object.keys(S.progress||{}).length,curFm=wroteCnt(S.formsStore),newFm=wroteCnt(d.formsStore),dn=(l,a,b,u)=>b<a?`${l}が ${a}${u} → ${b}${u}`:'';
+  const less=[dn('利用者',S.clients.length,d.clients.length,'人'),dn('月次進捗',curPg,newPg,'件'),dn('様式の記録',curFm,newFm,'人分')].filter(Boolean);
+  openSheet(""")
+rep("""月次進捗・加算：${curPg}件<br>""", """月次進捗・加算：${curPg}件<br>様式の記録：${curFm}人分<br>""")
+rep("""月次進捗・加算：<b>${newPg}件</b><br>""", """月次進捗・加算：<b>${newPg}件</b><br>様式の記録：<b>${newFm}人分</b><br>""")
+rep("""    <div class="bkCmp">""", """    ${less.length?`<div class="ldLess"><b><svg class=ic aria-hidden=true><use href=#i-warn></use></svg> 今より少なくなります</b>${less.join('／')}。ファイルが合っているか確かめてください。</div>`:''}
+    <div class="bkCmp">""")
+_a = head.index("""    <div class="fHint"><svg class=ic aria-hidden=true><use href=#i-shield></use></svg> <b>安心機能</b>""")
+_b = head.index("</div>", _a) + 6
+head = head[:_a] + """    <div class="fHint"><svg class=ic aria-hidden=true><use href=#i-shield></use></svg> 読み込むと、今のデータはファイルの内容に入れ替わります。間違えたときは「元に戻す」で今のデータに戻せます。</div>""" + head[_b:]
+rep("""    toast(`📂 「${fileName}」を読み込みました（${S.clients.length}人）`);""", """    toastU(`「${fileName}」を読み込みました（${S.clients.length}人）`,undoLoadNow);""")
+
+# 4. 印刷：様式の画面では、選んでいる人の①〜⑧を出す。暗い画面でも白い紙に黒い字で刷る。台帳は紙に収まるカードで刷る
+rep("""$('#prtBtn').addEventListener('click',()=>window.print());""", """$('#prtBtn').addEventListener('click',()=>{
+  const fr=$('#formsFrame');
+  if(!$('#v-forms').hidden){if(formsReady&&fr&&fr.contentWindow)fr.contentWindow.postMessage({type:'KS_PRINT'},'*');else toast('様式を読み込んでいます。少し待ってから、もう一度押してください');return}
+  window.print();
+});
+{let old=null;
+  addEventListener('beforeprint',()=>{if(old)return;const de=document.documentElement;old={th:de.dataset.theme};de.dataset.theme='light';if(!$('#v-people').hidden)prtPeople()});
+  addEventListener('afterprint',()=>{if(!old)return;const o=old,de=document.documentElement;old=null;if(o.th)de.dataset.theme=o.th;else delete de.dataset.theme;$('#v-people').classList.remove('prtL');$('#prtPpl').innerHTML=''})}
+// 台帳の印刷：いま画面に出ている人（検索・絞り込みのまま）を、1人1行の名簿にする
+function prtPeople(){
+  const ids=[...new Set([...document.querySelectorAll('#cards [data-id]')].map(e=>e.dataset.id))],by=Object.fromEntries(S.clients.map(c=>[c.id,c]));
+  const d=v=>v?jd(v).replace(/^令和/,'R').replace(/年|月/g,'.').replace(/日/,''):'—',l=v=>v!=null?labR(v):'—';
+  const rows=ids.map(i=>by[i]).filter(Boolean).map((c,i)=>{const n=nexts(c),a=ages(c.birth);return`<tr><td>${i+1}</td><td class="nm">${kana(c)?`<small>${esc(kana(c))}</small>`:''}<b>${esc(dname(c))}</b>${c.status==='終了'?'（終了）':''}</td><td>${esc(c.kind)}</td><td>${esc(c.city||'—')}</td><td>${a?a.n+'歳':'—'}</td><td>${esc((c.shienKubun||'—').replace('障害支援',''))}</td><td>${c.freq===1?'毎月':c.freq===12?'年1回':c.freq+'か月'}</td><td>${d(c.start)}〜${d(c.end)}</td><td>${l(n.mon)}</td><td>${l(n.up)}</td><td class="nm">${esc(svList(c).join('・')||'—')}</td><td>${esc(c.staffName||'—')}</td></tr>`}).join('');
+  if(!rows)return;
+  $('#prtPpl').innerHTML=`<p><b>利用者名簿</b>　${ids.length}人</p><table><thead><tr><th>No.</th><th>氏名</th><th>区分</th><th>市町村</th><th>年齢</th><th>支援区分</th><th>頻度</th><th>支給決定期間</th><th>次のモニタリング</th><th>次の更新</th><th>利用サービス</th><th>担当</th></tr></thead><tbody>${rows}</tbody></table>`;
+  $('#v-people').classList.add('prtL');
+}""")
+crep("""  } else if (msg.type === 'KS_NAVIGATE') {
+    const pl = msg.payload || {};""", """  } else if (msg.type === 'KS_PRINT') {   // 上の「印刷/PDF」：いま選んでいる人の様式①〜⑧
+    if (window.KH) openHtmlModal({ title: `${D().initial || 'この人'}さんの様式①〜⑧を印刷`, note: '下の「印刷 / PDF保存」を押します。モニタリング・担当者会議・終結の記録は、それぞれの欄にある「PDFで見る」から出せます。', items: KH.renderAll(D(), { blank: false }), baseName: `計画相談_提出様式一式_${(D().initial || '').replace(/[\\\\/:*?"<>|.]/g, '')}`.replace(/_$/, '') });
+  } else if (msg.type === 'KS_NAVIGATE') {
+    const pl = msg.payload || {};""")
+
+# 様式側で小窓（印刷・確認など）が開いている間は、枠を画面いっぱいに広げる（窓の下のボタンが画面の外に出ないように）
+crep("""function syncFromMainPayload(pl) {""", """if (IN_MAIN) {
+  const mds = ['modal', 'nameDlg'].map($), tell = () => postToMain('KS_MODAL', { open: mds.some(x => x && !x.hidden) }), mo = new MutationObserver(tell);
+  mds.forEach(x => x && mo.observe(x, { attributes: true, attributeFilter: ['hidden'] }));
+}
+function syncFromMainPayload(pl) {""")
+rep("""  }else if(m.type==='KS_COMMIT'){""", """  }else if(m.type==='KS_MODAL'){
+    const w=$('.frmFrameWrap'),on=!!(m.payload&&m.payload.open);
+    if(on&&!w.classList.contains('mdl'))w.style.minHeight=w.offsetHeight+'px';
+    w.classList.toggle('mdl',on);if(!on)w.style.minHeight='';
+  }else if(m.type==='KS_COMMIT'){""")
+
+# 5. 言葉と置き場所
+rep("""  <p class="note">入力した内容は、あなた専用の保存先に自動保存されます。</p>""", """  <p class="note">入力した内容は、この端末（このブラウザ）の中に自動で保存されます。ほかの端末には届きません。上の「保存」で、ときどきファイルにも残してください。</p>
+  <div id="prtPpl"></div>""")
+rep("""各列の見出しボタン（⇅）で昇順▲・降順▼に並び替えできます（もう一度押すと元に戻ります）。各サービス列（予備3枠含む）は均等幅で、利用者の列（No.〜利用者）を押すと詳細が開きます。""", """名前を押すと詳細が開きます。見出しの ⇅ を押すと並び替え、もう一度押すと逆の順になります。""")
+rep("""  <div class="cal"><table id="calT"></table></div>
+  <p class="note">左の「利用者」列を押すと台帳（編集画面）へ移り、各月のマスを押すと画面を切り替えずにそのままモニタリング等の追加・変更・移動ができます。年度計の「実績」は前月までの経過分＋今月「請求OK」分、「収入見込み」はこれから年度末までに入ってくる予定額（今月未請求分＋来月以降の予定・今後の予定がない場合は0円）です。</p>""",
+    """  <p class="calHint"><span><b>件数</b>を押す：対象者だけ表示</span><span><b>月のマス</b>を押す：予定の変更</span><span><b>名前</b>を押す：台帳</span></p>
+  <div class="cal"><table id="calT"></table></div>
+  <p class="note">右はしの「実績」は、先月までの分と今月の請求済みの分。「収入見込み」は、今月の残りと来月から3月までの予定の分です。</p>""")
+rep("""<span class="calEdLbl">様式・記録と連動（追加機能）</span>""", """<span class="calEdLbl">この人の様式・記録を開く</span>""")
+rep("""`この人の様式・記録を開く`""", """`まとめ入力・様式を開く`""")
+rep("""<span class="frmLbl">連動利用者：</span>""", """<span class="frmLbl">利用者：</span>""")
+rep("""台帳・進捗と双方向連動""", """台帳・進捗とつながっています""", 2)
+rep("""● 未確定の変更あり（「確定する」で連動）""", """● まだ確定していない入力があります""")
+rep("""<h2 class="sec" style="margin-top:0">事業所体制・地域区分・体制加算（令和6年度報酬改定）</h2>""", """<div class="setJump" role="group" aria-label="設定の中を移動"><button type="button" data-jmp="#sjBiz">事業所・加算</button><button type="button" data-jmp="#sjComp">減算の点検</button><button type="button" data-jmp="#sjBk">保存・読み込み</button><button type="button" data-jmp="#sjUnit">単位・単価</button><button type="button" data-jmp="#sjPal">画面の色</button></div>
+  <h2 class="sec" id="sjBiz" style="margin-top:0">事業所の情報と体制加算</h2>""")
+rep("""<h2 class="sec">運営基準・減算リスク自己点検（令和6・7年度義務化）</h2>""", """<h2 class="sec" id="sjComp">減算にならないための点検（BCP・虐待防止・情報公表）</h2>""")
+rep("""'✅ 義務化3項目すべて適合（運営基準減算なし）'""", """'3つとも「できている」として計算しています。できていないものがあれば、上で変えてください。'""")
+_a = head.index('  <div class="palSet">'); _b = head.index('  <div class="setJump"', _a)
+_pal = head[_a:_b]; head = head[:_a] + head[_b:]
+_a = head.index('  <h2 class="sec">報酬単位・単価の詳細設定</h2>'); _b = head.index('  <h2 class="sec">大切なデータの保存・読み込み（バックアップ）</h2>', _a)
+_unit = head[_a:_b]; head = head[:_a] + head[_b:]
+rep('  <h2 class="sec">大切なデータの保存・読み込み（バックアップ）</h2>\n  <div class="form">\n', '  <h2 class="sec" id="sjBk">データの保存・読み込み</h2>\n  <div class="form">\n    <div id="orphBox" class="ldLess" hidden></div>\n')
+rep('    <p class="note" id="syncMsg" style="margin:0"></p>\n  </div>\n', '    <p class="note" id="syncMsg" style="margin:0"></p>\n  </div>\n' + _unit.replace('<h2 class="sec">', '<h2 class="sec" id="sjUnit">') + _pal.replace('<div class="palSet">', '<div class="palSet" id="sjPal">'))
+rep("""  const undoBtn=$('#setUndoLoadBtn'),snap=getUndoSnap();""", """  renderOrph();
+  const undoBtn=$('#setUndoLoadBtn'),snap=getUndoSnap();""")
+rep("""$('#setUndoLoadBtn').addEventListener('click',confirmUndoLoad);""", """$('#setUndoLoadBtn').addEventListener('click',confirmUndoLoad);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-jmp]');if(b){const h=$(b.dataset.jmp);if(h)h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}});
+$('#orphBox').addEventListener('click',e=>{if(!e.target.closest('#orphDel'))return;const o=orphCases();if(!o.length)return;
+  ask('台帳にいない人の記録を消しますか？',`<p>${o.length}人分の様式・モニタリング・担当者会議の記録を消します。必要なものは、先に「保存」でファイルに残してください（記録は完結の日から5年間の保存が必要です）。</p>`,'消す',()=>{const u=dropClients(o.map(c=>c.clientId));commit();toastU(o.length+'人分の記録を消しました',u)},true)});""")
+rep(""" 税金・社会保険の支払い（どこに・いつ・いくら）へ</button></p>""", """ 税金・社会保険の支払いへ</button><button type="button" class="btn sm" data-jmp="#advSec">収益アップ・法令のアドバイスへ</button></p>""")
+rep("""<h2 class="sec">収益アップ＆法令対策アドバイス（自動診断）</h2>""", """<h2 class="sec" id="advSec">収益アップ＆法令対策アドバイス（自動診断）</h2>""")
+rep("""計画相談・障害児相談 関係法令・報酬早見表</h2>""", """法令・報酬の早見表</h2>""")
+
+# 5b. 年間予定表：月の件数を押すと、その対象者だけを表示する
+rep("""  const mc=(k)=>C.map(c=>`<td class="${ev(c.M)}">${c[k]}</td>`).join('');""", """  if(calFlt&&!R.ms.includes(calFlt.M))calFlt=null;
+  const fi=calFlt?R.ms.indexOf(calFlt.M):-1,hit=r=>!calFlt||(calFlt.k==='p'?!!r.mks[fi]:cls(r.mks[fi])===calFlt.k);
+  const cfC=(k,M,n)=>{const on=!!calFlt&&calFlt.k===k&&calFlt.M===M;return`<td class="${ev(M)} cf">${n||on?`<button type="button" class="cfB${on?' on':''}" data-cfk="${k}" data-cfm="${M}" aria-pressed="${on}" aria-label="${ml(M)}の${CF_NM[k]} ${n}人。${on?'押すと全員に戻す':'押すとこの人だけを表示'}">${n}</button>`:n}</td>`};
+  const mc=(k)=>C.map(c=>cfC(k,c.M,c[k])).join('');""")
+rep("""${C.map(c=>`<td class="${ev(c.M)}">${c.p+c.m}</td>`).join('')}""", """${C.map(c=>cfC('p',c.M,c.p+c.m)).join('')}""")
+rep(""".sort((a,b)=>ci(a.r.c)-ci(b.r.c)||a.o-b.o).map(x=>x.r);if(!g.length)return'';let no=0;const top=!first;first=false;
+    return g.map((r,i)=>{no++;const cs=""", """.sort((a,b)=>ci(a.r.c)-ci(b.r.c)||a.o-b.o).map((x,i)=>{noOf.set(x.r,i+1);return x.r}).filter(hit);if(!g.length)return'';const top=!first;first=false;
+    return g.map((r,i)=>{const no=noOf.get(r),cs=""")
+rep("""  let first=true;
+  const ci=c=>""", """  let first=true;const noOf=new Map();
+  const ci=c=>""")
+rep("""(typeof calSimRows==='function'?calSimRows(R,ckf,C,ev,E):'')""", """(typeof calSimRows==='function'&&!calFlt?calSimRows(R,ckf,C,ev,E):'')""")
+rep("""  $('#calT').innerHTML=hdr(TOT_ACT,TOT_REM,TOT)+b;""", """  $('#calT').innerHTML=hdr(TOT_ACT,TOT_REM,TOT)+b;
+  const fb=$('#calFltBar');fb.hidden=!calFlt;
+  if(calFlt){const n=FR.filter(r=>r.c.status!=='終了'&&hit(r)).length;fb.innerHTML=`<span><b>${ml(calFlt.M)}の${CF_NM[calFlt.k]}：${n}人</b>${n?'だけを表示しています':'（対象の人はいません）'}</span><button type="button" class="btn sm" data-cfoff="1">すべて表示</button>`}else fb.innerHTML='';""")
+rep("""let calFY=null;""", """let calFY=null,calFlt=null;
+const CF_NM={m:'モニタリング',u:'更新',n:'新規',p:'対象者'};
+function setCalFlt(f){const k=f&&[f.k,f.M].join();calFlt=f&&calFlt&&[calFlt.k,calFlt.M].join()===k?null:f;renderCal(calc());$('.cal').scrollTop=0;
+  const t=f&&$(`#calT [data-cfk="${f.k}"][data-cfm="${f.M}"]`);if(t)t.focus({preventScroll:true})}
+$('#calT').addEventListener('click',e=>{const b=e.target.closest('[data-cfk]');if(b)setCalFlt({k:b.dataset.cfk,M:+b.dataset.cfm})});
+$('#calFltBar').addEventListener('click',e=>{if(e.target.closest('[data-cfoff]'))setCalFlt(null)});""")
+rep("""<b>名前</b>を押す：台帳</span></p>""", """<b>名前</b>を押す：台帳</span></p>
+  <div class="calFlt" id="calFltBar" role="status" hidden></div>""")
+
+# 6. 見た目
+rep('<nav class="nav" id="nav">', """<style>
+/* v14：ほかの画面の見直し（消す・戻す・印刷・設定・読み込み） */
+.toast{display:flex;align-items:center;gap:12px}
+.tUndo{flex:none;border:0;border-radius:99px;min-height:36px;padding:4px 14px;background:light-dark(#fff,#1d2733);color:light-dark(#1f2937,#fff);font:inherit;font-weight:800;cursor:pointer}
+.delHas{margin:8px 0;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--up) 9%,var(--card))}
+.delTip{margin:8px 0;padding:9px 12px;border-radius:10px;background:var(--priSoft);font-size:13.5px;line-height:1.6}
+.ldLess{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--hiBg,color-mix(in srgb,var(--hi) 16%,var(--card)));color:var(--hiInk);font-size:13.5px;line-height:1.6}
+.ldLess>b{display:block}.ldLess[hidden]{display:none}.ldLess p{margin:2px 0 8px}
+.setJump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.setJump button{min-height:38px;padding:4px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--priT);font-size:13.5px;font-weight:700}
+.setJump button:hover{background:var(--priSoft)}
+#v-settings .palSet{margin:26px 0 0}
+#sjBiz,#sjComp,#sjBk,#sjUnit,#sjPal,#advSec{scroll-margin-top:130px}
+.txJump{display:flex;flex-wrap:wrap;gap:8px}
+.frmFrameWrap.mdl #formsFrame{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;min-height:0;z-index:60}
+.bkCard b:not(:first-child){display:inline;margin:0}
+.cal tr.calSum td.cf{padding:0}
+.cfB{display:grid;place-items:center;width:100%;min-height:36px;padding:0;border:0;border-radius:9px;background:none;color:var(--priT);font:inherit;font-weight:800;text-decoration:underline dashed 1px;text-underline-offset:4px;cursor:pointer;touch-action:manipulation}
+.cfB:hover{background:var(--priSoft)}.cfB.on{background:var(--pri);color:#fff;text-decoration:none}
+.cfB:focus-visible{outline:2.5px solid var(--pri);outline-offset:-3px}
+.calFlt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:8px 10px 8px 14px;border-radius:12px;background:var(--priSoft);color:var(--ink);font-size:14px;line-height:1.5}.calFlt[hidden]{display:none}.calFlt .btn{flex:none}
+#prtPpl{display:none}
+.calHint{display:flex;flex-wrap:wrap;gap:0 16px;margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--sub)}.calHint b{color:var(--ink)}
+@media(min-width:861px){.cal{max-height:calc(100dvh - 266px)}}
+@media(min-width:861px) and (max-width:1365px){
+  .cal table{min-width:0;font-size:13px}
+  .cal .rw{grid-template-columns:1.9rem 4.7rem 1.5rem minmax(5.6rem,1fr) .7rem;column-gap:3px}
+  .cal th:nth-child(n+2):nth-child(-n+13),.cal td:nth-child(n+2):nth-child(-n+13){min-width:0}
+  .cal .tc{min-width:0}.cal th.tc{font-size:11px;padding:8px 3px}
+  .cal th.yt,.cal td.yt{min-width:0}.cal td.yt{padding:6px 7px}.cal td.yt,.cal thead tr.r2 th b{font-size:12px}
+}
+@media(max-width:600px){
+  #sjBiz,#sjComp,#sjBk,#sjUnit,#sjPal,#advSec,#txSec,#v-home h2.sec,.secRow{scroll-margin-top:160px}
+  #sheet .lawTbl{font-size:12px}#sheet .lawTbl th,#sheet .lawTbl td{padding:6px 4px}#sheet .lawTbl th{white-space:normal}#sheet .lawTbl td{overflow-wrap:anywhere}#sheet .lawTbl td.r{white-space:normal}
+  #sheet .lawTbl td:first-child{min-width:4.6em}
+  .advHeroBot .ahSumTbl th,.advHeroBot .ahSumTbl td{padding-left:2px;padding-right:2px}.advHeroBot .ahSumTbl th.gsep,.advHeroBot .ahSumTbl td.gsep{padding-left:4px}
+  .setJump button{flex:1 1 auto;min-height:42px}
+}
+@page{margin:10mm}
+@page yoko{size:A4 landscape;margin:8mm}
+:root:has(#v-calendar:not([hidden])) body,:root:has(#v-people.prtL:not([hidden])) body{page:yoko}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .panel,.cal,.ptw,.ct,.capCard,.opCard{break-inside:auto}
+  .opGrid{grid-template-columns:1fr 1fr!important;align-items:start}
+  .bar,.opItem,.kpi,.card,.advCard,.txCard,.wkCard,tr{break-inside:avoid}
+  h2.sec{break-after:avoid}
+  .calFlt .btn,#v-home>.note,.calHint,.setJump,.txJump,.fySegBar .seg,.toast,#v-people>.note,#v-calendar>.note{display:none!important}
+  .cal{border:0;border-radius:0;max-height:none!important;overflow:visible!important}
+  .cal table{min-width:0!important;width:100%;font-size:9.5px}
+  .cal thead{position:static;display:table-header-group}
+  .cal thead tr:first-child th:first-child,.cal td:first-child{position:static;padding-left:3px;padding-right:3px}
+  .cal th,.cal td{padding:1.5px 1px!important;min-width:0!important;font-size:9.5px!important}
+  .cal td.yt{padding-right:4px!important}
+  .cal .rw{grid-template-columns:1.3rem 3.9rem 1.2rem minmax(5rem,1fr);column-gap:2px}
+  .cal .rw .go{display:none}.cal .rw span,.cal .rw .cy,.cal .rw .nm{font-size:9.5px!important}
+  .cfB{min-height:0;color:inherit!important;background:none!important;text-decoration:none;font-size:9.5px}
+  .cal .dot{width:15px;height:15px;font-size:8.5px;box-shadow:none}
+  #bars .bar{grid-template-columns:2.4rem minmax(60px,1fr) 5.6rem repeat(3,2.6rem) 2.6rem repeat(2,2.1rem) 2.6rem;column-gap:4px;padding:4px 6px;font-size:12px}
+  #v-people.prtL>:not(#prtPpl){display:none!important}#v-people.prtL #prtPpl{display:block}
+  #prtPpl p{margin:0 0 6px;font-size:13px}#prtPpl table{width:100%;border-collapse:collapse;font-size:10.5px;color:#000}
+  #prtPpl th,#prtPpl td{padding:3px 5px;border:1px solid #999;text-align:center;white-space:nowrap}#prtPpl th{background:#eee}
+  #prtPpl .nm{text-align:left;white-space:normal}#prtPpl .nm small{display:block;font-size:8px;line-height:1.1;color:#444}
+}
+</style>
+<nav class="nav" id="nav">""")
+
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]
