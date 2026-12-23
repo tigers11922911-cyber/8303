@@ -1312,6 +1312,16 @@ rep('<nav class="nav" id="nav">', """<style>
 </style>
 <nav class="nav" id="nav">""")
 
+# ---------------------------------------------------------------- v12：「利用者を編集」からも様式へ移れるようにする（詳細と同じ欄）
+_m = re.search(r'\n  <div class="detForms">.*?data-ftab="shuketsu">終結</button></div></div>\n', head, re.S)
+assert _m and _m[0].count('\n') == 2, _m
+head = head.replace(_m[0], '\n  ${formsLinks(id)}\n')
+rep('function form(id){\n', 'const formsLinks=id=>`' + _m[0].strip() + '`;\nfunction form(id){\n')
+rep("""<p class="note w" id="fmsg"></p></form>\n""", """<p class="note w" id="fmsg"></p></form>${id?formsLinks(id):''}\n""")
+rep('.detFormsHd{display:flex;align-items:center;', '.detFormsHd span+span{white-space:nowrap;margin-left:auto}\n.detFormsHd{display:flex;flex-wrap:wrap;align-items:center;')
+# 編集の途中なら、変更を保存するか先に聞く（詳細からは今までどおり、すぐ移る）
+rep("if(a==='forms'){openFormsFor(id,b.dataset.ftab||'ichiran','');return}", "if(a==='forms'){const t=b.dataset.ftab||'ichiran';leave(()=>openFormsFor(id,t,''));return}")
+
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]
