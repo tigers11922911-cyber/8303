@@ -1062,6 +1062,12 @@ rep('<table class="pt" style="width:${tblRem}rem">', '<table class="pt" style="-
 rep("$('#addBtn').addEventListener('click',()=>form(''));", """$('#addBtn').addEventListener('click',()=>form(''));
 // スマホの台帳：「絞り込みなど」を押すと、年度・市町村・氏名・担当者・一覧表・CSV が出る（続けて2回押しても閉じない）
 {const b=$('#pplTog');let t=0;b.addEventListener('click',()=>{const n=Date.now();if(n-t<450)return;t=n;const o=$('.pplBar').classList.toggle('open');b.setAttribute('aria-expanded',String(o));b.textContent=o?'閉じる ▴':'絞り込みなど ▾'})}""")
+# ---------------------------------------------------------------- v9：iPhone・iPad で、入力欄を押したときに画面が勝手に拡大されるのを止める
+# iOS は字が16px未満の欄を押すと拡大する。最大倍率を1にすると止まり、Safari では指で広げる拡大はそのまま使える。
+# Android では指の拡大まで止まるので、iPhone・iPad（iPadは「MacIntel」と名乗る）だけに入れる
+VP = '<meta name="viewport" content="width=device-width,initial-scale=1">'
+rep(VP, VP + """
+<script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>""")
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]
