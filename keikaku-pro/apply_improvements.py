@@ -1515,7 +1515,7 @@ div.stp>button:focus-visible{outline-offset:-3px}
 .wkFrmBadge.wait{background:var(--hiBg,color-mix(in srgb,var(--hi) 16%,var(--card)));color:var(--hiInk)}
 .req{font-style:normal;display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--up) 12%,var(--card));color:var(--upT);font-size:11px;font-weight:800;vertical-align:1px}
 .fNew{margin:0 0 10px}
-@media(max-width:680px){div.stp>.stpChk,div.stp.p>.stpChk,div.stp.on>.stpChk{width:40px}.pd .eo b{font-size:13px}.stNote li{flex-wrap:wrap}.stNote li span{flex:1 1 calc(100% - 40px)}.stNote li .btn{margin-left:34px}}
+@media(max-width:680px){div.stp>.stpChk,div.stp.p>.stpChk,div.stp.on>.stpChk{width:33px}div.stp>.stpLbl{padding-right:4px}.pd .eo b{font-size:13px}.stNote li{flex-wrap:wrap}.stNote li span{flex:1 1 calc(100% - 40px)}.stNote li .btn{margin-left:34px}}
 @media print{.opList.cut .opItem{display:flex!important}.opMore,#startNote,.wkHint{display:none!important}}
 </style>
 <nav class="nav" id="nav">""")
