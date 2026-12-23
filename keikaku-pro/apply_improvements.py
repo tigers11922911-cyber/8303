@@ -1068,6 +1068,155 @@ rep("$('#addBtn').addEventListener('click',()=>form(''));", """$('#addBtn').addE
 VP = '<meta name="viewport" content="width=device-width,initial-scale=1">'
 rep(VP, VP + """
 <script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>""")
+# ---------------------------------------------------------------- v10：見た目の整理（画面だけ。印刷の指定は変えない）
+# 絵文字のアイコンを線のアイコンにそろえ、枠ごとの色の帯・グラデーション・濃い影を減らし、薄茶の地を明るくする
+ICONS = {
+    'home': 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
+    'check': 'M20 11v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9M9 11l3 3 8-9',
+    'users': 'M2.5 20v-1.5a4.5 4.5 0 0 1 4.5-4.5h4a4.5 4.5 0 0 1 4.5 4.5V20M9 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16.5 3.8a3.5 3.5 0 0 1 0 6.4M18.5 14.3a4.5 4.5 0 0 1 3 4.2V20',
+    'user': 'M5 20.5v-1.5a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1.5M12 10.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5',
+    'cal': 'M5 5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 5 5M8 3v4M16 3v4M3.5 10h17',
+    'doc': 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M8.5 13h7M8.5 16.5h5',
+    'pen': 'M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8.5 19zM14.5 6l3.5 3.5',
+    'bulb': 'M9 17.5h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.8 1.2-.8 2v1H9.3v-1c0-.8-.2-1.5-.8-2',
+    'set': 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',
+    'save': 'M5 4h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1M8 4v5h7V4M8 20v-6h8v6',
+    'open': 'M3.5 18V6.5A1.5 1.5 0 0 1 5 5h4l2 2.5h6.5A1.5 1.5 0 0 1 19 9v1.5M3.5 18l2.6-6.5a1.5 1.5 0 0 1 1.4-1H20a1 1 0 0 1 .9 1.3L18.7 18a1.5 1.5 0 0 1-1.4 1H4.5a1 1 0 0 1-1-1',
+    'dl': 'M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4.5 19.5h15',
+    'print': 'M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2M7 14h10v6H7z',
+    'law': 'M12 4v16M8 20h8M5 7h14M5 7l-2.5 6.5a2.7 2.7 0 0 0 5 0zM19 7l-2.5 6.5a2.7 2.7 0 0 0 5 0z',
+    'moon': 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5',
+    'sun': 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+    'warn': 'M12 4L2.8 19.5h18.4zM12 10v4.5M12 17v.1',
+    'clock': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7.5V12l3 2',
+    'yen': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M8.5 7.5l3.5 5 3.5-5M12 12.5V17M9 12.8h6M9 15h6',
+    'wallet': 'M4 7.5V18a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 18V9a1.5 1.5 0 0 0-1.5-1.5H5.5A1.5 1.5 0 0 1 4 6a1.5 1.5 0 0 1 1.5-1.5H17M16 13.5v.1',
+    'case': 'M5 8h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 8M9 8V5.5h6V8M3.5 13h17',
+    'files': 'M4 5h5l1.5 2H20v12H4zM4 11h16',
+    'calc': 'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M8.5 7h7M8.5 12v.1M12 12v.1M15.5 12v.1M8.5 16v.1M12 16v.1M15.5 16v.1',
+    'bldg': 'M5 21V4.5A1.5 1.5 0 0 1 6.5 3h7A1.5 1.5 0 0 1 15 4.5V21M15 10h3.5A1.5 1.5 0 0 1 20 11.5V21M3 21h18M8.5 7.5h3M8.5 11.5h3M8.5 15.5h3',
+    'bank': 'M3.5 9.5L12 4l8.5 5.5zM6 9.5V17M10 9.5V17M14 9.5V17M18 9.5V17M3.5 20.5h17M5 17h14',
+    'house': 'M3.5 11.5L12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-5.5h4V20',
+    'heart': 'M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.3 12 20 12 20',
+    'link': 'M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+    'pal': 'M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3 3h-2a2 2 0 0 0-1.5 3.3c.8 1 .3 2.7-2.5 2.7M8 10.5v.1M12 7.5v.1M16 10.5v.1',
+    'card': 'M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5M8.5 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5.8 16c.5-2 4.9-2 5.4 0M14 9.5h4M14 13.5h4',
+    'grid': 'M4.5 4.5h15v15h-15zM4.5 9.5h15M4.5 14.5h15M10 4.5v15',
+    'flask': 'M9 3.5h6M10 3.5V10L4.8 18.5A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.2-2L14 10V3.5M7.5 14.5h9',
+    'shield': 'M12 3.5l7.5 2.5v5.5c0 4.5-3 7.5-7.5 9.5-4.5-2-7.5-5-7.5-9.5V6zM9 12l2.2 2.2L15 10.5',
+}
+def ic(n):
+    assert n in ICONS, n
+    return f'<svg class=ic aria-hidden=true><use href=#i-{n}></use></svg>'
+
+EMO = {'📊': 'home', '✅': 'check', '👥': 'users', '📅': 'cal', '📝': 'doc', '💡': 'bulb', '⚙': 'set', '🕒': 'clock', '💾': 'save', '📂': 'open',
+       '📥': 'dl', '🖨': 'print', '⚖': 'law', '◐': 'moon', '💴': 'yen', '👤': 'user', '🔗': 'link', '🎨': 'pal', '⚠': 'warn', '🧪': 'flask', '💰': 'yen',
+       '✏': 'pen', '👛': 'wallet', '🏢': 'bldg', '🧮': 'calc', '🤝': 'users', '📄': 'doc', '📁': 'save', '🛡': 'shield', '🏥': 'heart', '🏛': 'bank',
+       '🏤': 'house', '🗂': 'files', '💼': 'case', '🪪': 'card'}
+_e = '|'.join(EMO)
+# タグのすぐ後ろの絵文字だけを替える（お知らせの文や、属性の中の文字には触らない）
+head, _n = re.subn(rf'(?<=>)({_e})\uFE0F?', lambda m: ic(EMO[m[1]]), head)
+assert _n > 60, _n
+# 文字として組み立てている所（row・card・col・h の引数）
+head, _n = re.subn(rf"(\b(?:card|col|h)\('|\brow\('[pkiod]',')({_e})\uFE0F?", lambda m: m[1] + ic(EMO[m[2]]), head)
+assert _n == 18, _n
+rep("${h.type==='save'?'💾 保存':'📂 読込'}", "${h.type==='save'?'" + ic('save') + " 保存':'" + ic('open') + " 読込'}")
+rep("${h.type==='save'?'💾':'📂'}", "${h.type==='save'?'" + ic('save') + "':'" + ic('open') + "'}")
+rep("$('#thmBtn').textContent=isDark?'☀':'☾'", "$('#thmBtn').innerHTML=isDark?'" + ic('sun') + "':'" + ic('moon') + "'")
+rep("pill.textContent='⚠ 未バックアップ'", "pill.innerHTML='" + ic('warn') + " 未バックアップ'")
+rep("vmb.textContent=useTable?'🪪 カード表示':'▦ 一覧表'", "vmb.innerHTML=useTable?'" + ic('card') + " カード表示':'" + ic('grid') + " 一覧表'")
+rep("'🔗 台帳・進捗と双方向連動'", "'台帳・進捗と双方向連動'")
+rep(ic('link') + " 台帳・進捗と双方向連動", "台帳・進捗と双方向連動")
+for e in ('🟢 ', '🔵 ', '🔴 '):
+    rep("'" + e, "'")
+rep("'🟡 ", "'", 2)
+head = re.sub(r"(badge:')[🚨🔥⚖💡✅]\uFE0F? ", r"\1", head)
+head = re.sub(r"(?<=[ :'])🎉 (?=全件請求OK)", '', head)
+
+# 「様式」の中にも、同じ明るい色を渡す
+for o, n in (("bg:'#f2ebe1',card:'#fdfaf5',sunk:'#f6f0e6',line:'#d8cab7'", "bg:'#f7f3ec',card:'#fffefc',sunk:'#faf7f1',line:'#e3d9ca'"),
+             ("bg:'#f1ece2',card:'#fcfaf5',sunk:'#f4efe5',line:'#d4c9b7'", "bg:'#f5f3ec',card:'#fefefb',sunk:'#f9f7f1',line:'#dcd6c7'"),
+             ("bg:'#f4ece6',card:'#fdf9f6',sunk:'#f6efea',line:'#dacbc2'", "bg:'#f9f4f1',card:'#fffefd',sunk:'#fbf7f5',line:'#e6dad4'"),
+             ("bg:'#f0e7da',card:'#fdf9f3',sunk:'#f5ede0',line:'#d2c0a8'", "bg:'#f6f0e6',card:'#fffdf9',sunk:'#faf5ec',line:'#dfd1bd'")):
+    rep(o, n)
+# 文の中でボタンを指している所
+for e in ('✏️ ', '💾 ', '📂 '):
+    head = head.replace('「' + e, '「')
+# 「様式」を開いたままページを読み込み直すと、中身のデータを読み終わる前に始めてしまい、空のままになっていた
+rep("  if(!fr||formsLoaded)return;\n  formsLoaded=true;", "  if(!fr||formsLoaded)return;\n  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',ensureFormsLoaded,{once:true});return}\n  formsLoaded=true;")
+SYM = ''.join(f'<symbol id="i-{k}" viewBox="0 0 24 24"><path d="{v}"/></symbol>' for k, v in ICONS.items())
+V10 = """<svg width="0" height="0" style="position:absolute" aria-hidden="true">""" + SYM + """</svg>
+<style>
+.ic{width:1.2em;height:1.2em;flex:none;display:inline-block;vertical-align:-.24em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media screen{
+/* 色：薄茶のあたたかさは残し、地と枠を明るくして、白い枠を浮き立たせる */
+:root{--bg:light-dark(#f7f3ec,#0b1120);--card:light-dark(#fffefc,#172033);--plane:light-dark(#efe8dd,#22304a);--line:light-dark(#e3d9ca,#2e3f5c);--hdrGrad:linear-gradient(100deg,#12386f,#1b56b8);--r:14px;
+ --sh:light-dark(0 1px 2px rgb(74 52 30/.05),0 1px 2px rgb(0 0 0/.3));--sh2:light-dark(0 6px 20px rgb(74 52 30/.1),0 6px 20px rgb(0 0 0/.4))}
+:root[data-palette=emerald]{--bg:light-dark(#f5f3ec,#0a1814);--card:light-dark(#fefefb,#13241f);--plane:light-dark(#eae7db,#182f28);--line:light-dark(#dcd6c7,#27463c);--hdrGrad:linear-gradient(100deg,#064a39,#0a6a4f)}
+:root[data-palette=sakura]{--bg:light-dark(#f9f4f1,#170d16);--card:light-dark(#fffefd,#231522);--plane:light-dark(#f1e8e3,#2d1b2c);--line:light-dark(#e6dad4,#432841);--hdrGrad:linear-gradient(100deg,#7d1640,#b01d5f)}
+:root[data-palette=mocha]{--bg:light-dark(#f6f0e6,#16110d);--card:light-dark(#fffdf9,#231b15);--plane:light-dark(#ede2d2,#31261d);--line:light-dark(#dfd1bd,#46372b);--hdrGrad:linear-gradient(100deg,#4a301d,#74502f)}
+/* 上部 */
+.topWrap{box-shadow:0 1px 0 var(--line),0 4px 14px rgb(15 23 42/.05)}
+.top .logo,.top select,.thmBtn,.lawBtn,.navBack{backdrop-filter:none}
+.top .logo{background:rgb(255 255 255/.14);box-shadow:none}
+.top select,.thmBtn,.lawBtn,.navBack{border-color:rgb(255 255 255/.24);background-color:rgb(255 255 255/.1)}
+.navBack .nbI{box-shadow:none}
+.topNav{background:var(--card);border-bottom:0}
+.nvI{display:inline-flex}.nvI .ic{width:18px;height:18px}
+.topNav>a{padding:8px 12px;border-radius:9px;font-weight:700}
+.topNav>a.on{box-shadow:none}
+.bkBtn.save{background:#01785a;box-shadow:none}.bkBtn.save:hover{box-shadow:none}
+.bkBtn.load{background:var(--card);border-color:var(--line)}
+/* 下のメニュー（スマホ） */
+.nav{background:var(--card);backdrop-filter:none;box-shadow:0 -2px 10px rgb(15 23 42/.05)}
+.nav a{font-weight:700}.nav a b{display:block;line-height:0;margin:0 0 5px}.nav a b .ic{width:22px;height:22px;stroke-width:1.8}
+.nav a.on{box-shadow:none}
+/* 枠：左や上の太い色の帯をやめ、細い線だけにする。種類は、もとからある印で分かる */
+.pageGuide{border-left:0;border:0;background:none;box-shadow:none;padding:0 2px;margin-bottom:14px}
+.pageGuide .pgT>span{color:var(--priT);display:inline-flex}.pageGuide .pgT>span .ic{width:20px;height:20px}
+.kpi::before{display:none}.kpi{border-radius:var(--r)}.kpi.main{box-shadow:none}
+.opCard{border-top:1px solid var(--line);border-radius:var(--r)}
+.lawBox,.homeFormsBar{border-left:1px solid var(--line)}
+.wkCard{border-width:1px;border-radius:var(--r)}.wkCard:not(.done){border-color:var(--line)}
+.card,.capCard,.advCard{border-left:1px solid var(--line);border-radius:var(--r)}
+.panel,.palSet,.txPL,.txCard,.txHero{border-radius:var(--r)}
+.grp.ga,.grp.gc{border:0;background:none;box-shadow:none;padding-inline:4px}
+button.li,.li{border-radius:0!important}
+.opCard.c-now,.opCard.c-up,.opCard.c-law{border-top-color:var(--line)}
+.card.ka,.card.kc,.advCard.t-rev,.advCard.t-warn,.advCard.t-opt,.advCard.t-law{border-left-color:var(--line)}
+/* ボタン：影とグラデーションをやめて平らにする */
+.btn{border-width:1px;box-shadow:none}
+.btn.pri,.btn.pri:hover{background:var(--pri);box-shadow:none}
+.kb,.dot,.svb,.svo{box-shadow:none}
+.kb.a,.pt .nk.a,.cal .rw .nk.a{background:#c05504}.kb.c,.pt .nk.c,.cal .rw .nk.c{background:#7c3aed}.kb.t{background:#0f766e}
+.dot.m{background:#057bb9}.dot.u{background:#d5193f}.dot.n{background:#01855d}
+.advCard.t-rev .ab{background:#01785a}.advCard.t-warn .ab{background:#d0153f}.advCard.t-opt .ab{background:#2563eb}.advCard.t-law .ab{background:#7c3aed}
+.stp{background:var(--card);border-width:1px}.stp.p{background:var(--priSoft)}.stp.on{background:var(--pri);box-shadow:none}.stp.ok.on{background:#01785a;box-shadow:none}
+.wkProg{height:10px}.wkProg i{background:#01855d}
+.sec::before{display:none}.sec>.ic{color:var(--priT)}
+.card .tag .lk:empty{display:none}
+.toast{box-shadow:0 6px 18px rgb(0 0 0/.2);background:light-dark(#2b2118,#e8eef7);color:light-dark(#fff,#111827)}
+/* 年度・月の見出し：濃いだいだい色をやめ、前後のボタンを真ん中に寄せる */
+.fyb b,.fyb b.cur,.pplBar .fyb b.cur{background:none;border-color:transparent;color:var(--ink);box-shadow:none}
+.sxy.tfy .sxt{background:var(--pri)}
+@media(min-width:641px){#swp>.fyb,#wkMonthBar,#v-advice .fyb{justify-content:center;gap:14px}}
+.cal thead th.now,.ct th.now{background:var(--pri)!important}.bar.now>b{background:var(--pri)}
+.bar.now{background:var(--priSoft)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 38%,transparent)}
+.bar.tot{background:var(--plane);border-top:1.5px solid var(--line)}
+/* 月別の棒：細くして、数字を読みやすく */
+.bar .t{height:10px}.bar .s{background:none}.bar:not(.hd):not(.tot):not(.now):nth-child(even){background:none}
+.bar[data-mm]:not(.now){border-radius:0}.bar[data-mm]:not(.now)+.bar[data-mm]:not(.now){box-shadow:0 -1px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+.bar.hd{background:none}.ct thead th{background:var(--plane)}
+/* 受入試算・税金 */
+.moC.nw{background:var(--priSoft)!important;border-color:var(--pri)!important;box-shadow:none!important}
+.advHero.lv-ok{background:#0d5a47}.advHero.lv-good{background:#2a4aa8}.advHero.lv-warn{background:#924b06}.advHero.lv-over{background:#9f1239}
+.gaugeFill{box-shadow:none}.txHero{background:#1d3f4b}
+.txPL,.txCard{border-width:1px}.txPL{border-color:var(--line)}.txTop+.txCards,.txTop~.txCards{margin-top:12px}
+.txIc{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc,var(--pri)) 11%,var(--card));color:light-dark(color-mix(in oklab,var(--tc,var(--pri)) 80%,#000),color-mix(in oklab,var(--tc,var(--pri)) 60%,#fff))}.txIc .ic{width:24px;height:24px;vertical-align:0}
+}
+</style>
+<nav class="nav" id="nav">"""
+rep('<nav class="nav" id="nav">', V10)
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]

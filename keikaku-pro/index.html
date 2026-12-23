@@ -192,25 +192,25 @@ main{max-width:1600px;margin:0 auto;padding:18px max(3.5vw,14px) 28px}
 <header class="top">
   <div class="brand"><button type="button" class="navBack" id="navBackBtn" disabled title="前の画面はありません" aria-label="戻る：前の画面はありません"><span class="nbI" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg></span><span class="nbT">戻る<small class="nbTo"></small></span></button><span class="logo" aria-hidden="true">✦</span><div class="btxt"><h1>計画相談 管理 <span class="pro">PRO</span></h1><span class="bsub" id="bizSub">特定相談支援・障害児相談支援 業務＆経営管理</span></div></div>
   <div class="fy">
-    <button type="button" class="lawBtn prtBtn" id="prtBtn" title="現在の画面をA4印刷・PDF保存">🖨<span> 印刷/PDF</span></button>
-    <button type="button" class="lawBtn" id="lawBtn" title="関係法令・報酬早見表（令和6年度改定・令和8年度臨時改定）">⚖<span> 法令早見</span></button>
+    <button type="button" class="lawBtn prtBtn" id="prtBtn" title="現在の画面をA4印刷・PDF保存"><svg class=ic aria-hidden=true><use href=#i-print></use></svg><span> 印刷/PDF</span></button>
+    <button type="button" class="lawBtn" id="lawBtn" title="関係法令・報酬早見表（令和6年度改定・令和8年度臨時改定）"><svg class=ic aria-hidden=true><use href=#i-law></use></svg><span> 法令早見</span></button>
     <label for="fySel">年度</label><select id="fySel"></select>
-    <button type="button" class="thmBtn" id="thmBtn" aria-label="ライト／ダーク切替" title="ライト／ダーク切替">◐</button>
+    <button type="button" class="thmBtn" id="thmBtn" aria-label="ライト／ダーク切替" title="ライト／ダーク切替"><svg class=ic aria-hidden=true><use href=#i-moon></use></svg></button>
   </div>
 </header>
 <nav class="topNav" id="topNav" aria-label="メインメニュー">
-  <a href="#home" data-v="home"><i class="nvI">📊</i>ダッシュボード</a>
-  <a href="#work" data-v="work"><i class="nvI">✅</i>月次進捗・加算 <span class="nbg" data-wbg hidden>0</span></a>
-  <a href="#people" data-v="people"><i class="nvI">👥</i>利用者台帳</a>
-  <a href="#calendar" data-v="calendar"><i class="nvI">📅</i>年間予定表</a>
-  <a href="#forms" data-v="forms"><i class="nvI">📝</i>様式・記録</a>
-  <a href="#advice" data-v="advice"><i class="nvI">💡</i>受入試算・助言</a>
-  <a href="#settings" data-v="settings"><i class="nvI">⚙️</i>設定・データ</a>
+  <a href="#home" data-v="home"><i class="nvI"><svg class=ic aria-hidden=true><use href=#i-home></use></svg></i>ダッシュボード</a>
+  <a href="#work" data-v="work"><i class="nvI"><svg class=ic aria-hidden=true><use href=#i-check></use></svg></i>月次進捗・加算 <span class="nbg" data-wbg hidden>0</span></a>
+  <a href="#people" data-v="people"><i class="nvI"><svg class=ic aria-hidden=true><use href=#i-users></use></svg></i>利用者台帳</a>
+  <a href="#calendar" data-v="calendar"><i class="nvI"><svg class=ic aria-hidden=true><use href=#i-cal></use></svg></i>年間予定表</a>
+  <a href="#forms" data-v="forms"><i class="nvI"><svg class=ic aria-hidden=true><use href=#i-doc></use></svg></i>様式・記録</a>
+  <a href="#advice" data-v="advice"><i class="nvI"><svg class=ic aria-hidden=true><use href=#i-bulb></use></svg></i>受入試算・助言</a>
+  <a href="#settings" data-v="settings"><i class="nvI"><svg class=ic aria-hidden=true><use href=#i-set></use></svg></i>設定・データ</a>
   <div class="bkGrp" aria-label="データの保存と読み込み">
-    <button type="button" class="bkPill" id="bkStatBtn" title="バックアップ履歴・保存状態を確認">🕒 未バックアップ</button>
+    <button type="button" class="bkPill" id="bkStatBtn" title="バックアップ履歴・保存状態を確認"><svg class=ic aria-hidden=true><use href=#i-clock></use></svg> 未バックアップ</button>
     <div class="bkBtns">
-      <button type="button" class="bkBtn save" id="hdrSaveBtn" title="日時・分入りファイルで保存先を選んで保存（⌘S / Ctrl+S）">💾 保存</button>
-      <button type="button" class="bkBtn load" id="hdrLoadBtn" title="保存したバックアップファイルを選んで読み込み">📂 読み込み</button>
+      <button type="button" class="bkBtn save" id="hdrSaveBtn" title="日時・分入りファイルで保存先を選んで保存（⌘S / Ctrl+S）"><svg class=ic aria-hidden=true><use href=#i-save></use></svg> 保存</button>
+      <button type="button" class="bkBtn load" id="hdrLoadBtn" title="保存したバックアップファイルを選んで読み込み"><svg class=ic aria-hidden=true><use href=#i-open></use></svg> 読み込み</button>
     </div>
   </div>
 </nav>
@@ -431,12 +431,12 @@ main{max-width:1600px;margin:0 auto;padding:18px max(3.5vw,14px) 28px}
 </style>
 <section class="view" id="v-home">
   <div class="pageGuide">
-    <div class="pgT"><span>📊</span><div><b>ダッシュボード</b>：売上見込みと今月の予定をまとめた画面です。月の行を押すと計算の内訳が開きます。</div></div>
-    <div class="pgA"><button type="button" class="btn sm pri" data-nav="work">✅ 今月の進捗・加算を入力</button></div>
+    <div class="pgT"><span><svg class=ic aria-hidden=true><use href=#i-home></use></svg></span><div><b>ダッシュボード</b>：売上見込みと今月の予定をまとめた画面です。月の行を押すと計算の内訳が開きます。</div></div>
+    <div class="pgA"><button type="button" class="btn sm pri" data-nav="work"><svg class=ic aria-hidden=true><use href=#i-check></use></svg> 今月の進捗・加算を入力</button></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div id="ops"></div>
-  <div class="secRow"><h2 class="sec">月別の売上見込みと件数（年度）</h2><button type="button" class="btn sm" id="csvSumBtn">📥 月別売上CSV</button></div>
+  <div class="secRow"><h2 class="sec">月別の売上見込みと件数（年度）</h2><button type="button" class="btn sm" id="csvSumBtn"><svg class=ic aria-hidden=true><use href=#i-dl></use></svg> 月別売上CSV</button></div>
   <div id="swp"><div class="fyb"><button type="button" class="btn" data-fyb="-1" aria-label="前の年度">‹ 前年度</button><b class="fyLab"></b><button type="button" class="btn" data-fyb="1" aria-label="次の年度">次年度 ›</button></div>
   <div class="panel"><div class="bars" id="bars"></div></div></div>
   <p class="note">月の行を押すと金額の内訳（単位・加算・減算・1円未満切捨て計算）が開きます。左右スワイプでも年度を切り替えられます。</p>
@@ -486,7 +486,7 @@ main{max-width:1600px;margin:0 auto;padding:18px max(3.5vw,14px) 28px}
 </style>
 <section class="view" id="v-work" hidden>
   <div class="pageGuide">
-    <div class="pgT"><span>✅</span><div><b>月次進捗</b>：利用者ごとの進捗と個別加算を記録します。加算は入力するとすぐ売上見込みに反映されます。</div></div>
+    <div class="pgT"><span><svg class=ic aria-hidden=true><use href=#i-check></use></svg></span><div><b>月次進捗</b>：利用者ごとの進捗と個別加算を記録します。加算は入力するとすぐ売上見込みに反映されます。</div></div>
   </div>
   <div class="fyb" id="wkMonthBar"><button type="button" class="btn" data-wkm="-1">‹ 前の月</button><span class="wkMid"><b id="wkMonthLab"></b><button type="button" class="btn" id="wkNowBtn" hidden>今月へ<span class="adL">戻る</span></button></span><button type="button" class="btn" data-wkm="1">次の月 ›</button></div>
   <div class="wkTop" id="wkTop"></div>
@@ -723,7 +723,7 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
         <input id="q" type="search" placeholder="名前・番号・市町村で検索" aria-label="検索" title="名前・ふりがな・受給者証番号・市町村・サービスで検索">
         <select id="staffFlt" aria-label="担当者で絞り込み"></select>
       </div>
-      <div class="pgA"><button type="button" class="btn sm" id="viewModeBtn" title="一覧表とカード表示を切り替え">🪪 カード表示</button><button type="button" class="btn sm" id="csvPplBtn" title="利用者台帳CSVを出力">📥 CSV出力</button><button type="button" class="btn sm pri" id="addBtn" aria-label="利用者を追加">＋ 利用者を追加</button></div>
+      <div class="pgA"><button type="button" class="btn sm" id="viewModeBtn" title="一覧表とカード表示を切り替え"><svg class=ic aria-hidden=true><use href=#i-card></use></svg> カード表示</button><button type="button" class="btn sm" id="csvPplBtn" title="利用者台帳CSVを出力"><svg class=ic aria-hidden=true><use href=#i-dl></use></svg> CSV出力</button><button type="button" class="btn sm pri" id="addBtn" aria-label="利用者を追加">＋ 利用者を追加</button></div>
     </div>
   </div>
   <div id="staffBar"></div>
@@ -1212,7 +1212,7 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
 <section class="view" id="v-advice" hidden>
   <div class="fyb" id="advFy"><button type="button" class="btn" data-fyb="-1" aria-label="前の年度">‹ 前年度</button><b class="fyLab"></b><button type="button" class="btn" data-fyb="1" aria-label="次の年度">次年度 ›</button></div>
   <div id="advHero"></div>
-  <p class="txJump"><button type="button" class="btn sm" data-txjump="1">💴 税金・社会保険の支払い（どこに・いつ・いくら）へ</button></p>
+  <p class="txJump"><button type="button" class="btn sm" data-txjump="1"><svg class=ic aria-hidden=true><use href=#i-yen></use></svg> 税金・社会保険の支払い（どこに・いつ・いくら）へ</button></p>
   <div class="capSecHd"><h2 class="sec" style="margin:0">モニタリング頻度別：何月にあと何人 受入れできる？</h2><button type="button" class="csSimRst" id="capSimReset" hidden>↺ 試算リセット</button></div>
   <div class="seg capTabs" id="capTabs" role="tablist" aria-label="モニタリング頻度の切替">
     <button type="button" role="tab" data-capt="3" class="on">3か月ごと</button>
@@ -1221,7 +1221,7 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
     <button type="button" role="tab" data-capt="all">全合計</button>
   </div>
   <div class="capGrid" id="advCap"></div>
-  <h2 class="sec" id="txSec">💴 どこに・いつ・いくら払うか（会社の税金・社会保険）</h2>
+  <h2 class="sec" id="txSec"><svg class=ic aria-hidden=true><use href=#i-yen></use></svg> どこに・いつ・いくら払うか（会社の税金・社会保険）</h2>
   <div id="txBox"></div>
   <h2 class="sec">収益アップ＆法令対策アドバイス（自動診断）</h2>
   <div class="advCards" id="advList"></div>
@@ -1260,9 +1260,9 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
     <div class="frmLeft">
       <span class="frmLbl">連動利用者：</span>
       <select id="frmClientSel" class="frmSel" aria-label="様式・記録を開く利用者を選択"></select>
-      <button type="button" class="btn sm" id="frmOpenDetBtn" title="選択中の利用者の台帳詳細を開く">👤 台帳詳細</button>
-      <button type="button" class="btn sm" id="frmOpenCalBtn" title="年間予定表へ移動">📅 年度表</button>
-      <span class="frmSyncPill" id="frmSyncPill">🔗 台帳・進捗と双方向連動</span>
+      <button type="button" class="btn sm" id="frmOpenDetBtn" title="選択中の利用者の台帳詳細を開く"><svg class=ic aria-hidden=true><use href=#i-user></use></svg> 台帳詳細</button>
+      <button type="button" class="btn sm" id="frmOpenCalBtn" title="年間予定表へ移動"><svg class=ic aria-hidden=true><use href=#i-cal></use></svg> 年度表</button>
+      <span class="frmSyncPill" id="frmSyncPill">台帳・進捗と双方向連動</span>
     </div>
     <div class="frmRight">
       <div class="frmQuick" id="frmQuick" role="group" aria-label="追加機能の主要タブへ移動">
@@ -1302,7 +1302,7 @@ textarea{min-height:110px;font-size:13px}
 </style>
 <section class="view" id="v-settings" hidden>
   <div class="palSet">
-    <div class="palSetT"><b>🎨 画面の配色</b><small>この端末の画面の色を変えられます（この端末に記憶されます）</small></div>
+    <div class="palSetT"><b><svg class=ic aria-hidden=true><use href=#i-pal></use></svg> 画面の配色</b><small>この端末の画面の色を変えられます（この端末に記憶されます）</small></div>
     <div class="palGrp palOpts" role="group" aria-label="カラーテーマ">
       <button type="button" class="palDot palOpt" data-pal="ocean"><i></i><span>オーシャンブルー</span></button>
       <button type="button" class="palDot palOpt" data-pal="emerald"><i></i><span>エメラルドグリーン</span></button>
@@ -1318,10 +1318,10 @@ textarea{min-height:110px;font-size:13px}
   <div class="form"><details class="detFold" id="setDet"><summary>基本報酬・加算・単価の個別数値を調整する</summary><div id="setForm" class="setGrid" style="margin-top:12px"></div></details></div>
   <h2 class="sec">大切なデータの保存・読み込み（バックアップ）</h2>
   <div class="form">
-    <p class="note" style="margin:0">保存ファイルには<strong>日付・時間・分</strong>が自動で入り、保存先や読み込むファイルを選べます（画面上部の「💾 保存」「📂 読み込み」ボタンからもいつでも操作できます）。</p>
+    <p class="note" style="margin:0">保存ファイルには<strong>日付・時間・分</strong>が自動で入り、保存先や読み込むファイルを選べます（画面上部の「保存」「読み込み」ボタンからもいつでも操作できます）。</p>
     <div class="tools" style="margin:2px 0 0">
-      <button type="button" class="btn pri" id="setSaveFileBtn">💾 日時入りでファイル保存</button>
-      <button type="button" class="btn" id="setLoadFileBtn">📂 ファイルを選んで読み込み</button>
+      <button type="button" class="btn pri" id="setSaveFileBtn"><svg class=ic aria-hidden=true><use href=#i-save></use></svg> 日時入りでファイル保存</button>
+      <button type="button" class="btn" id="setLoadFileBtn"><svg class=ic aria-hidden=true><use href=#i-open></use></svg> ファイルを選んで読み込み</button>
       <button type="button" class="btn" id="setUndoLoadBtn" hidden>↩ 読み込み前のデータに戻す</button>
     </div>
     <div id="setBkHist"></div>
@@ -1376,14 +1376,84 @@ textarea{min-height:110px;font-size:13px}
 .det dl{display:grid;grid-template-columns:8.5em 1fr;gap:8px 12px;margin:0 0 8px;background:var(--bg);padding:12px 14px;border-radius:12px;border:1px solid var(--line)}
 .det dt{color:var(--sub);font-size:13.5px;font-weight:700}.det dd{margin:0;font-weight:600}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 11v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9M9 11l3 3 8-9"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M2.5 20v-1.5a4.5 4.5 0 0 1 4.5-4.5h4a4.5 4.5 0 0 1 4.5 4.5V20M9 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16.5 3.8a3.5 3.5 0 0 1 0 6.4M18.5 14.3a4.5 4.5 0 0 1 3 4.2V20"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M5 20.5v-1.5a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1.5M12 10.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 5 5M8 3v4M16 3v4M3.5 10h17"/></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M8.5 13h7M8.5 16.5h5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8.5 19zM14.5 6l3.5 3.5"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17.5h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.8 1.2-.8 2v1H9.3v-1c0-.8-.2-1.5-.8-2"/></symbol><symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1M8 4v5h7V4M8 20v-6h8v6"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M3.5 18V6.5A1.5 1.5 0 0 1 5 5h4l2 2.5h6.5A1.5 1.5 0 0 1 19 9v1.5M3.5 18l2.6-6.5a1.5 1.5 0 0 1 1.4-1H20a1 1 0 0 1 .9 1.3L18.7 18a1.5 1.5 0 0 1-1.4 1H4.5a1 1 0 0 1-1-1"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4.5 19.5h15"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2M7 14h10v6H7z"/></symbol><symbol id="i-law" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6.5a2.7 2.7 0 0 0 5 0zM19 7l-2.5 6.5a2.7 2.7 0 0 0 5 0z"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4L2.8 19.5h18.4zM12 10v4.5M12 17v.1"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7.5V12l3 2"/></symbol><symbol id="i-yen" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M8.5 7.5l3.5 5 3.5-5M12 12.5V17M9 12.8h6M9 15h6"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5V18a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 18V9a1.5 1.5 0 0 0-1.5-1.5H5.5A1.5 1.5 0 0 1 4 6a1.5 1.5 0 0 1 1.5-1.5H17M16 13.5v.1"/></symbol><symbol id="i-case" viewBox="0 0 24 24"><path d="M5 8h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 8M9 8V5.5h6V8M3.5 13h17"/></symbol><symbol id="i-files" viewBox="0 0 24 24"><path d="M4 5h5l1.5 2H20v12H4zM4 11h16"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M8.5 7h7M8.5 12v.1M12 12v.1M15.5 12v.1M8.5 16v.1M12 16v.1M15.5 16v.1"/></symbol><symbol id="i-bldg" viewBox="0 0 24 24"><path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h7A1.5 1.5 0 0 1 15 4.5V21M15 10h3.5A1.5 1.5 0 0 1 20 11.5V21M3 21h18M8.5 7.5h3M8.5 11.5h3M8.5 15.5h3"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3.5 9.5L12 4l8.5 5.5zM6 9.5V17M10 9.5V17M14 9.5V17M18 9.5V17M3.5 20.5h17M5 17h14"/></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-5.5h4V20"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.3 12 20 12 20"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-pal" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3 3h-2a2 2 0 0 0-1.5 3.3c.8 1 .3 2.7-2.5 2.7M8 10.5v.1M12 7.5v.1M16 10.5v.1"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5M8.5 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5.8 16c.5-2 4.9-2 5.4 0M14 9.5h4M14 13.5h4"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M4.5 4.5h15v15h-15zM4.5 9.5h15M4.5 14.5h15M10 4.5v15"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3.5h6M10 3.5V10L4.8 18.5A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.2-2L14 10V3.5M7.5 14.5h9"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7.5 2.5v5.5c0 4.5-3 7.5-7.5 9.5-4.5-2-7.5-5-7.5-9.5V6zM9 12l2.2 2.2L15 10.5"/></symbol></svg>
+<style>
+.ic{width:1.2em;height:1.2em;flex:none;display:inline-block;vertical-align:-.24em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media screen{
+/* 色：薄茶のあたたかさは残し、地と枠を明るくして、白い枠を浮き立たせる */
+:root{--bg:light-dark(#f7f3ec,#0b1120);--card:light-dark(#fffefc,#172033);--plane:light-dark(#efe8dd,#22304a);--line:light-dark(#e3d9ca,#2e3f5c);--hdrGrad:linear-gradient(100deg,#12386f,#1b56b8);--r:14px;
+ --sh:light-dark(0 1px 2px rgb(74 52 30/.05),0 1px 2px rgb(0 0 0/.3));--sh2:light-dark(0 6px 20px rgb(74 52 30/.1),0 6px 20px rgb(0 0 0/.4))}
+:root[data-palette=emerald]{--bg:light-dark(#f5f3ec,#0a1814);--card:light-dark(#fefefb,#13241f);--plane:light-dark(#eae7db,#182f28);--line:light-dark(#dcd6c7,#27463c);--hdrGrad:linear-gradient(100deg,#064a39,#0a6a4f)}
+:root[data-palette=sakura]{--bg:light-dark(#f9f4f1,#170d16);--card:light-dark(#fffefd,#231522);--plane:light-dark(#f1e8e3,#2d1b2c);--line:light-dark(#e6dad4,#432841);--hdrGrad:linear-gradient(100deg,#7d1640,#b01d5f)}
+:root[data-palette=mocha]{--bg:light-dark(#f6f0e6,#16110d);--card:light-dark(#fffdf9,#231b15);--plane:light-dark(#ede2d2,#31261d);--line:light-dark(#dfd1bd,#46372b);--hdrGrad:linear-gradient(100deg,#4a301d,#74502f)}
+/* 上部 */
+.topWrap{box-shadow:0 1px 0 var(--line),0 4px 14px rgb(15 23 42/.05)}
+.top .logo,.top select,.thmBtn,.lawBtn,.navBack{backdrop-filter:none}
+.top .logo{background:rgb(255 255 255/.14);box-shadow:none}
+.top select,.thmBtn,.lawBtn,.navBack{border-color:rgb(255 255 255/.24);background-color:rgb(255 255 255/.1)}
+.navBack .nbI{box-shadow:none}
+.topNav{background:var(--card);border-bottom:0}
+.nvI{display:inline-flex}.nvI .ic{width:18px;height:18px}
+.topNav>a{padding:8px 12px;border-radius:9px;font-weight:700}
+.topNav>a.on{box-shadow:none}
+.bkBtn.save{background:#01785a;box-shadow:none}.bkBtn.save:hover{box-shadow:none}
+.bkBtn.load{background:var(--card);border-color:var(--line)}
+/* 下のメニュー（スマホ） */
+.nav{background:var(--card);backdrop-filter:none;box-shadow:0 -2px 10px rgb(15 23 42/.05)}
+.nav a{font-weight:700}.nav a b{display:block;line-height:0;margin:0 0 5px}.nav a b .ic{width:22px;height:22px;stroke-width:1.8}
+.nav a.on{box-shadow:none}
+/* 枠：左や上の太い色の帯をやめ、細い線だけにする。種類は、もとからある印で分かる */
+.pageGuide{border-left:0;border:0;background:none;box-shadow:none;padding:0 2px;margin-bottom:14px}
+.pageGuide .pgT>span{color:var(--priT);display:inline-flex}.pageGuide .pgT>span .ic{width:20px;height:20px}
+.kpi::before{display:none}.kpi{border-radius:var(--r)}.kpi.main{box-shadow:none}
+.opCard{border-top:1px solid var(--line);border-radius:var(--r)}
+.lawBox,.homeFormsBar{border-left:1px solid var(--line)}
+.wkCard{border-width:1px;border-radius:var(--r)}.wkCard:not(.done){border-color:var(--line)}
+.card,.capCard,.advCard{border-left:1px solid var(--line);border-radius:var(--r)}
+.panel,.palSet,.txPL,.txCard,.txHero{border-radius:var(--r)}
+.grp.ga,.grp.gc{border:0;background:none;box-shadow:none;padding-inline:4px}
+button.li,.li{border-radius:0!important}
+.opCard.c-now,.opCard.c-up,.opCard.c-law{border-top-color:var(--line)}
+.card.ka,.card.kc,.advCard.t-rev,.advCard.t-warn,.advCard.t-opt,.advCard.t-law{border-left-color:var(--line)}
+/* ボタン：影とグラデーションをやめて平らにする */
+.btn{border-width:1px;box-shadow:none}
+.btn.pri,.btn.pri:hover{background:var(--pri);box-shadow:none}
+.kb,.dot,.svb,.svo{box-shadow:none}
+.kb.a,.pt .nk.a,.cal .rw .nk.a{background:#c05504}.kb.c,.pt .nk.c,.cal .rw .nk.c{background:#7c3aed}.kb.t{background:#0f766e}
+.dot.m{background:#057bb9}.dot.u{background:#d5193f}.dot.n{background:#01855d}
+.advCard.t-rev .ab{background:#01785a}.advCard.t-warn .ab{background:#d0153f}.advCard.t-opt .ab{background:#2563eb}.advCard.t-law .ab{background:#7c3aed}
+.stp{background:var(--card);border-width:1px}.stp.p{background:var(--priSoft)}.stp.on{background:var(--pri);box-shadow:none}.stp.ok.on{background:#01785a;box-shadow:none}
+.wkProg{height:10px}.wkProg i{background:#01855d}
+.sec::before{display:none}.sec>.ic{color:var(--priT)}
+.card .tag .lk:empty{display:none}
+.toast{box-shadow:0 6px 18px rgb(0 0 0/.2);background:light-dark(#2b2118,#e8eef7);color:light-dark(#fff,#111827)}
+/* 年度・月の見出し：濃いだいだい色をやめ、前後のボタンを真ん中に寄せる */
+.fyb b,.fyb b.cur,.pplBar .fyb b.cur{background:none;border-color:transparent;color:var(--ink);box-shadow:none}
+.sxy.tfy .sxt{background:var(--pri)}
+@media(min-width:641px){#swp>.fyb,#wkMonthBar,#v-advice .fyb{justify-content:center;gap:14px}}
+.cal thead th.now,.ct th.now{background:var(--pri)!important}.bar.now>b{background:var(--pri)}
+.bar.now{background:var(--priSoft)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 38%,transparent)}
+.bar.tot{background:var(--plane);border-top:1.5px solid var(--line)}
+/* 月別の棒：細くして、数字を読みやすく */
+.bar .t{height:10px}.bar .s{background:none}.bar:not(.hd):not(.tot):not(.now):nth-child(even){background:none}
+.bar[data-mm]:not(.now){border-radius:0}.bar[data-mm]:not(.now)+.bar[data-mm]:not(.now){box-shadow:0 -1px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+.bar.hd{background:none}.ct thead th{background:var(--plane)}
+/* 受入試算・税金 */
+.moC.nw{background:var(--priSoft)!important;border-color:var(--pri)!important;box-shadow:none!important}
+.advHero.lv-ok{background:#0d5a47}.advHero.lv-good{background:#2a4aa8}.advHero.lv-warn{background:#924b06}.advHero.lv-over{background:#9f1239}
+.gaugeFill{box-shadow:none}.txHero{background:#1d3f4b}
+.txPL,.txCard{border-width:1px}.txPL{border-color:var(--line)}.txTop+.txCards,.txTop~.txCards{margin-top:12px}
+.txIc{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc,var(--pri)) 11%,var(--card));color:light-dark(color-mix(in oklab,var(--tc,var(--pri)) 80%,#000),color-mix(in oklab,var(--tc,var(--pri)) 60%,#fff))}.txIc .ic{width:24px;height:24px;vertical-align:0}
+}
+</style>
 <nav class="nav" id="nav">
-  <a href="#home" data-v="home"><b>📊</b>まとめ</a>
-  <a href="#work" data-v="work"><b>✅</b>進捗<span class="nbg" data-wbg hidden>0</span></a>
-  <a href="#people" data-v="people"><b>👥</b>台帳</a>
-  <a href="#calendar" data-v="calendar"><b>📅</b>年度表</a>
-  <a href="#forms" data-v="forms"><b>📝</b>様式</a>
-  <a href="#advice" data-v="advice"><b>💡</b>試算</a>
-  <a href="#settings" data-v="settings"><b>⚙️</b>設定</a>
+  <a href="#home" data-v="home"><b><svg class=ic aria-hidden=true><use href=#i-home></use></svg></b>まとめ</a>
+  <a href="#work" data-v="work"><b><svg class=ic aria-hidden=true><use href=#i-check></use></svg></b>進捗<span class="nbg" data-wbg hidden>0</span></a>
+  <a href="#people" data-v="people"><b><svg class=ic aria-hidden=true><use href=#i-users></use></svg></b>台帳</a>
+  <a href="#calendar" data-v="calendar"><b><svg class=ic aria-hidden=true><use href=#i-cal></use></svg></b>年度表</a>
+  <a href="#forms" data-v="forms"><b><svg class=ic aria-hidden=true><use href=#i-doc></use></svg></b>様式</a>
+  <a href="#advice" data-v="advice"><b><svg class=ic aria-hidden=true><use href=#i-bulb></use></svg></b>試算</a>
+  <a href="#settings" data-v="settings"><b><svg class=ic aria-hidden=true><use href=#i-set></use></svg></b>設定</a>
 </nav>
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div class="ov cf" id="cf" hidden><div class="dlg" id="dlg" role="alertdialog" aria-modal="true" tabindex="-1"></div></div>
@@ -1777,7 +1847,7 @@ function renderOps(R){
   const fc=S.formsStore&&Array.isArray(S.formsStore.cases)?S.formsStore.cases:[];
   const fMonTotal=fc.reduce((a,c)=>a+((c.data&&Array.isArray(c.data.mons))?c.data.mons.filter(r=>r&&r.date).length:0),0);
   const fKaigiTotal=fc.filter(c=>c.data&&c.data.mt&&c.data.mt.date).length;
-  const formsHub=`<div class="homeFormsBar"><div class="homeFormsL"><b>📝 計画相談 様式・ケアマネジメント記録（追加機能と完全連動）</b><small>利用者台帳・月次進捗・年間予定表と双方向連動 ／ モニタリング報告書 ${fMonTotal}件・担当者会議録 ${fKaigiTotal}件 記録済</small></div><div class="homeFormsBtns"><button type="button" class="btn sm pri" data-openf="ichiran">様式①〜⑧（PDF/Word・Excel/HTML）</button><button type="button" class="btn sm" data-openf="shinko">進行管理・法令チェック</button><button type="button" class="btn sm" data-openf="plan">計画案</button><button type="button" class="btn sm" data-openf="kaigi">担当者会議</button><button type="button" class="btn sm" data-openf="moni">モニタリング</button><button type="button" class="btn sm" data-openf="master">まとめ入力</button></div></div>`;
+  const formsHub=`<div class="homeFormsBar"><div class="homeFormsL"><b><svg class=ic aria-hidden=true><use href=#i-doc></use></svg> 計画相談 様式・ケアマネジメント記録（追加機能と完全連動）</b><small>利用者台帳・月次進捗・年間予定表と双方向連動 ／ モニタリング報告書 ${fMonTotal}件・担当者会議録 ${fKaigiTotal}件 記録済</small></div><div class="homeFormsBtns"><button type="button" class="btn sm pri" data-openf="ichiran">様式①〜⑧（PDF/Word・Excel/HTML）</button><button type="button" class="btn sm" data-openf="shinko">進行管理・法令チェック</button><button type="button" class="btn sm" data-openf="plan">計画案</button><button type="button" class="btn sm" data-openf="kaigi">担当者会議</button><button type="button" class="btn sm" data-openf="moni">モニタリング</button><button type="button" class="btn sm" data-openf="master">まとめ入力</button></div></div>`;
   $('#ops').innerHTML=`${alrtHtml}<div class="opGrid">${c1}${c2}${c3}</div>`;
 }
 // 新設：月次進捗・個別加算ワークフロー画面
@@ -1810,7 +1880,7 @@ function renderWork(){
         <span class="wsBig num">完了 ${doneCnt} ／ ${allItems.length} 件（${pct}%）</span>
         <span class="wsSub num">当月請求見込み：<b>${yen(totYen)}</b>${addYen?`（うち個別加算 <b style="color:var(--ok)">＋${yen(addYen)}</b>）`:''}</span>
       </div>
-      <div class="wkTopR"><span class="pillB ${doneCnt===allItems.length&&allItems.length?'n':'m'}">${allItems.length===0?'対象なし':doneCnt===allItems.length?'🎉 全件請求OK！':`残り ${allItems.length-doneCnt} 件`}</span><button type="button" class="btn sm" id="wkCsvBtn">📥 当月実績CSV</button></div>
+      <div class="wkTopR"><span class="pillB ${doneCnt===allItems.length&&allItems.length?'n':'m'}">${allItems.length===0?'対象なし':doneCnt===allItems.length?'全件請求OK！':`残り ${allItems.length-doneCnt} 件`}</span><button type="button" class="btn sm" id="wkCsvBtn"><svg class=ic aria-hidden=true><use href=#i-dl></use></svg> 当月実績CSV</button></div>
     </div>
     <div class="wkProg"><i style="width:${pct}%"></i></div>`;
   const staffs=staffList();
@@ -1955,11 +2025,11 @@ function renderPeople(R){
   $('#staffFlt').hidden=!staffs.length;
   if(staffs.length){
     $('#staffFlt').innerHTML=`<option value="all">担当者：すべて</option>`+staffs.map(s=>`<option value="${esc(s)}" ${staffFltVal===s?'selected':''}>担当：${esc(s)}</option>`).join('')+(hasUnassigned?`<option value="__none__" ${staffFltVal==='__none__'?'selected':''}>担当：未設定</option>`:'');
-    $('#staffBar').innerHTML=`<div class="staffPills">`+staffs.map(s=>{const rs=live.filter(r=>(r.c.staffName||'')===s),cnt=rs.reduce((a,r)=>a+r.mks.filter(Boolean).length,0),yv=rs.reduce((a,r)=>a+r.yen,0);return`<span class="staffPill">👤 ${esc(s)}：<b>${rs.length}人</b>（年${cnt}件・${yen(yv)}）</span>`}).join('')+(hasUnassigned?`<span class="staffPill">未設定：<b>${live.filter(r=>!r.c.staffName).length}人</b></span>`:'')+`</div>`;
+    $('#staffBar').innerHTML=`<div class="staffPills">`+staffs.map(s=>{const rs=live.filter(r=>(r.c.staffName||'')===s),cnt=rs.reduce((a,r)=>a+r.mks.filter(Boolean).length,0),yv=rs.reduce((a,r)=>a+r.yen,0);return`<span class="staffPill"><svg class=ic aria-hidden=true><use href=#i-user></use></svg> ${esc(s)}：<b>${rs.length}人</b>（年${cnt}件・${yen(yv)}）</span>`}).join('')+(hasUnassigned?`<span class="staffPill">未設定：<b>${live.filter(r=>!r.c.staffName).length}人</b></span>`:'')+`</div>`;
   }else{$('#staffBar').innerHTML=''}
   const useTable=pplMode==='table'||(pplMode==='auto'&&WIDE.matches);
   $('#staffFlt').classList.toggle('on',staffFltVal!=='all');$('#pplTog').classList.toggle('on',staffFltVal!=='all'||$('.pplBar').classList.contains('flt'));
-  const vmb=$('#viewModeBtn');if(vmb)vmb.textContent=useTable?'🪪 カード表示':'▦ 一覧表';
+  const vmb=$('#viewModeBtn');if(vmb)vmb.innerHTML=useTable?'<svg class=ic aria-hidden=true><use href=#i-card></use></svg> カード表示':'<svg class=ic aria-hidden=true><use href=#i-grid></use></svg> 一覧表';
   const matchName=c=>nameFltVal==='all'?true:nameFltVal.startsWith('id:')?c.id===nameFltVal.slice(3):nameFltVal.startsWith('g:')?kanaRow(c)===nameFltVal.slice(2):nameFltVal.startsWith('i:')?engInit(c)===nameFltVal.slice(2):true;
   const matchNoSvc=r=>(!q||(dname(r.c)+kana(r.c)+(r.c.city||'')+(r.c.certNo||'')+(r.c.shienKubun||'')+(r.c.staffName||'')+r.c.service+r.c.note).includes(q))&&(cityFltVal==='all'||(r.c.city||'その他')===cityFltVal)&&matchName(r.c)&&(staffFltVal==='all'||(staffFltVal==='__none__'?!r.c.staffName:(r.c.staffName||'')===staffFltVal));
   const matchFlt=r=>matchNoSvc(r)&&(svcFltVal==='all'||svList(r.c).includes(svcFltVal));
@@ -2211,7 +2281,7 @@ function renderAdviceTop(R){
   // ステータス判定（40件逓減ライン＋設定受入上限人数の両方を反映）
   let lv=maxTori>=40?'over':maxTori>=35?'warn':maxTori>=22?'good':'ok';
   if(capPeople>0&&overPeople>0&&lv!=='over')lv='warn';
-  const lvLbl={ok:'🟢 余裕あり・積極受入OK',good:'🔵 安定運営・受入可能',warn:overPeople>0?'🟡 設定受入上限を超過':'🟡 40件逓減ライン接近（要注意）',over:'🔴 40件超過・逓減(Ⅱ)発生中'}[lv];
+  const lvLbl={ok:'余裕あり・積極受入OK',good:'安定運営・受入可能',warn:overPeople>0?'設定受入上限を超過':'40件逓減ライン接近（要注意）',over:'40件超過・逓減(Ⅱ)発生中'}[lv];
   const heroTitle=lv==='over'
     ?`${SS.active?'試算上、':'現在、'}逓減ラインを月 ${overMonthly.toFixed(1)}件 超過しています`
     :(capPeople>0&&overPeople>0)
@@ -2397,9 +2467,9 @@ function renderAdviceTop(R){
     const hasAnyOver=overMs.length>0||overPeople>0;
     const totNowPill=`<span class="cnow${overPeople>0?' over':SS.active?' sim':''}" title="在籍合計：現在 ${curPeople}人（者${curA}・児${curC}）→ 計画 ${simPeople}人${capPeople>0?` ／ 設定上限 ${capPeople}人`:''}">現${curPeople}→計${simPeople}人${capPeople>0?`/${capPeople}`:''}</span>`;
     const totStatusPill=overMs.length>0
-      ?`<span class="cbest over" title="上限オーバー月：${overMs.join('・')}（月間上限 ${monthCap}件/月・前6月平均上限 40.0件/人）">⚠ 超過：${overMs.slice(0,5).join('・')}${overMs.length>5?'…':''}</span>`
+      ?`<span class="cbest over" title="上限オーバー月：${overMs.join('・')}（月間上限 ${monthCap}件/月・前6月平均上限 40.0件/人）"><svg class=ic aria-hidden=true><use href=#i-warn></use></svg> 超過：${overMs.slice(0,5).join('・')}${overMs.length>5?'…':''}</span>`
       :overPeople>0
-        ?`<span class="cbest over" title="設定した事業所の受入上限人数（${capPeople}人）を ${overPeople}人 超過しています">⚠ 人数上限+${overPeople}人超</span>`
+        ?`<span class="cbest over" title="設定した事業所の受入上限人数（${capPeople}人）を ${overPeople}人 超過しています"><svg class=ic aria-hidden=true><use href=#i-warn></use></svg> 人数上限+${overPeople}人超</span>`
         :`<span class="cbest ok" title="すべての月で月間上限（${monthCap}件/月）および前6月平均40件未満の範囲内です">✓ 全月枠内(上限${monthCap}件)</span>`;
     const totYenPill=`<span class="cyen${SS.addRev?' on':''}" title="全頻度＋更新・新規の年間見込報酬合計：現在 ${yen(R.total)} → 計画 ${yen(planRevTotal)}">${SS.addRev?`${yen(R.total)}→${yen(planRevTotal)}`:`合計 ${yen(R.total)}`}</span>`;
     const yearCurSum=mStats.reduce((a,s)=>a+s.curM,0),yearPlanSum=mStats.reduce((a,s)=>a+s.totM,0);
@@ -2457,12 +2527,12 @@ function renderAdvice(R){
   // 1. 運営基準減算リスク
   if(st.dedBcp||st.dedAbuse||st.dedPub){
     const loss=R.rows.reduce((a,r)=>a+r.mks.reduce((b,k,i)=>{if(!k)return b;const d=unitDetail(r.c,k,r.lows[i]);return b+Math.floor(d.ded*(+st.yen||10))},0),0);
-    advs.push({cls:'t-warn',badge:'🚨 最優先・法令',imp:`年間 －${yen(loss)} 損失`,t:'運営基準の減算対象を速やかに解消してください',d:`現在、${[st.dedBcp?'BCP未策定(-1%)':'',st.dedAbuse?'虐待防止未実施(-1%)':'',st.dedPub?'情報公表未報告(-5%)':''].filter(Boolean).join('・')} が減算設定になっています。未整備のまま請求すると運営指導で過去分まで遡及返還となるリスクがあります。`,act:'settings',actLbl:'設定で点検する →'});
+    advs.push({cls:'t-warn',badge:'最優先・法令',imp:`年間 －${yen(loss)} 損失`,t:'運営基準の減算対象を速やかに解消してください',d:`現在、${[st.dedBcp?'BCP未策定(-1%)':'',st.dedAbuse?'虐待防止未実施(-1%)':'',st.dedPub?'情報公表未報告(-5%)':''].filter(Boolean).join('・')} が減算設定になっています。未整備のまま請求すると運営指導で過去分まで遡及返還となるリスクがあります。`,act:'settings',actLbl:'設定で点検する →'});
   }
   // 2. 逓減超過または機能強化型要件不足
   if(ovrMs.length||(st.tier!=='std'&&staff<tier.minStaff)){
     const loss2=R.rows.reduce((a,r)=>a+r.mks.reduce((b,k,i)=>(k&&r.lows[i])?b+(money(r.c,k,false,R.ms[i])-money(r.c,k,true,R.ms[i])):b,0),0);
-    advs.push({cls:'t-warn',badge:'🚨 逓減・人員対策',imp:loss2?`逓減減額 －${yen(loss2)}/年`:'返還リスクあり',t:'人員配置または月次件数の見直しが必要です',d:`${st.tier!=='std'&&staff<tier.minStaff?`${tier.name}の配置要件（${tier.minStaff}名以上）に対し現在${staff}名です。`:''}${ovrMs.length?`${ovrMs.map(c=>ml(c.M)).join('・')}で40件超過が発生し、年間約${yen(loss2)}の逓減減額となっています。相談支援員（0.5人換算）や専門員の増員をご検討ください。`:''}`,act:'settings',actLbl:'人員・区分を見直す →'});
+    advs.push({cls:'t-warn',badge:'逓減・人員対策',imp:loss2?`逓減減額 －${yen(loss2)}/年`:'返還リスクあり',t:'人員配置または月次件数の見直しが必要です',d:`${st.tier!=='std'&&staff<tier.minStaff?`${tier.name}の配置要件（${tier.minStaff}名以上）に対し現在${staff}名です。`:''}${ovrMs.length?`${ovrMs.map(c=>ml(c.M)).join('・')}で40件超過が発生し、年間約${yen(loss2)}の逓減減額となっています。相談支援員（0.5人換算）や専門員の増員をご検討ください。`:''}`,act:'settings',actLbl:'人員・区分を見直す →'});
   }
   // 3. 未取得の体制加算による増収シミュレーション
   const unAdd=[
@@ -2476,17 +2546,17 @@ function renderAdvice(R){
   if(unAdd.length&&TALL>0){
     const topAdd=unAdd.slice(0,3);
     const totalUp=Math.floor(topAdd.reduce((a,x)=>a+x.u,0)*TALL*(+st.yen||10));
-    advs.push({cls:'t-rev',badge:'🔥 増収チャンス',imp:`最大 ＋${yen(totalUp)}/年`,t:`未取得の体制加算の取得検討`,d:`体制加算は<b>計画作成・モニタリングの請求1件ごとに上乗せ</b>されるため費用対効果が高い加算です。現在の年間${TALL}件ベースで試算すると：`+topAdd.map(x=>`<br>・<b>${x.n}</b>（+${x.u}単位）：年間 <b>＋${yen(x.u*TALL*(+st.yen||10))}</b>`).join(''),act:'settings',actLbl:'設定で試算してみる →'});
+    advs.push({cls:'t-rev',badge:'増収チャンス',imp:`最大 ＋${yen(totalUp)}/年`,t:`未取得の体制加算の取得検討`,d:`体制加算は<b>計画作成・モニタリングの請求1件ごとに上乗せ</b>されるため費用対効果が高い加算です。現在の年間${TALL}件ベースで試算すると：`+topAdd.map(x=>`<br>・<b>${x.n}</b>（+${x.u}単位）：年間 <b>＋${yen(x.u*TALL*(+st.yen||10))}</b>`).join(''),act:'settings',actLbl:'設定で試算してみる →'});
   }
   // 3b. 令和8年度臨時改定：処遇改善加算（相談支援は令和8年6月から新設）
   if(!(+st.shogu)&&R.ms[R.ms.length-1]>=SHOGU_FROM){
     const est=R.rows.reduce((a,r)=>a+r.mks.reduce((b,k,i)=>{const M=R.ms[i];if(M<SHOGU_FROM)return b;const d=unitDetail(r.c,k,r.lows[i],M);return b+Math.floor(Math.round(d.units*0.051)*(+st.yen||10))},0),0);
-    if(est>0)advs.push({cls:'t-law',badge:'⚖ 令和8年度改定',imp:`約 ＋${yen(est)}/年度`,t:'処遇改善加算（5.1%）の届出を検討してください',d:'令和8年度の臨時改定で、計画相談支援・障害児相談支援も<b>令和8年6月サービス提供分から</b>処遇改善加算の対象になりました（一律5.1%）。キャリアパス要件Ⅰ・Ⅱと職場環境等要件が必要ですが、令和8年度中は処遇改善計画書での<b>誓約</b>でも算定できます。加算額は全額を職員の賃金改善に充てる必要があります。届出期限は指定権者（茨城県・市）の案内で確認してください。',act:'settings',actLbl:'設定で試算する →'});
+    if(est>0)advs.push({cls:'t-law',badge:'令和8年度改定',imp:`約 ＋${yen(est)}/年度`,t:'処遇改善加算（5.1%）の届出を検討してください',d:'令和8年度の臨時改定で、計画相談支援・障害児相談支援も<b>令和8年6月サービス提供分から</b>処遇改善加算の対象になりました（一律5.1%）。キャリアパス要件Ⅰ・Ⅱと職場環境等要件が必要ですが、令和8年度中は処遇改善計画書での<b>誓約</b>でも算定できます。加算額は全額を職員の賃金改善に充てる必要があります。届出期限は指定権者（茨城県・市）の案内で確認してください。',act:'settings',actLbl:'設定で試算する →'});
   }
   // 3c. 機能強化型なのに取扱件数40件以上の月
   if(st.tier!=='std'){
     const ngMs=R.ms.filter(M=>tierNG(M));
-    if(ngMs.length)advs.push({cls:'t-warn',badge:'🚨 機能強化型の要件',imp:`${ngMs.length}か月`,t:'取扱件数40件以上の月は機能強化型を算定できません',d:`${ngMs.map(ml).join('・')}は前6か月平均の取扱件数が1人40件以上のため、機能強化型の要件（40件未満）を満たしません。これらの月は<b>通常のサービス利用支援費（Ⅰ・40件以上の部分はⅡ）</b>で計算しています。相談支援専門員の増員や受入時期の調整を検討してください。`,act:'settings',actLbl:'人員を見直す →'});
+    if(ngMs.length)advs.push({cls:'t-warn',badge:'機能強化型の要件',imp:`${ngMs.length}か月`,t:'取扱件数40件以上の月は機能強化型を算定できません',d:`${ngMs.map(ml).join('・')}は前6か月平均の取扱件数が1人40件以上のため、機能強化型の要件（40件未満）を満たしません。これらの月は<b>通常のサービス利用支援費（Ⅰ・40件以上の部分はⅡ）</b>で計算しています。相談支援専門員の増員や受入時期の調整を検討してください。`,act:'settings',actLbl:'人員を見直す →'});
   }
   // 4. 機能強化型ステップアップ試算
   const tierOrder=['std','f4','f3','f2','f1'];
@@ -2495,7 +2565,7 @@ function renderAdvice(R){
     const nextK=tierOrder[curIdx+1],nt=TIERS[nextK];
     const diffY=R.rows.reduce((a,r)=>a+r.mks.reduce((b,k,i)=>{if(!k||r.lows[i])return b;const kid=r.c.kind==='児';const curU=k==='●'?(kid?st.mC:st.mA):(kid?st.pC:st.pA);const nxtU=k==='●'?(kid?nt.mC:nt.mA):(kid?nt.pC:nt.pA);return b+Math.floor((nxtU-curU)*(+st.yen||10))},0),0);
     if(diffY>0){
-      advs.push({cls:'t-rev',badge:'🔥 体制ランクアップ',imp:`年間 ＋${yen(diffY)} 増収`,t:`${nt.name}へのステップアップ試算`,d:`現在の件数（年間${TALL}件）のまま <b>${nt.name}</b> を取得できた場合、基本報酬だけで年間 <b>＋${yen(diffY)}</b> の増収が見込めます。要件：${nt.note}（現在 ${staff}人）。`,act:'settings',actLbl:'基本報酬区分を確認 →'});
+      advs.push({cls:'t-rev',badge:'体制ランクアップ',imp:`年間 ＋${yen(diffY)} 増収`,t:`${nt.name}へのステップアップ試算`,d:`現在の件数（年間${TALL}件）のまま <b>${nt.name}</b> を取得できた場合、基本報酬だけで年間 <b>＋${yen(diffY)}</b> の増収が見込めます。要件：${nt.note}（現在 ${staff}人）。`,act:'settings',actLbl:'基本報酬区分を確認 →'});
     }
   }
   // 5. 月別負荷の偏り・空き月活用アドバイス
@@ -2503,16 +2573,16 @@ function renderAdvice(R){
   const calmC=R.cols.reduce((a,b)=>(b.m+b.u+b.n)<(a.m+a.u+a.n)?b:a,R.cols[0]);
   if(busyC&&calmC&&(busyC.m+busyC.u+busyC.n)-(calmC.m+calmC.u+calmC.n)>=3){
     const recMs=sortedLow.slice(0,3).map(x=>ml(R.cols[x.i].M)).join('・')||ml(calmC.M);
-    advs.push({cls:'t-opt',badge:'💡 業務平準化',imp:`繁閑差 ${(busyC.m+busyC.u+busyC.n)-(calmC.m+calmC.u+calmC.n)}件/月`,t:`繁忙月（${ml(busyC.M)}）を避けて空き月へ新規・更新を分散`,d:`最も多い <b>${ml(busyC.M)}（${busyC.m+busyC.u+busyC.n}件）</b> と最も少ない <b>${ml(calmC.M)}（${calmC.m+calmC.u+calmC.n}件）</b> で差があります。新規契約や更新の相談は <b>${recMs}</b> に寄せると業務負荷と売上が安定します。`,act:'calendar',actLbl:'年度表で確認する →'});
+    advs.push({cls:'t-opt',badge:'業務平準化',imp:`繁閑差 ${(busyC.m+busyC.u+busyC.n)-(calmC.m+calmC.u+calmC.n)}件/月`,t:`繁忙月（${ml(busyC.M)}）を避けて空き月へ新規・更新を分散`,d:`最も多い <b>${ml(busyC.M)}（${busyC.m+busyC.u+busyC.n}件）</b> と最も少ない <b>${ml(calmC.M)}（${calmC.m+calmC.u+calmC.n}件）</b> で差があります。新規契約や更新の相談は <b>${recMs}</b> に寄せると業務負荷と売上が安定します。`,act:'calendar',actLbl:'年度表で確認する →'});
   }
   // 6. 法令・制度移行のまとめ
   const lawAll=S.clients.filter(c=>c.status!=='終了').flatMap(c=>clientLawFlags(c));
   const n18=lawAll.filter(x=>x.type==='a18').length,n65=lawAll.filter(x=>x.type==='a65').length,nStd=lawAll.filter(x=>x.type==='std').length;
   if(n18||n65||nStd){
-    advs.push({cls:'t-law',badge:'⚖ 制度移行・法令',imp:`対象 ${lawAll.length}件`,t:'年齢移行・モニタリング標準期間の確認対象があります',d:`${n18?`・<b>18歳到達（児→者移行）</b>：${n18}人<br>`:''}${n65?`・<b>65歳到達・介護保険優先（法第7条）</b>：${n65}人<br>`:''}${nStd?`・<b>新規毎月／就労選択 標準期間確認</b>：${nStd}件<br>`:''}「まとめ」画面の法令・移行チェックから対象者の詳細を確認してください。`,act:'home',actLbl:'まとめ画面で確認 →'});
+    advs.push({cls:'t-law',badge:'制度移行・法令',imp:`対象 ${lawAll.length}件`,t:'年齢移行・モニタリング標準期間の確認対象があります',d:`${n18?`・<b>18歳到達（児→者移行）</b>：${n18}人<br>`:''}${n65?`・<b>65歳到達・介護保険優先（法第7条）</b>：${n65}人<br>`:''}${nStd?`・<b>新規毎月／就労選択 標準期間確認</b>：${nStd}件<br>`:''}「まとめ」画面の法令・移行チェックから対象者の詳細を確認してください。`,act:'home',actLbl:'まとめ画面で確認 →'});
   }
   if(!advs.length){
-    advs.push({cls:'t-rev',badge:'✅ 優良運営',imp:'余力十分',t:'法令基準・取扱件数ともに良好なバランスです',d:'現在は逓減リスクも運営基準減算もなく健全な状態です。左の月別表「＋／−」や上部の「受入上限人数」で新規受入計画を試算できます。',act:'people',actLbl:'台帳を見る →'});
+    advs.push({cls:'t-rev',badge:'優良運営',imp:'余力十分',t:'法令基準・取扱件数ともに良好なバランスです',d:'現在は逓減リスクも運営基準減算もなく健全な状態です。左の月別表「＋／−」や上部の「受入上限人数」で新規受入計画を試算できます。',act:'people',actLbl:'台帳を見る →'});
   }
   $('#advList').innerHTML=advs.map(a=>`
     <div class="advCard ${a.cls}">
@@ -2554,7 +2624,7 @@ function calSimRows(R,ckf,C,ev,E){
       return`<td class="${ev(M)}" title="${ml(M)}：試算 ${g.k} ${g.n}人の${isN?'新規（計画作成）':'モニタリング'}"><span class="dot ${isN?'n':'m'} simDot">${isN?'新':'モ'}</span>${g.n>1?`<small class="simN">×${g.n}</small>`:''}</td>`}).join('');
     tM+=cm;tN+=cn;tY+=cy;const z=v=>v?v:'<i class="zero">·</i>';
     return`<tr class="calSim"><td title="試算：${g.k} ＋${g.n}人（${fqL(g.fq)}・${ml(ms[g.i0])}開始）"><div class="rw"><span class="no nk ${g.k==='児'?'c':'a'}">試</span><span class="cy">${fqL(g.fq)}</span><span class="k2"></span><span class="nm">${g.k} ＋${g.n}人</span><span></span></div></td>${cells}<td class="tc">${z(cm)}</td>${E}<td class="tc">${z(cn)}</td><td class="tc b">${cm+cn}</td><td class="num yt act z0">${yen(0)}</td><td class="num yt est">${yen(cy)}</td></tr>`}).join('');
-  const head=`<tr class="calSimHd"><td colspan="${ms.length+7}"><span class="simHdIn">🧪 受入試算（「受入試算・助言」で足した人。まだ決まっていない予定です）　<button type="button" class="btn sm" data-gov="advice">試算を変える ›</button></span></td></tr>`;
+  const head=`<tr class="calSimHd"><td colspan="${ms.length+7}"><span class="simHdIn"><svg class=ic aria-hidden=true><use href=#i-flask></use></svg> 受入試算（「受入試算・助言」で足した人。まだ決まっていない予定です）　<button type="button" class="btn sm" data-gov="advice">試算を変える ›</button></span></td></tr>`;
   const tot=`<tr class="calSum calSumTot calSimTot"><td>試算を入れた<wbr>合計件数</td>${C.map((c,i)=>`<td class="${ev(c.M)}">${c.p+c.m+per[i].m+per[i].n}</td>`).join('')}<td class="tc">${C.reduce((a,c)=>a+c.m,0)+tM}</td><td class="tc">${C.reduce((a,c)=>a+c.u,0)}</td><td class="tc">${C.reduce((a,c)=>a+c.n,0)+tN}</td><td class="tc">${C.reduce((a,c)=>a+c.p+c.m,0)+tM+tN}</td><td class="num yt act" colspan="2" title="年度合計（実績＋見込み）＋試算">${yen(C.reduce((a,c)=>a+c.y,0)+tY)}<small>（試算 ＋${yen(tY)}）</small></td></tr>`;
   return head+rows+tot}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.calSimHd [data-gov]');if(b){location.hash='#'+b.dataset.gov}});
@@ -2618,22 +2688,22 @@ function txHeroPanel(R,add,people){const c0=txCalc(R,0),c=add>0?txCalc(R,add):c0
   const n=v=>Math.round(Math.abs(v)).toLocaleString('ja-JP'),Y=v=>(v<0?'▲':'')+n(v)+'円',D=(v,u)=>v?(v>0?'+':'▲')+n(v)+u:'0'+u;
   const row=(cls,ic,l,v0,dv,v1,u,s0,s1,tip)=>`<tr class="${cls}"${tip?` title="${tip}"`:''}><td><i>${ic}</i>${l}</td><td class="num${v0<0?' neg':''}">${u==='円'?Y(v0):n(v0)+u}${s0?`<small>${s0}</small>`:''}</td><td class="num dv${dv>0?' up':dv<0?' dn':''}">${D(dv,u)}</td><td class="num tc${v1<0?' neg':''}">${u==='円'?Y(v1):n(v1)+u}${s1?`<small>${s1}</small>`:''}</td></tr>`;
   const pc=v=>v.a+v.c,cc=v=>v.mon+v.plan;
-  const pl=`<div class="ahPLbox"><div class="ahTxH"><span>💰 収支（年間・見込み）</span><button type="button" data-txjump="1">くわしく ›</button></div><table class="ahPL"><thead><tr><th></th><th>現在</th><th>計画</th><th>合計</th></tr></thead><tbody>
-    ${row('p','👥','人数',pc(k.cur),pc(k.sim)-pc(k.cur),pc(k.sim),'人',`者${k.cur.a}・児${k.cur.c}`,`者${k.sim.a}・児${k.sim.c}`,'実人数（終了した人を除く）')}
-    ${row('k','🗂️','件数',cc(k.cur),cc(k.sim)-cc(k.cur),cc(k.sim),'件',`モニ${k.cur.mon}・計画${k.cur.plan}`,`モニ${k.sim.mon}・計画${k.sim.plan}`,'年間のモニタリング件数と計画作成（更新・新規）件数')}
-    ${row('i','💴','収入',c0.rev,c.rev-c0.rev,c.rev,'円','','','年間見込み報酬（受入試算の増収を含む）')}
-    ${row('o','💼','支出',out0,out1-out0,out1,'円','','','経費・出張旅費・社宅・役員報酬・会社の社会保険・法人税等')}
-    ${row('d','🧮','差引',a0,a1-a0,a1,'円','','','税金を払ったあとの利益（収入−支出）')}</tbody></table>
-    ${!+t.sal&&!+t.expM?'<p class="ahTxN">※ 経費・役員報酬が未入力です（「✏️ 月の金額を入れる」に入力）</p>':''}</div>`;
-  const q=`<div class="ahQ"><div class="ahTxH"><span>✏️ 月の金額を入れる</span></div>${[['sal','役員報酬（額面）'],['shatakuM','社宅の家賃'],['shatakuPM','社宅の個人負担分'],['expM','経費'],['tripM','出張旅費']].map(([k,l])=>`<label class="ahQr"><span>${l}</span><span class="ahQi"><input data-tx="${k}" inputmode="numeric" autocomplete="off" value="${+t[k]?Math.round(+t[k]).toLocaleString('ja-JP'):''}" placeholder="0"><i>円</i></span></label>`).join('')}
-    ${+t.shatakuPM>+t.shatakuM?'<p class="ahQw">⚠ 個人負担分が家賃より多い（家賃と同じ額で計算）</p>':+t.shatakuM&&(+t.shatakuPM||0)<+t.shatakuM/2?'<p class="ahQw">⚠ 個人負担分が家賃の半分未満です。小規模な住宅（木造132㎡以下・マンション99㎡以下）でないと、不足分が給与として課税されます</p>':''}
-    ${c.sal>0||c.trip?`<div class="ahQa"><small>👛 本人（役員）の口座へ振込（給与＋出張旅費）</small><b class="num">月 ${txY((c.net+c.trip)/12)}</b><small>年 ${txY(c.net+c.trip)}</small><div class="ahQb"><span>給与の手取り</span><b class="num">月 ${txY(c.net/12)}</b><span>出張旅費（非課税）</span><b class="num">月 ${txY(c.trip/12)}</b></div><small>給与の手取りは、額面から社会保険料・所得税・住民税${c.shatakuP?'・社宅の個人負担分':''}を引いた残り（月は平均）</small></div>`:'<p class="ahQn">役員報酬を入れると、本人の口座への振込額が出ます</p>'}</div>`;
+  const pl=`<div class="ahPLbox"><div class="ahTxH"><span><svg class=ic aria-hidden=true><use href=#i-yen></use></svg> 収支（年間・見込み）</span><button type="button" data-txjump="1">くわしく ›</button></div><table class="ahPL"><thead><tr><th></th><th>現在</th><th>計画</th><th>合計</th></tr></thead><tbody>
+    ${row('p','<svg class=ic aria-hidden=true><use href=#i-users></use></svg>','人数',pc(k.cur),pc(k.sim)-pc(k.cur),pc(k.sim),'人',`者${k.cur.a}・児${k.cur.c}`,`者${k.sim.a}・児${k.sim.c}`,'実人数（終了した人を除く）')}
+    ${row('k','<svg class=ic aria-hidden=true><use href=#i-files></use></svg>','件数',cc(k.cur),cc(k.sim)-cc(k.cur),cc(k.sim),'件',`モニ${k.cur.mon}・計画${k.cur.plan}`,`モニ${k.sim.mon}・計画${k.sim.plan}`,'年間のモニタリング件数と計画作成（更新・新規）件数')}
+    ${row('i','<svg class=ic aria-hidden=true><use href=#i-yen></use></svg>','収入',c0.rev,c.rev-c0.rev,c.rev,'円','','','年間見込み報酬（受入試算の増収を含む）')}
+    ${row('o','<svg class=ic aria-hidden=true><use href=#i-case></use></svg>','支出',out0,out1-out0,out1,'円','','','経費・出張旅費・社宅・役員報酬・会社の社会保険・法人税等')}
+    ${row('d','<svg class=ic aria-hidden=true><use href=#i-calc></use></svg>','差引',a0,a1-a0,a1,'円','','','税金を払ったあとの利益（収入−支出）')}</tbody></table>
+    ${!+t.sal&&!+t.expM?'<p class="ahTxN">※ 経費・役員報酬が未入力です（「月の金額を入れる」に入力）</p>':''}</div>`;
+  const q=`<div class="ahQ"><div class="ahTxH"><span><svg class=ic aria-hidden=true><use href=#i-pen></use></svg> 月の金額を入れる</span></div>${[['sal','役員報酬（額面）'],['shatakuM','社宅の家賃'],['shatakuPM','社宅の個人負担分'],['expM','経費'],['tripM','出張旅費']].map(([k,l])=>`<label class="ahQr"><span>${l}</span><span class="ahQi"><input data-tx="${k}" inputmode="numeric" autocomplete="off" value="${+t[k]?Math.round(+t[k]).toLocaleString('ja-JP'):''}" placeholder="0"><i>円</i></span></label>`).join('')}
+    ${+t.shatakuPM>+t.shatakuM?'<p class="ahQw"><svg class=ic aria-hidden=true><use href=#i-warn></use></svg> 個人負担分が家賃より多い（家賃と同じ額で計算）</p>':+t.shatakuM&&(+t.shatakuPM||0)<+t.shatakuM/2?'<p class="ahQw"><svg class=ic aria-hidden=true><use href=#i-warn></use></svg> 個人負担分が家賃の半分未満です。小規模な住宅（木造132㎡以下・マンション99㎡以下）でないと、不足分が給与として課税されます</p>':''}
+    ${c.sal>0||c.trip?`<div class="ahQa"><small><svg class=ic aria-hidden=true><use href=#i-wallet></use></svg> 本人（役員）の口座へ振込（給与＋出張旅費）</small><b class="num">月 ${txY((c.net+c.trip)/12)}</b><small>年 ${txY(c.net+c.trip)}</small><div class="ahQb"><span>給与の手取り</span><b class="num">月 ${txY(c.net/12)}</b><span>出張旅費（非課税）</span><b class="num">月 ${txY(c.trip/12)}</b></div><small>給与の手取りは、額面から社会保険料・所得税・住民税${c.shatakuP?'・社宅の個人負担分':''}を引いた残り（月は平均）</small></div>`:'<p class="ahQn">役員報酬を入れると、本人の口座への振込額が出ます</p>'}</div>`;
   return pl+q}
 // 上の色つきの欄に出す「会社の利益（税引後・見込み）」
 function txHeroItem(R,add,people){const c0=txCalc(R,0),a0=c0.profit-c0.ct.total,t=c0.t;
   const f=v=>`<b class="num${v<0?' neg':''}">${v<0?'▲':''}${txY(Math.abs(v))}</b>`;
   let v=add>0?(()=>{const c1=txCalc(R,add),a1=c1.profit-c1.ct.total;return`<span class="hcVals">現在 ${f(a0)} → 計画 <b class="hcPlan num">${a1<0?'▲':''}${txY(Math.abs(a1))}</b><small>（${a1-a0>=0?'+':'▲'}${txY(Math.abs(a1-a0))}）</small></span>`})():`<span class="hcVals">${f(a0)}<small>（月平均 ${a0<0?'▲':''}${txY(Math.abs(a0/12))}）</small></span>`;
-  return`<div class="hcItem txHc" data-txjump="1" role="button" tabindex="0" title="税金・社会保険の欄へ移動"><span class="hcLbl">🏢 会社の利益（税引後・見込み）</span>${v}${!+t.sal&&!+t.expM?'<small>※経費・役員報酬が未入力</small>':''}</div>`}
+  return`<div class="hcItem txHc" data-txjump="1" role="button" tabindex="0" title="税金・社会保険の欄へ移動"><span class="hcLbl"><svg class=ic aria-hidden=true><use href=#i-bldg></use></svg> 会社の利益（税引後・見込み）</span>${v}${!+t.sal&&!+t.expM?'<small>※経費・役員報酬が未入力</small>':''}</div>`}
 const txY=v=>'¥'+Math.round(v).toLocaleString('ja-JP');
 const txLast=(y,m)=>new Date(y,m,0).getDate();
 let txLastR=null;
@@ -2644,7 +2714,7 @@ function txFormHTML(){const t=txCfg(),o=t.office,cities=['常陸大宮市','那�
   const opt=(v,l,cur)=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(l)}</option>`;
   const num=(k,l,v,note)=>`<label>${l}<input data-tx="${k}" inputmode="numeric" autocomplete="off" value="${v?Math.round(v).toLocaleString('ja-JP'):''}" placeholder="0">${note?`<small>${note}</small>`:''}</label>`;
   const txt=(k,l,v)=>`<label>${l}<input data-txo="${k}" autocomplete="off" value="${esc(v||'')}"></label>`;
-  return`<details class="txSet"${t.sal?'':' open'}><summary>⚙️ 会社の情報（ここを入れると下の金額が計算されます）</summary>
+  return`<details class="txSet"${t.sal?'':' open'}><summary><svg class=ic aria-hidden=true><use href=#i-set></use></svg> 会社の情報（ここを入れると下の金額が計算されます）</summary>
   <div class="txGrid">
     <label>会社の種類<select data-tx="corpType">${opt('llc','合同会社',t.corpType)}${opt('kk','株式会社',t.corpType)}</select></label>
     <label>事業所の所在地<select data-tx="city">${cities.map(c=>opt(c,c==='その他'?'その他（下の欄に入力）':c,t.city)).join('')}</select></label>
@@ -2701,7 +2771,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
 function txCalcTable(c){const t=c.t,o=t.office,ct=c.ct,Y=v=>Math.round(v).toLocaleString('ja-JP'),p=txF1000(Math.max(0,c.profit)),hb=txF1000(ct.houjin||0);
   const r=(k,f,a,cls)=>`<tr${cls?` class="${cls}"`:''}><th>${k}</th><td>${f}</td><td class="num">${a}</td></tr>`,h=x=>`<tr class="hd"><th colspan="3">${x}</th></tr>`;
   const cost=[['経費',c.exp],['出張旅費',c.trip],['社宅（家賃−個人負担）',c.shataku],['役員報酬',c.salY],['会社の社会保険',c.siC]].filter(x=>x[1]).map(x=>`${x[0]} ${Y(x[1])}`).join(' ＋ ');
-  let b=h('🏢 会社の税金（1年間）');
+  let b=h('<svg class=ic aria-hidden=true><use href=#i-bldg></use></svg> 会社の税金（1年間）');
   b+=r('税金を払う前の利益',`収入 ${Y(c.rev)} − 支出（${cost||'0'}）`,(c.profit<0?'▲':'')+txY(Math.abs(c.profit)));
   if(ct.red)b+=r('法人税・地方法人税・事業税','赤字（利益0円以下）なのでかかりません',txY(0));
   else{const jf=p<=4000000?`${Y(p)}×3.5%`:p<=8000000?`400万×3.5% ＋ ${Y(p-4000000)}×5.3%`:`400万×3.5% ＋ 400万×5.3% ＋ ${Y(p-8000000)}×7.0%`;
@@ -2717,7 +2787,7 @@ function txCalcTable(c){const t=c.t,o=t.office,ct=c.ct,Y=v=>Math.round(v).toLoca
   b+=r('会社の税金の合計','法人税等・県税・市税（100円未満はそれぞれ切り捨て）',txY(ct.total),'sum');
   const si=c.months[11].si;
   if(si){const rt=txRatesAt(c.months[11].n),hr=+(rt.rKenpo+(t.age40?rt.rKaigo:0)+rt.rShien).toFixed(2);
-    b+=h('🏥 社会保険（1か月・3月分）');
+    b+=h('<svg class=ic aria-hidden=true><use href=#i-heart></use></svg> 社会保険（1か月・3月分）');
     b+=r('標準報酬月額',`役員報酬 ${Y(c.sal)} → 健康保険 ${Y(si.ks)}／厚生年金 ${Y(si.ns)}`,'');
     b+=r('健康保険（＋介護・子ども子育て支援金）',`${Y(si.ks)}×${hr}%（健康保険${rt.rKenpo}%${t.age40?`＋介護${rt.rKaigo}%`:''}${rt.rShien?`＋支援金${rt.rShien}%`:''}）`,txY(si.hf));
     b+=r('厚生年金保険',`${Y(si.ns)}×${rt.rNenkin}%`,txY(si.nf));
@@ -2725,8 +2795,8 @@ function txCalcTable(c){const t=c.t,o=t.office,ct=c.ct,Y=v=>Math.round(v).toLoca
     b+=r('本人負担（給与から天引き）',`健康保険と厚生年金をそれぞれ半分（50銭以下は切り捨て、50銭をこえたら切り上げ）`,txY(si.personal));
     b+=r('会社負担','合計 − 本人負担',txY(si.company));
     b+=r('1年間の合計',`会社 ${Y(c.siC)}／本人 ${Y(c.siP)}（年度の途中で料率が変わる月はその料率）`,txY(c.siC+c.siP),'sum')}
-  else{b+=h('🏥 社会保険');b+=r('国民年金（本人）','月17,920円 × 12か月（令和8年度）',txY(17920*12));b+=r('国民健康保険（本人）','住所の市町村で決まります（ここでは計算していません）','—')}
-  b+=h('👤 役員本人の所得税・住民税（1年間）');
+  else{b+=h('<svg class=ic aria-hidden=true><use href=#i-heart></use></svg> 社会保険');b+=r('国民年金（本人）','月17,920円 × 12か月（令和8年度）',txY(17920*12));b+=r('国民健康保険（本人）','住所の市町村で決まります（ここでは計算していません）','—')}
+  b+=h('<svg class=ic aria-hidden=true><use href=#i-user></use></svg> 役員本人の所得税・住民税（1年間）');
   const y=c.salY;
   if(y>0){const sd=txSalDed(y),inc=y-sd,bs=txBasic(inc),tx=txF1000(Math.max(0,inc-bs-c.siP)),B=txITB(tx),rate=Math.round(B[1]*1000)/10;
     const mj=txJMin(c.fy),jl=txJLim(t),sdJ=txSalDed(y,mj),incJ=y-sdJ,tj=txF1000(Math.max(0,incJ-430000-c.siP)),adj=txAdj(tj);
@@ -2737,11 +2807,11 @@ function txCalcTable(c){const t=c.t,o=t.office,ct=c.ct,Y=v=>Math.round(v).toLoca
     b+=r('給与所得（住民税）',`${Y(y)} − 給与所得控除 ${Y(sdJ)}（最低${mj/10000}万円・${mj>700000?'令和9年度分から':'令和8年度分'}）`,txY(incJ));
     b+=r('住民税',incJ<=jl?`給与所得が${jl/10000}万円以下なのでかかりません（${esc(t.homeCity)}・扶養なしの場合）`:incJ<=450000?`給与所得が${jl/10000}万円を超えて45万円以下なので、均等割6,000円だけかかります`:`（${Y(incJ)} − 基礎控除43万 − 社会保険料 ${Y(c.siP)}）＝${Y(tj)} × 10%（市6%・県4%を別々に100円未満切り捨て） − 調整控除 ${Y(adj)} ＋ 均等割6,000（森林環境税・森林湖沼環境税を含む）`,txY(c.pt.jumin))}
   else b+=r('所得税・住民税','役員報酬が0円なのでかかりません',txY(0));
-  if(y>0||c.trip){b+=h('👛 本人（役員）の口座へ振込（1年間）');
+  if(y>0||c.trip){b+=h('<svg class=ic aria-hidden=true><use href=#i-wallet></use></svg> 本人（役員）の口座へ振込（1年間）');
     b+=r('給与の手取り',`${Y(y)} − 社会保険 ${Y(c.siP)} − 所得税 ${Y(c.pt.shotoku)} − 住民税 ${Y(c.pt.jumin)}${c.shatakuP?` − 社宅の個人負担 ${Y(c.shatakuP)}`:''}`,txY(c.net));
     if(c.trip)b+=r('出張旅費（非課税）',`${Y(c.trip/12)} × 12か月（旅費規程にもとづく実費・日当）`,txY(c.trip));
     b+=r('口座振込の合計','給与の手取り ＋ 出張旅費',txY(c.net+c.trip),'sum')}
-  return`<details class="txCalcD"${txCalcOpen?' open':''}><summary>🧮 計算のしかた（すべての計算式・端数処理）</summary><div class="txCalcW"><table class="txCalcT"><thead><tr><th>項目</th><th>計算式</th><th>金額</th></tr></thead><tbody>${b}</tbody></table></div>
+  return`<details class="txCalcD"${txCalcOpen?' open':''}><summary><svg class=ic aria-hidden=true><use href=#i-calc></use></svg> 計算のしかた（すべての計算式・端数処理）</summary><div class="txCalcW"><table class="txCalcT"><thead><tr><th>項目</th><th>計算式</th><th>金額</th></tr></thead><tbody>${b}</tbody></table></div>
     <p class="note">住民税は前の年の所得で決まります。ここでは前の年も同じ役員報酬だったとして計算しています。住民税がかからない所得の上限（扶養なし）は市町村で違い、常陸大宮市・那珂市は38万円、水戸市は42万円です（ほかの市町村は38万円で計算）。上限を超えても45万円以下なら、均等割6,000円だけがかかります。扶養している家族がいると、税金はこれより少なくなります。</p></details>`}
 function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!t.tokurei,fe=+t.fyEnd||3,dueM=(fe+1)%12+1;
   const lastSI=c.months[11].si,avgP=c.siP/12,avgC=c.siC/12;
@@ -2757,29 +2827,29 @@ function txResultHTML(c){const t=c.t,o=t.office,ho=t.homeOffice,si=c.sal>0,tk=!!
   const col=(ic,ti,l,tt)=>`<div class="txCol"><p class="txColT">${ic} ${ti}</p><p class="txBig num">${txY(tt)}</p><p class="txSub num">月平均 ${txY(tt/12)}</p>${l.map(g=>`<div class="txLine"><span class="txPay p${g.p==='月'?'m':g.p==='年'?'y':'y2'}">${g.p}</span><b>${esc(g.l)}</b><b class="num">${txY(g.a)}</b><small>${esc(g.s)}</small>${g.f?`<small class="txF" title="${g.f}">計算：${g.f.replace(/[＝＋−]/g,'<wbr>$&')}</small>`:''}</div>`).join('')}</div>`;
   const item=(name,who,when,mo,yr,note)=>`<div class="txItem"><small>${name}</small><p><b>${who}</b>が <u>${when}</u>払う</p><p class="txAmt num">${mo!=null?`月 ${txY(mo)} <span>（年 ${txY(yr)}）</span>`:`年 ${txY(yr)}`}</p>${note?`<small>${note}</small>`:''}</div>`;
   const none=x=>`<div class="txItem none">${x}</div>`;
-  const two=(a,b)=>`<div class="txTwo"><div><p class="txWho c">🏢 会社分</p>${a}</div><div><p class="txWho p">👤 個人分</p>${b}</div></div>`;
+  const two=(a,b)=>`<div class="txTwo"><div><p class="txWho c"><svg class=ic aria-hidden=true><use href=#i-bldg></use></svg> 会社分</p>${a}</div><div><p class="txWho p"><svg class=ic aria-hidden=true><use href=#i-user></use></svg> 個人分</p>${b}</div></div>`;
   const card=(ic,color,ti,place,addr,body)=>`<section class="txCard" style="--tc:${color}"><div class="txCardH"><span class="txIc">${ic}</span><div><small>${ti}</small><b>${esc(place)}</b>${addr?`<small class="addr">〒${esc(addr)}</small>`:''}</div></div><div class="txCardB">${body}</div></section>`;
   let cards='';
-  cards+=si?card('🏥','#e11d48','社会保険（健康保険・厚生年金）',o.nenkin||'年金事務所',o.nenkinAddr,two(item('社会保険料（会社負担）','会社','毎月末に',avgC,c.siC,'会社の口座から引き落とし'+(lastSI&&c.months[0].si&&lastSI.company!==c.months[0].si.company?'（月は平均。料率が年度の途中で変わります）':'')),item('社会保険料（本人負担）','会社','毎月末に',avgP,c.siP,`給与から天引きして、会社分と一緒に引き落とし（標準報酬月額 ${txY(lastSI?lastSI.ks:0)}）`)))
-    :card('🏥','#e11d48','社会保険','加入なし（役員報酬0円）','',two(none('役員報酬0円のため、会社が払う社会保険はありません'),item('国民年金','あなた','毎月 翌月末までに',kokunen/12,kokunen,'国民健康保険は住所の市町村の納期に払います（金額は市町村で確かめてください）')));
-  cards+=card('🏛️','#d97706','国の税金',o.zeimusho||'税務署（所在地の税務署）',o.zeimushoAddr,two(item('法人税＋地方法人税','会社',`${dueM}月末までに`,null,c.ct.national,c.ct.red?'赤字なので法人税はかかりません':'')+(c.ct.houjin>200000?'<p class="txWarn">⚠️ 法人税が年20万円を超えるので、翌年度から中間申告が必要です。</p>':''),item('源泉所得税（役員の所得税）','会社',tk?'7月10日と1月20日までに':'毎月10日までに',tk?null:c.pt.shotoku/12,c.pt.shotoku,'給与から天引きして、会社が納めます')));
-  cards+=card('🏢','#7c3aed','県の税金',o.kenzei||'県税事務所',o.kenzeiAddr,two(item('法人事業税＋特別法人事業税＋法人県民税','会社',`${dueM}月末までに`,null,c.ct.pref,c.ct.red?'赤字でも県民税の均等割 ¥22,000（森林湖沼環境税を含む）はかかります':''),none('個人分はありません（個人の県民税は住民税に含まれ、市役所へ払います）')));
-  cards+=card('🏤','#0d9488','市の税金',t.city===t.homeCity?(o.yakusho||'市役所'):`${o.yakusho||'市役所'}（会社分）／${ho.yakusho||'市役所'}（個人分）`,o.yakushoAddr||'',two(item(`法人市民税（→ ${esc(o.yakusho||'市役所')}）`,'会社',`${dueM}月末までに`,null,c.ct.city,c.ct.red?`赤字でも均等割 ${txY(o.cityKinto)} はかかります`:''),item(`個人住民税（→ ${esc(ho.yakusho||'市役所')}）`,'会社',tk?'12月10日と6月10日までに':'毎月10日までに',tk?null:c.pt.jumin/12,c.pt.jumin,'給与から天引きして、会社が納めます。前の年の所得で決まります')));
-  const acct=si?card('👛','#2563eb','本人へ払うお金','本人（役員）の口座','',item('役員報酬（口座振込額）','会社','毎月の給料日に',c.net/12,c.net,'社会保険料・所得税・住民税を天引きした残り（月は平均）'+(c.shatakuP?`。社宅の個人負担分 年 ${txY(c.shatakuP)} も天引きします`:'')+(c.trip?`。このほか出張旅費 年 ${txY(c.trip)} を非課税で受け取ります`:''))):'';
+  cards+=si?card('<svg class=ic aria-hidden=true><use href=#i-heart></use></svg>','#e11d48','社会保険（健康保険・厚生年金）',o.nenkin||'年金事務所',o.nenkinAddr,two(item('社会保険料（会社負担）','会社','毎月末に',avgC,c.siC,'会社の口座から引き落とし'+(lastSI&&c.months[0].si&&lastSI.company!==c.months[0].si.company?'（月は平均。料率が年度の途中で変わります）':'')),item('社会保険料（本人負担）','会社','毎月末に',avgP,c.siP,`給与から天引きして、会社分と一緒に引き落とし（標準報酬月額 ${txY(lastSI?lastSI.ks:0)}）`)))
+    :card('<svg class=ic aria-hidden=true><use href=#i-heart></use></svg>','#e11d48','社会保険','加入なし（役員報酬0円）','',two(none('役員報酬0円のため、会社が払う社会保険はありません'),item('国民年金','あなた','毎月 翌月末までに',kokunen/12,kokunen,'国民健康保険は住所の市町村の納期に払います（金額は市町村で確かめてください）')));
+  cards+=card('<svg class=ic aria-hidden=true><use href=#i-bank></use></svg>','#d97706','国の税金',o.zeimusho||'税務署（所在地の税務署）',o.zeimushoAddr,two(item('法人税＋地方法人税','会社',`${dueM}月末までに`,null,c.ct.national,c.ct.red?'赤字なので法人税はかかりません':'')+(c.ct.houjin>200000?'<p class="txWarn"><svg class=ic aria-hidden=true><use href=#i-warn></use></svg> 法人税が年20万円を超えるので、翌年度から中間申告が必要です。</p>':''),item('源泉所得税（役員の所得税）','会社',tk?'7月10日と1月20日までに':'毎月10日までに',tk?null:c.pt.shotoku/12,c.pt.shotoku,'給与から天引きして、会社が納めます')));
+  cards+=card('<svg class=ic aria-hidden=true><use href=#i-bldg></use></svg>','#7c3aed','県の税金',o.kenzei||'県税事務所',o.kenzeiAddr,two(item('法人事業税＋特別法人事業税＋法人県民税','会社',`${dueM}月末までに`,null,c.ct.pref,c.ct.red?'赤字でも県民税の均等割 ¥22,000（森林湖沼環境税を含む）はかかります':''),none('個人分はありません（個人の県民税は住民税に含まれ、市役所へ払います）')));
+  cards+=card('<svg class=ic aria-hidden=true><use href=#i-house></use></svg>','#0d9488','市の税金',t.city===t.homeCity?(o.yakusho||'市役所'):`${o.yakusho||'市役所'}（会社分）／${ho.yakusho||'市役所'}（個人分）`,o.yakushoAddr||'',two(item(`法人市民税（→ ${esc(o.yakusho||'市役所')}）`,'会社',`${dueM}月末までに`,null,c.ct.city,c.ct.red?`赤字でも均等割 ${txY(o.cityKinto)} はかかります`:''),item(`個人住民税（→ ${esc(ho.yakusho||'市役所')}）`,'会社',tk?'12月10日と6月10日までに':'毎月10日までに',tk?null:c.pt.jumin/12,c.pt.jumin,'給与から天引きして、会社が納めます。前の年の所得で決まります')));
+  const acct=si?card('<svg class=ic aria-hidden=true><use href=#i-wallet></use></svg>','#2563eb','本人へ払うお金','本人（役員）の口座','',item('役員報酬（口座振込額）','会社','毎月の給料日に',c.net/12,c.net,'社会保険料・所得税・住民税を天引きした残り（月は平均）'+(c.shatakuP?`。社宅の個人負担分 年 ${txY(c.shatakuP)} も天引きします`:'')+(c.trip?`。このほか出張旅費 年 ${txY(c.trip)} を非課税で受け取ります`:''))):'';
   const row=(k,v)=>`<div class="txRow"><span>${k}</span><b>${v}</b></div>`;
   const after=c.profit-c.ct.total,neg=v=>v<0?'▲'+txY(-v):txY(v);
   const pl=(k,v,cls)=>`<div class="txPLr${cls?' '+cls:''}"><span>${k}</span><b class="num">${v}</b></div>`;
-  return`<div class="txTop"><section class="txPL"><p class="txPLh">🏢 ${esc(fyl(c.fy))}の会社の利益（見込み・税金を払ったあと）${c.add?'<span class="txPLbadge">受入試算を反映中</span>':''}</p>
+  return`<div class="txTop"><section class="txPL"><p class="txPLh"><svg class=ic aria-hidden=true><use href=#i-bldg></use></svg> ${esc(fyl(c.fy))}の会社の利益（見込み・税金を払ったあと）${c.add?'<span class="txPLbadge">受入試算を反映中</span>':''}</p>
     <p class="txPLbig num${after<0?' neg':''}">${neg(after)}<small>月平均 ${neg(after/12)}</small></p>
     <div class="txPLt">${pl('【収入】','','hd')}${pl('年間見込み報酬（いまの利用者）',txY(c.base))}${c.add?pl(`受入試算の増収（あと${txSimPeople}人）`,txY(c.add),'sim'):''}${c.other?pl('給付費以外の収入',txY(c.other)):''}${pl('収入合計',txY(c.rev),'sum')}${pl('【支出】','','hd')}${pl('経費',txY(c.exp))}${c.trip?pl('出張旅費（本人に非課税で支給）',txY(c.trip)):''}${c.shataku?pl(`社宅（家賃 ${txY(c.rentY)} − 個人負担分 ${txY(c.shatakuP)}）`,txY(c.shataku)):''}${pl('役員報酬（基本給）',txY(c.salY))}${pl('会社の社会保険',txY(c.siC))}${pl('支出合計',txY(c.cost),'sum')}${pl('収支差額（税金を払う前の利益）',neg(c.profit),'sum')}${pl(`法人税・県税・市税（${dueText}に払う）`,txY(c.ct.total))}${pl('税金を払ったあとの利益',neg(after),after<0?'fin neg':'fin')}</div>
     <p class="txPLn">${c.profit<0?'赤字でも県民税・市民税の均等割はかかります。':`利益にかかる税金の割合は ${c.profit>0?(c.ct.total/c.profit*100).toFixed(1):'0'}%（均等割を含む）。`}${after<0?'この金額だけ会社のお金が減る目安です（運転資金に気をつけてください）。':'これが会社に残るお金（内部留保）の目安です。'}売上は、この年度（4月〜3月）の請求済みの月とこれからの予定を合わせた年間見込み報酬です${c.add?'。上の「何月にあと何人受入れできる？」で足した人の分も入っています':''}。</p></section>
   <section class="txHero"><div class="txHeroH"><span>1年間に払うお金（税金＋社会保険）</span><span>合計 <b class="num">${txY(cT+pT)}</b>（月平均 <b class="num">${txY((cT+pT)/12)}</b>）</span></div>
-    <div class="txTwo">${col('🏢','会社が払う',comp,cT)}${col('👤','個人が払う',per,pT)}</div></section></div>
+    <div class="txTwo">${col('<svg class=ic aria-hidden=true><use href=#i-bldg></use></svg>','会社が払う',comp,cT)}${col('<svg class=ic aria-hidden=true><use href=#i-user></use></svg>','個人が払う',per,pT)}</div></section></div>
   <div class="txCards">${cards}</div>
   ${txCalcTable(c)}
-  <section class="txCard" style="--tc:#d97706"><div class="txCardH"><span class="txIc">📝</span><div><small>役員本人</small><b>個人（役員）の税の申告</b></div></div><div class="txCardB">
-    <div class="txOk"><b>✅ 基本は申告不要</b><p>役員報酬だけなら、会社が12月の給与で<b>年末調整</b>をして所得税を精算します。住民税も会社が${esc(ho.yakusho||'住所の市町村')}へ給与支払報告書（1月31日まで）を出すので、自分での手続きはありません。</p></div>
-    <div class="txNg"><b>📝 確定申告が必要なとき</b><ul><li>給与以外の所得（副業・不動産など）が年20万円を超える</li><li>医療費控除を受ける</li><li>ふるさと納税を6か所以上にした（ワンストップ特例を使わない）</li><li>自分の会社にお金を貸して利息を受け取る、または家・土地・車などを会社に貸して賃料を受け取る（同族会社の役員は20万円以下でも申告が必要）</li></ul>
+  <section class="txCard" style="--tc:#d97706"><div class="txCardH"><span class="txIc"><svg class=ic aria-hidden=true><use href=#i-doc></use></svg></span><div><small>役員本人</small><b>個人（役員）の税の申告</b></div></div><div class="txCardB">
+    <div class="txOk"><b><svg class=ic aria-hidden=true><use href=#i-check></use></svg> 基本は申告不要</b><p>役員報酬だけなら、会社が12月の給与で<b>年末調整</b>をして所得税を精算します。住民税も会社が${esc(ho.yakusho||'住所の市町村')}へ給与支払報告書（1月31日まで）を出すので、自分での手続きはありません。</p></div>
+    <div class="txNg"><b><svg class=ic aria-hidden=true><use href=#i-doc></use></svg> 確定申告が必要なとき</b><ul><li>給与以外の所得（副業・不動産など）が年20万円を超える</li><li>医療費控除を受ける</li><li>ふるさと納税を6か所以上にした（ワンストップ特例を使わない）</li><li>自分の会社にお金を貸して利息を受け取る、または家・土地・車などを会社に貸して賃料を受け取る（同族会社の役員は20万円以下でも申告が必要）</li></ul>
     <div class="txRows">${row('どこへ',`${esc(ho.zeimusho||'住所地の税務署')}（住所地の税務署）／e-Taxも可`)}${row('いつ','翌年2月16日〜3月15日')}${row('追加の税金を払う期限','3月15日（振替納税なら4月下旬）')}${row('住民税',`申告内容が${esc(ho.yakusho||'住所の市町村')}へ自動で届きます`)}</div></div></div></section>
   <p class="note">金額は目安です。売上はこの年度（4月〜3月）の売上見込みで、決算月が3月以外のときも同じ12か月で計算しています。計画相談支援・障害児相談支援の報酬は消費税が非課税です。法人税等は令和元年10月1日以後に開始した事業年度の税率（中小法人・資本金1億円以下）で、前期の事業税・繰越欠損金・中間申告は入れていません。所得税は令和8年分（基礎控除・給与所得控除の最低保障74万円）、住民税は令和8年度分（給与所得控除の最低保障65万円〔令和9年度分から74万円〕・基礎控除43万円・調整控除）、社会保険は協会けんぽ茨城支部の料率です。職員の給与にかかる社会保険・源泉所得税・住民税は入っていません。支払先は国税庁・茨城県・市町村・日本年金機構の管轄にもとづきます。最終確認は税理士にしてください。</p>`}
 // 設定を変えたら、上の色つきの欄（会社の利益）と税金の欄の両方を描き直す
@@ -2801,7 +2871,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-txjump]')){const h=$('#txSec');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}});
 function save(){
   S.savedAt=Date.now();
-  try{localStorage.setItem(KEY,JSON.stringify(S));save.warned=false}catch(e){if(!save.warned){save.warned=true;setTimeout(()=>{try{toast('⚠ 端末の保存容量がいっぱいで自動保存できませんでした。「💾 保存」でファイルに書き出してください')}catch(_){alert('端末に保存できませんでした。「保存」でファイルに書き出してください')}},0)}}
+  try{localStorage.setItem(KEY,JSON.stringify(S));save.warned=false}catch(e){if(!save.warned){save.warned=true;setTimeout(()=>{try{toast('⚠ 端末の保存容量がいっぱいで自動保存できませんでした。「保存」でファイルに書き出してください')}catch(_){alert('端末に保存できませんでした。「保存」でファイルに書き出してください')}},0)}}
   if(!save.asked&&navigator.storage&&navigator.storage.persist){save.asked=true;navigator.storage.persist().catch(()=>{})}
   if(typeof updateBkUI==='function')updateBkUI();
 }
@@ -2895,7 +2965,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#cf').hidden
 function detail(id){
   const c=S.clients.find(x=>x.id===id);if(!c)return;const n=nexts(c),R=calc(),r=R.rows.find(x=>x.c.id===id);
   const flags=clientLawFlags(c);
-  const flagHtml=flags.length?flags.map(f=>`<div class="fHint${f.type==='a18'||f.type==='a65'?' warn':''}"><b>⚖ ${esc(f.badge)}</b>：${esc(f.msg)}</div>`).join(''):'';
+  const flagHtml=flags.length?flags.map(f=>`<div class="fHint${f.type==='a18'||f.type==='a65'?' warn':''}"><b><svg class=ic aria-hidden=true><use href=#i-law></use></svg> ${esc(f.badge)}</b>：${esc(f.msg)}</div>`).join(''):'';
   const dupTxt=c.careDup==2?'重複減算Ⅱ（要介護3〜5・一体提供）':c.careDup==1?'重複減算Ⅰ（要介護1・2・一体提供）':'なし';
   openSheet(`<div class="det"><h2>${nameHtml(c)}</h2>${flagHtml}<dl>
   <dt>生年月日</dt><dd>${c.birth?jd(c.birth)+'<br>'+esc(ageText(c)):'—'}</dd><dt>支給決定の市町村</dt><dd>${esc(c.city||'—')}</dd>
@@ -2909,7 +2979,7 @@ function detail(id){
   <dt>年度の見込み</dt><dd class="num">${yen(r?r.yen:0)}</dd><dt>状態</dt><dd>${esc(c.status)}</dd><dt>備考</dt><dd>${esc(c.note||'—')}</dd></dl>
   ${stripX(c)}<p class="note" style="margin:2px 0 0">左右にスクロールしても切り替えられます</p>
   <h3 class="sxh" style="margin-top:14px"><span>今後の予定</span></h3><div class="upc">${upcoming(c,8).map(x=>`<div class="li"><span class="num">${labL(x.M)}</span><span class="tag ${x.k==='◎'?'tu':x.k==='●'?'tm':'tn'}">${x.k==='◎'?'更新':x.k==='●'?'モニタリング':'新規'}</span></div>`).join('')||'<p class="empty">予定はありません</p>'}</div>
-  <div class="detForms"><div class="detFormsHd"><span>📝 様式・ケアマネジメント記録（台帳と連動）</span><span>${(()=>{const s=formsRecSummary(id);return`モニタ記録${s.monCount}件${s.hasKaigi?'・会議録済':''}`})()}</span></div><div class="detFormsBtns"><button type="button" class="btn pri" data-a="forms" data-id="${esc(id)}" data-ftab="ichiran">様式①〜⑧（HTML/PDF）</button><button type="button" class="btn pri" data-a="forms" data-id="${esc(id)}" data-ftab="master" title="全部の項目を1画面で入力（入力した内容は様式①〜⑧・計画案・会議録などに反映）">✏️ まとめ入力</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="shinko">進行管理</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="plan">計画案</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="kaigi">担当者会議</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="moni">モニタリング</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="shuketsu">終結</button></div></div>
+  <div class="detForms"><div class="detFormsHd"><span><svg class=ic aria-hidden=true><use href=#i-doc></use></svg> 様式・ケアマネジメント記録（台帳と連動）</span><span>${(()=>{const s=formsRecSummary(id);return`モニタ記録${s.monCount}件${s.hasKaigi?'・会議録済':''}`})()}</span></div><div class="detFormsBtns"><button type="button" class="btn pri" data-a="forms" data-id="${esc(id)}" data-ftab="ichiran">様式①〜⑧（HTML/PDF）</button><button type="button" class="btn pri" data-a="forms" data-id="${esc(id)}" data-ftab="master" title="全部の項目を1画面で入力（入力した内容は様式①〜⑧・計画案・会議録などに反映）"><svg class=ic aria-hidden=true><use href=#i-pen></use></svg> まとめ入力</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="shinko">進行管理</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="plan">計画案</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="kaigi">担当者会議</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="moni">モニタリング</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="shuketsu">終結</button></div></div>
   <div class="acts"><button class="btn pri" data-a="edit" data-id="${esc(id)}">編集</button><button class="btn" data-a="close">閉じる</button></div></div>`);
   requestAnimationFrame(()=>initSx($('#sheet')));
 }
@@ -2970,7 +3040,7 @@ function formAuto(init){const f=$('#pf');if(!f)return;
   // リアルタイム法令ヒント（18歳移行・65歳介護優先・標準期間）
   const tmp={birth:f.birth.value,kind:sel.value,freq:+f.freq.value,isNew:f.isNew.value==='1',status:f.status.value,service:f.service.value,careDup:+f.careDup.value};
   const lf=clientLawFlags(tmp);
-  $('#lawHint').innerHTML=lf.map(x=>`<div class="fHint${x.type==='a18'||x.type==='a65'?' warn':''}"><b>⚖ ${esc(x.badge)}</b>：${esc(x.msg)}</div>`).join('');
+  $('#lawHint').innerHTML=lf.map(x=>`<div class="fHint${x.type==='a18'||x.type==='a65'?' warn':''}"><b><svg class=ic aria-hidden=true><use href=#i-law></use></svg> ${esc(x.badge)}</b>：${esc(x.msg)}</div>`).join('');
 }
 function endOf(start,n){const[y,m,d]=start.split('-').map(Number);const e=new Date(y,m-1+n+(d===1?0:1),0);return e.getFullYear()+'-'+String(e.getMonth()+1).padStart(2,'0')+'-'+String(e.getDate()).padStart(2,'0')}
 function setDate(name,v){const w=$('#sheet').querySelector(`.dt[data-n="${name}"]`);if(!w)return;w.querySelector('input').value=v||'';const[y,m,d]=(v||'--').split('-');const ss=w.querySelectorAll('select');ss[0].value=y?String(+y):'';ss[1].value=m?String(+m):'';ss[2].value=d?String(+d):''}
@@ -3153,7 +3223,7 @@ function openCalCellEdit(id,M){
     <div class="calEdCur">${mkDot(cur)}<span>現在：<b>${mkLbl(cur)}</b>${hasOvr?'（手動調整済み）':''}</span></div>
     <div class="calEdSec"><span class="calEdLbl">${cur?'この月の予定を変更・削除':'この月に予定を追加'}</span><div class="calEdBtns">${setBtns}</div></div>
     ${moveOutHtml}
-    <div class="calEdSec"><span class="calEdLbl">様式・記録と連動（追加機能）</span><div class="calEdBtns"><button type="button" class="btn pri" data-calfrm="${calFrmTab}" data-calym="${cur==='●'?ymStr(M):''}">📝 ${calFrmLbl}</button><button type="button" class="btn" data-calfrm="kaigi">🤝 担当者会議</button><button type="button" class="btn" data-calfrm="ichiran">様式①〜⑧</button></div></div>
+    <div class="calEdSec"><span class="calEdLbl">様式・記録と連動（追加機能）</span><div class="calEdBtns"><button type="button" class="btn pri" data-calfrm="${calFrmTab}" data-calym="${cur==='●'?ymStr(M):''}"><svg class=ic aria-hidden=true><use href=#i-doc></use></svg> ${calFrmLbl}</button><button type="button" class="btn" data-calfrm="kaigi"><svg class=ic aria-hidden=true><use href=#i-users></use></svg> 担当者会議</button><button type="button" class="btn" data-calfrm="ichiran">様式①〜⑧</button></div></div>
     <div class="acts">${hasAnyOvr?`<button type="button" class="btn sm" data-calrst="all">すべて自動予定に戻す</button>`:''}<span class="sp"></span><button type="button" class="btn" data-c="no">閉じる</button></div>`;
   $('#cf').hidden=false;$('#dlg').focus({preventScroll:true});
 }
@@ -3233,7 +3303,7 @@ $('#ops').addEventListener('click',e=>{
 // 関係法令・令和6年度報酬改定 早見表モーダル
 function openLawGuide(){
   openSheet(`<div class="cl">
-    <h2>⚖ 計画相談・障害児相談 関係法令・報酬早見表</h2>
+    <h2><svg class=ic aria-hidden=true><use href=#i-law></use></svg> 計画相談・障害児相談 関係法令・報酬早見表</h2>
     <p class="sm">令和6年度障害福祉サービス等報酬改定（令和6年4月）・令和8年度臨時改定（令和8年6月）・障害者総合支援法・児童福祉法。<b>請求の前に、最新の告示・留意事項通知・Q&amp;Aと指定権者（県・市）の資料で必ず確認してください。</b></p>
     <h3 class="lawSec">1. 基本報酬区分（令和6年度改定）</h3>
     <table class="lawTbl">
@@ -3522,7 +3592,7 @@ function updateBkUI(){
     const dirty=(S.savedAt||0)>(m.syncedAt||0)+1500;
     if(!m.lastAt){
       pill.className='bkPill warn';
-      pill.textContent='⚠ 未バックアップ';
+      pill.innerHTML='<svg class=ic aria-hidden=true><use href=#i-warn></use></svg> 未バックアップ';
       pill.title='まだファイルに保存されていません（クリックして保存画面を開く）';
     }else if(dirty){
       pill.className='bkPill warn';
@@ -3539,7 +3609,7 @@ function updateBkUI(){
   const histBox=$('#setBkHist');
   if(histBox){
     if(!m.hist.length){histBox.innerHTML='<p class="note" style="margin:4px 0 0">まだファイル保存・読み込みの履歴はありません。</p>'}
-    else{histBox.innerHTML='<div style="font-size:12.5px;font-weight:800;color:var(--sub);margin-top:4px">最近の保存・読み込み履歴</div><div class="bkHist">'+m.hist.slice(0,5).map(h=>`<div class="bkHRow"><span class="bhN">${h.type==='save'?'💾 保存':'📂 読込'}：${esc(h.name)}</span><span class="bhT">${fmtDTShort(h.at)}・${h.clients}人</span></div>`).join('')+'</div>'}
+    else{histBox.innerHTML='<div style="font-size:12.5px;font-weight:800;color:var(--sub);margin-top:4px">最近の保存・読み込み履歴</div><div class="bkHist">'+m.hist.slice(0,5).map(h=>`<div class="bkHRow"><span class="bhN">${h.type==='save'?'<svg class=ic aria-hidden=true><use href=#i-save></use></svg> 保存':'<svg class=ic aria-hidden=true><use href=#i-open></use></svg> 読込'}：${esc(h.name)}</span><span class="bhT">${fmtDTShort(h.at)}・${h.clients}人</span></div>`).join('')+'</div>'}
   }
 }
 function canUseSavePicker(){return typeof window.showSaveFilePicker==='function'&&window.isSecureContext!==false}
@@ -3591,24 +3661,24 @@ function openSaveSheet(afterNote,onSaved){
   const pickerTip=canUseSavePicker()
     ?'「保存先を選んで保存する」を押すと、フォルダとファイル名を自由に選べる画面が開きます。'
     :'ボタンを押すと日時・分入りのファイルが保存されます。毎回保存先フォルダを選びたい場合は、Safari設定（一般→ファイルのダウンロード先）を「ダウンロードごとに確認」にするか、Chrome／Edgeで開くと保存先選択画面が使えます。';
-  const histHtml=m.hist.length?'<h3 style="font-size:14.5px;margin:14px 0 6px;color:var(--sub)">最近の保存・読み込み履歴</h3><div class="bkHist">'+m.hist.slice(0,5).map(h=>`<div class="bkHRow"><span class="bhN">${h.type==='save'?'💾':'📂'} ${esc(h.name)}</span><span class="bhT">${fmtDTShort(h.at)}（${h.clients}人）</span></div>`).join('')+'</div>':'';
+  const histHtml=m.hist.length?'<h3 style="font-size:14.5px;margin:14px 0 6px;color:var(--sub)">最近の保存・読み込み履歴</h3><div class="bkHist">'+m.hist.slice(0,5).map(h=>`<div class="bkHRow"><span class="bhN">${h.type==='save'?'<svg class=ic aria-hidden=true><use href=#i-save></use></svg>':'<svg class=ic aria-hidden=true><use href=#i-open></use></svg>'} ${esc(h.name)}</span><span class="bhT">${fmtDTShort(h.at)}（${h.clients}人）</span></div>`).join('')+'</div>':'';
   openSheet(`<div class="cl">
-    <h2>💾 データの保存（バックアップ）</h2>
+    <h2><svg class=ic aria-hidden=true><use href=#i-save></use></svg> データの保存（バックアップ）</h2>
     ${afterNote?`<div class="fHint" style="margin-bottom:10px">${esc(afterNote)}</div>`:''}
     <div class="bkHero">
-      <div class="bkNow">🕒 <span id="bkNowLab">${fmtDT(ts)}</span></div>
+      <div class="bkNow"><svg class=ic aria-hidden=true><use href=#i-clock></use></svg> <span id="bkNowLab">${fmtDT(ts)}</span></div>
       <div class="bkSub">保存される内容：利用者 <b>${S.clients.length}人</b>（利用中 ${act}人：者${ad}・児${ch}）／月次進捗・加算 <b>${pgCnt}件</b>／様式・記録 <b>${fmCnt}件</b>／事業所・報酬設定</div>
       <div class="bkSub">前回のファイル保存：<b>${m.lastAt?`${fmtDT(m.lastAt)}（${esc(m.lastName)}）`:'まだ保存されていません'}</b></div>
     </div>
     <label style="display:grid;gap:4px;font-size:13.5px;font-weight:700;color:var(--sub)">ファイル名に付けるメモ（任意・空欄でも日時分が自動で入ります）
       <input id="bkMemoIn" placeholder="例：月末締め、担当者変更前 など" maxlength="24" autocomplete="off" style="width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;min-height:42px;background:var(--card);font-size:15px">
     </label>
-    <div class="bkFnBox">📄 <span id="bkFnPrev">${esc(fn0)}</span></div>
-    <p class="note" style="margin:0 0 8px">💡 ${pickerTip}</p>
+    <div class="bkFnBox"><svg class=ic aria-hidden=true><use href=#i-doc></use></svg> <span id="bkFnPrev">${esc(fn0)}</span></div>
+    <p class="note" style="margin:0 0 8px"><svg class=ic aria-hidden=true><use href=#i-bulb></use></svg> ${pickerTip}</p>
     ${histHtml}
     <div class="acts">
-      <button type="button" class="btn pri" id="doSaveFileBtn" style="background:linear-gradient(135deg,#01855d,#078379)">📁 保存先を選んで保存する</button>
-      <button type="button" class="btn" id="doLoadFromSheetBtn">📂 ファイルを読み込む</button>
+      <button type="button" class="btn pri" id="doSaveFileBtn" style="background:linear-gradient(135deg,#01855d,#078379)"><svg class=ic aria-hidden=true><use href=#i-save></use></svg> 保存先を選んで保存する</button>
+      <button type="button" class="btn" id="doLoadFromSheetBtn"><svg class=ic aria-hidden=true><use href=#i-open></use></svg> ファイルを読み込む</button>
       ${snap?`<button type="button" class="btn" id="doUndoFromSheetBtn">↩ 読込前に戻す</button>`:''}
       <span class="sp"></span>
       <button type="button" class="btn" data-a="close">閉じる</button>
@@ -3640,7 +3710,7 @@ function inspectAndConfirmLoad(fileName,text,lastModified){
     d=JSON.parse(text);
     if(!d||typeof d!=='object'||!Array.isArray(d.clients))throw new Error('format');
   }catch(e){
-    ask('読み込めませんでした',`<p>「${esc(fileName)}」は計画相談アプリのバックアップファイルではないか、内容が破損しています。</p><p class="note">このアプリの「💾 保存」ボタンで保存した .json ファイルを選んでください。</p>`,'閉じる',()=>{});
+    ask('読み込めませんでした',`<p>「${esc(fileName)}」は計画相談アプリのバックアップファイルではないか、内容が破損しています。</p><p class="note">このアプリの「保存」ボタンで保存した .json ファイルを選んでください。</p>`,'閉じる',()=>{});
     return;
   }
   const srcTs=d.exportedAt||d.savedAt||lastModified||0;
@@ -3650,17 +3720,17 @@ function inspectAndConfirmLoad(fileName,text,lastModified){
   const curAd=S.clients.filter(c=>c.kind!=='児').length,curCh=S.clients.filter(c=>c.kind==='児').length;
   const curPg=Object.keys(S.progress||{}).length;
   openSheet(`<div class="cl">
-    <h2>📂 読み込むデータの確認</h2>
-    <div class="bkFnBox">📄 ${esc(fileName)}</div>
+    <h2><svg class=ic aria-hidden=true><use href=#i-open></use></svg> 読み込むデータの確認</h2>
+    <div class="bkFnBox"><svg class=ic aria-hidden=true><use href=#i-doc></use></svg> ${esc(fileName)}</div>
     <p class="note" style="margin:0 0 8px">保存日時：<b>${esc(srcDateTxt)}</b>${d.memo?` ／ メモ：<b>${esc(d.memo)}</b>`:''}</p>
     <div class="bkCmp">
       <div class="bkCard"><b>現在のデータ（上書き前）</b>利用者：${S.clients.length}人（者${curAd}・児${curCh}）<br>月次進捗・加算：${curPg}件<br>対象年度：${fyl(S.settings.fy)}</div>
       <div class="bkCard new"><b>読み込むファイルの内容</b>利用者：<b>${d.clients.length}人</b>（者${newAd}・児${newCh}）<br>月次進捗・加算：<b>${newPg}件</b><br>対象年度：${fyl((d.settings&&d.settings.fy)||S.settings.fy)}</div>
     </div>
-    <div class="fHint">🛡 <b>安心機能</b>：読み込みを実行しても、直前のデータは自動で一時退避されるため、間違えて読み込んでも「読込前に戻す」で1クリック復元できます。</div>
+    <div class="fHint"><svg class=ic aria-hidden=true><use href=#i-shield></use></svg> <b>安心機能</b>：読み込みを実行しても、直前のデータは自動で一時退避されるため、間違えて読み込んでも「読込前に戻す」で1クリック復元できます。</div>
     <div class="acts">
-      <button type="button" class="btn pri" id="cfDoLoadBtn">📂 このデータを読み込む</button>
-      <button type="button" class="btn" id="cfSaveFirstBtn">💾 先に今のデータを保存</button>
+      <button type="button" class="btn pri" id="cfDoLoadBtn"><svg class=ic aria-hidden=true><use href=#i-open></use></svg> このデータを読み込む</button>
+      <button type="button" class="btn" id="cfSaveFirstBtn"><svg class=ic aria-hidden=true><use href=#i-save></use></svg> 先に今のデータを保存</button>
       <span class="sp"></span>
       <button type="button" class="btn" data-a="close">キャンセル</button>
     </div>
@@ -3787,13 +3857,13 @@ function currentMainThemeVars(){
   const dk=currentMainTheme()==='dark',p=document.documentElement.dataset.palette||'ocean';
   const map={
     ocean:dk?{bg:'#0b1120',card:'#172033',sunk:'#131b2c',line:'#2e3f5c',ink:'#f1f5f9',sub:'#94a3b8',pri:'#80affe',priSoft:'#172e54'}
-           :{bg:'#f2ebe1',card:'#fdfaf5',sunk:'#f6f0e6',line:'#d8cab7',ink:'#2b2118',sub:'#6d5e4e',pri:'#0e56ce',priSoft:'#e7eef8'},
+           :{bg:'#f7f3ec',card:'#fffefc',sunk:'#faf7f1',line:'#e3d9ca',ink:'#2b2118',sub:'#6d5e4e',pri:'#0e56ce',priSoft:'#e7eef8'},
     emerald:dk?{bg:'#0a1814',card:'#13241f',sunk:'#0f1e19',line:'#27463c',ink:'#f1f5f9',sub:'#94a3b8',pri:'#45bb8c',priSoft:'#11382c'}
-             :{bg:'#f1ece2',card:'#fcfaf5',sunk:'#f4efe5',line:'#d4c9b7',ink:'#2b2118',sub:'#6d5e4e',pri:'#026747',priSoft:'#e3f3ec'},
+             :{bg:'#f5f3ec',card:'#fefefb',sunk:'#f9f7f1',line:'#dcd6c7',ink:'#2b2118',sub:'#6d5e4e',pri:'#026747',priSoft:'#e3f3ec'},
     sakura:dk?{bg:'#170d16',card:'#231522',sunk:'#1d111c',line:'#432841',ink:'#f1f5f9',sub:'#94a3b8',pri:'#ff74a8',priSoft:'#3c1630'}
-            :{bg:'#f4ece6',card:'#fdf9f6',sunk:'#f6efea',line:'#dacbc2',ink:'#2b2118',sub:'#6d5e4e',pri:'#b2005c',priSoft:'#f7e5ee'},
+            :{bg:'#f9f4f1',card:'#fffefd',sunk:'#fbf7f5',line:'#e6dad4',ink:'#2b2118',sub:'#6d5e4e',pri:'#b2005c',priSoft:'#f7e5ee'},
     mocha:dk?{bg:'#16110d',card:'#231b15',sunk:'#1c1510',line:'#46372b',ink:'#f5ece2',sub:'#b8a695',pri:'#d49b63',priSoft:'#3a2a1d'}
-           :{bg:'#f0e7da',card:'#fdf9f3',sunk:'#f5ede0',line:'#d2c0a8',ink:'#2a1f16',sub:'#6c5a49',pri:'#7d4d1f',priSoft:'#efe2d0'}
+           :{bg:'#f6f0e6',card:'#fffdf9',sunk:'#faf5ec',line:'#dfd1bd',ink:'#2a1f16',sub:'#6c5a49',pri:'#7d4d1f',priSoft:'#efe2d0'}
   };
   return map[p]||map.ocean;
 }
@@ -3906,6 +3976,7 @@ function renderFormsBar(){
 function ensureFormsLoaded(){
   const fr=$('#formsFrame');
   if(!fr||formsLoaded)return;
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',ensureFormsLoaded,{once:true});return}
   formsLoaded=true;
   const b=getKsBundle();
   if(b&&b['core.html']){
@@ -4039,7 +4110,7 @@ window.addEventListener('message',e=>{
     const pill=$('#frmSyncPill');
     if(pill){
       pill.classList.toggle('unsaved',!!pl.unsaved);
-      pill.textContent=pl.unsaved?'● 未確定の変更あり（「確定する」で連動）':'🔗 台帳・進捗と双方向連動';
+      pill.textContent=pl.unsaved?'● 未確定の変更あり（「確定する」で連動）':'台帳・進捗と双方向連動';
     }
   }else if(m.type==='KS_COMMIT'){
     applyFormsCommitToMain(m.payload);
@@ -4126,7 +4197,7 @@ window.addEventListener('hashchange',route);
     const nm={ocean:'🌊 オーシャンブルー',emerald:'🌿 エメラルドグリーン',sakura:'🌸 サクラコーラル',mocha:'☕ カフェモカ（薄茶）'}[p];
     toast(`配色を「${nm}」に切り替えました`);
   }));
-  const applyThm=t=>{if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;const isDark=t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);$('#thmBtn').textContent=isDark?'☀':'☾';if(typeof pushThemeToForms==='function')pushThemeToForms()};
+  const applyThm=t=>{if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;const isDark=t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);$('#thmBtn').innerHTML=isDark?'<svg class=ic aria-hidden=true><use href=#i-sun></use></svg>':'<svg class=ic aria-hidden=true><use href=#i-moon></use></svg>';if(typeof pushThemeToForms==='function')pushThemeToForms()};
   let savedThm='';try{savedThm=localStorage.getItem(KEY+'-theme')||''}catch(e){}
   applyThm(savedThm);
   $('#thmBtn').addEventListener('click',()=>{
