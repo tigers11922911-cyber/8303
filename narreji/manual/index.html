@@ -27,7 +27,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.9 var(--gothic);line-break:strict;overflow-wrap:anywhere;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 img,svg{display:block;max-width:100%}img{height:auto}
-h1,h2,h3{margin:0;text-wrap:balance}
+h1,h2,h3{margin:0;text-wrap:balance;word-break:keep-all}
 h1,h2,.mi{font-family:var(--mincho);font-weight:700}
 p{margin:0 0 14px;text-wrap:pretty}
 a{color:var(--accent)}
@@ -36,7 +36,7 @@ a{color:var(--accent)}
 .nb{display:inline-block}
 
 /* 表紙の絵（空・山・本・葉） */
-.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(var(--s1) 30%,var(--s2) 66%,var(--s3) 92%);padding-top:env(safe-area-inset-top)}
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(var(--s1) 58%,var(--s2) 75%,var(--s3) 87%);padding-top:env(safe-area-inset-top)}
 .hero :focus-visible{outline-color:#ffe48a}
 .fuji,.land,.pic{position:absolute;max-width:none;overflow:visible}
 .land{left:0;right:0;bottom:-1px;width:100%;height:150px}
@@ -50,7 +50,7 @@ a{color:var(--accent)}
 .bar img{width:40px;height:40px;border-radius:11px}
 .bar b{font-size:1.4rem;letter-spacing:.02em}.bar small{font-size:.82rem;font-weight:700;opacity:.92}
 .bar a{margin-left:auto;color:#fff;font-weight:700;font-size:.92rem;text-decoration:none;background:rgba(0,26,30,.46);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);border-radius:999px;padding:9px 20px;white-space:nowrap}
-.hero-t{padding-top:34px;padding-bottom:176px}
+.hero-t{padding-top:34px;padding-bottom:212px}
 h1{font-size:clamp(2.5rem,6.4vw,4.3rem);line-height:1.3;text-shadow:0 2px 20px rgba(0,30,40,.4)}
 .lead{margin:16px 0 0;font-size:1.08rem;max-width:28em}
 
@@ -170,7 +170,7 @@ footer a{color:var(--ink)}
     <li><b>カードを1枚つくります。</b><br>まずは「見本のカードを入れてためす（3枚）」がかんたんです。</li>
   </ol>
 
-  <h3>ホーム画面の見かた</h3>
+  <h3>ホーム画面の<wbr>見かた</h3>
   <div class="pair">
     <div class="shot"><img src="img/home.webp" width="390" height="1100" alt="ホーム画面。空の絵、つづきを聴くボタン、聴いた時間、本棚、下のメニューに、1から5の番号"></div>
     <ol class="num">
@@ -182,7 +182,7 @@ footer a{color:var(--ink)}
     </ol>
   </div>
 
-  <h3>スマホのホーム画面に置く</h3>
+  <h3>スマホの<wbr>ホーム画面に置く</h3>
   <p>置いておくと、ふつうのアプリのように、1回おすだけで開けます。</p>
   <dl>
     <div><dt>iPhone・iPad</dt><dd>ブラウザの「共有」（四角から上に矢印が出ているしるし）をおして、「ホーム画面に追加」→「追加」をおします。</dd></div>
@@ -193,7 +193,7 @@ footer a{color:var(--ink)}
 </section>
 
 <section id="tsukuru">
-  <div class="h"><i>2</i><h2>カードをつくる</h2></div>
+  <div class="h"><i>2</i><h2>カードを<wbr>つくる</h2></div>
   <p>下のメニューの「追加」をおすと、6つの作り方が出ます。</p>
   <div class="pair">
     <div class="shot"><img src="img/add.webp" width="390" height="318" loading="lazy" alt="カードの作り方をえらぶ画面。PDF・写真・自分で書く・AIで作る・まとめて・ファイルに、1から6の番号"></div>
@@ -219,7 +219,7 @@ footer a{color:var(--ink)}
     </ol>
   </div>
 
-  <h3>登録の前に、一度たずねます</h3>
+  <h3>登録の前に、<wbr>一度たずねます</h3>
   <div class="pair">
     <div class="shot"><img src="img/confirm.webp" width="390" height="454" loading="lazy" alt="「円高と円安」を登録してよろしいですか？ とたずねる画面。キャンセルと、登録するのボタン"></div>
     <div>
@@ -243,7 +243,7 @@ footer a{color:var(--ink)}
   <p>「写真をとる・えらぶ」で、10枚まで、いっしょに読み取れます。明るい所で、まっすぐ上からとると、きれいに読めます。</p>
   <div class="box r"><b>写真は、Googleに送られます</b><p>人の顔や、名前・住所などが写ったものは、使わないでください。</p></div>
 
-  <h3>たくさん、まとめて入れる</h3>
+  <h3>たくさん、<wbr>まとめて<wbr>入れる</h3>
   <p>1行目に見出し、2行目から本文を書きます。カードとカードのあいだに <code>---</code> だけの行を入れます。</p>
 <pre>売掛金とは
 品物を売って、あとで受け取るお金です。
@@ -270,7 +270,7 @@ footer a{color:var(--ink)}
   </div>
   <p style="margin-top:18px">カードを指で左右になぞっても、前や次のカードへ動けます。</p>
 
-  <h3>読んでいる所に、色がつきます</h3>
+  <h3>読んでいる所に、<wbr>色がつきます</h3>
   <div class="pair">
     <div class="shot"><img src="img/reading.webp" width="390" height="844" loading="lazy" alt="読んでいるとちゅうの画面。黄色い文、第1節、下の小さなプレーヤーに、1から3の番号"></div>
     <ol class="num">
@@ -280,7 +280,7 @@ footer a{color:var(--ink)}
     </ol>
   </div>
 
-  <h3>聴きたい文から読む</h3>
+  <h3>聴きたい文から<wbr>読む</h3>
   <div class="pair">
     <div class="shot"><img src="img/readhere.webp" width="390" height="200" loading="lazy" alt="文をさわって「ここから読む」が出た画面"></div>
     <p>文を指でさわると、「ここから読む」が出ます。おすと、その文から読みます。読んでいるとちゅうなら、さわるだけで、その文へ動きます。</p>
@@ -320,7 +320,7 @@ footer a{color:var(--ink)}
     <p>「15分」「30分」「60分」をえらぶと、その時間がたったら止まります。「このカード」をえらぶと、いま読んでいるカードを読み終わったら止まります。</p>
   </div>
 
-  <h3>おぼえておくと便利なこと</h3>
+  <h3>おぼえておくと<wbr>便利なこと</h3>
   <dl>
     <div><dt>つぎのカードへ</dt><dd>1枚読み終わると、自動で次のカードを読みます。「設定」→「声と読み方」で止められます。</dd></div>
     <div><dt>画面を消して聴く</dt><dd>Geminiの声なら、画面を消しても読みつづけられます。端末の声では、止まることがあります。</dd></div>
@@ -348,7 +348,7 @@ footer a{color:var(--ink)}
 </section>
 
 <section id="ai">
-  <div class="h"><i>5</i><h2>AIでまとめる・クイズ</h2></div>
+  <div class="h"><i>5</i><h2>AIで<wbr>まとめる・<wbr>クイズ</h2></div>
   <span class="badge">Geminiを使います（18歳以上の人）</span>
   <p>「学習」の画面で「AI分析」をおすと、いま見ているカードについて、AIが手伝います。</p>
   <div class="pair">
@@ -372,7 +372,7 @@ footer a{color:var(--ink)}
 </section>
 
 <section id="gemini">
-  <div class="h"><i>6</i><h2>もっと自然な声にする</h2></div>
+  <div class="h"><i>6</i><h2>もっと<wbr>自然な声に<wbr>する</h2></div>
   <span class="badge">Geminiを使います（18歳以上の人）</span>
   <p>はじめは、スマホやパソコンに入っている声で読みます。GoogleのAI「Gemini（ジェミニ）」の声にすると、人が話すように読みます。使うには、「APIキー」という、自分専用のかぎが必要です。</p>
   <div class="pair">
@@ -401,7 +401,7 @@ footer a{color:var(--ink)}
       <li><b>声を消す</b><br>作った声を消して、空き容量をふやします。カードは消えません。</li>
     </ol>
   </div>
-  <h3>機種変更をするとき</h3>
+  <h3>機種変更を<wbr>するとき</h3>
   <ol class="step">
     <li>前の端末で、「えらんで書き出す」をおして、全部のカードを保存します。</li>
     <li>そのファイルを、新しい端末に送ります（Googleドライブや、自分あてのメールなど）。</li>
@@ -414,7 +414,7 @@ footer a{color:var(--ink)}
 </section>
 
 <section id="doki">
-  <div class="h"><i>8</i><h2><span class="nb">スマホとパソコンを</span><span class="nb">そろえる（同期）</span></h2></div>
+  <div class="h"><i>8</i><h2><span class="nb">スマホと</span><wbr><span class="nb">パソコンを</span><span class="nb">そろえる（同期）</span></h2></div>
   <p>自分のGoogleドライブを使って、スマホとパソコンで同じカードを使えるようにします。設定は、パソコンですると楽です。</p>
   <div class="pair">
     <div class="shot"><img src="img/sync.webp" width="390" height="452" loading="lazy" alt="設定の「同期とGoogleドライブ」。URLの欄、合言葉の欄、今すぐ同期に、1から3の番号"></div>
