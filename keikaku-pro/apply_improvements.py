@@ -1217,6 +1217,101 @@ button.li,.li{border-radius:0!important}
 </style>
 <nav class="nav" id="nav">"""
 rep('<nav class="nav" id="nav">', V10)
+# ---------------------------------------------------------------- v11：「様式」の中も同じ見た目にそろえる（作る書類の見た目は変えない）
+ICONS11 = {k: ICONS[k] for k in ('dl', 'open', 'law')}
+ICONS11['up'] = 'M12 15V4M7.5 8.5 12 4l4.5 4.5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'
+ICONS11['paste'] = 'M9 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3M9 3h6v4H9zM9 12h6M9 16h4'
+def ic11(n):
+    assert n in ICONS11, n
+    return f'<svg class="ic" aria-hidden="true"><use href="#i-{n}"></use></svg>'
+for e, n, k in (('⬇', 'dl', 14), ('⬆', 'up', 1), ('📥', 'open', 1), ('📋', 'paste', 1)):
+    assert core.count('>' + e + ' ') == k, (e, core.count('>' + e + ' '))
+    core = core.replace('>' + e + ' ', '>' + ic11(n) + ' ')
+assert CORE_LDG.count('>⚖ ') == 1
+CORE_LDG = CORE_LDG.replace('>⚖ ', '>' + ic11('law') + ' ')
+crep('>👤 <span id="caseName">', '><span id="caseName">')
+crep('>🔗 台帳連動<', '>台帳連動<')
+# 「作成中…」などから元の表示へ戻すとき、アイコンも一緒に戻す
+for o, n, k in (("const lb = btn ? btn.textContent : ''", "const lb = btn ? btn.innerHTML : ''", 3), ("const lb = btn.textContent;", "const lb = btn.innerHTML;", 1),
+                ("btn.textContent = lb;", "btn.innerHTML = lb;", 4), ("const lb = b.textContent;", "const lb = b.innerHTML;", 1),
+                ("const b = $('htDlPdf'), lb = b.textContent;", "const b = $('htDlPdf'), lb = b.innerHTML;", 1), ("b.textContent = lb;", "b.innerHTML = lb;", 2)):
+    assert core.count(o) == k, (o, core.count(o))
+    core = core.replace(o, n)
+# スマホでは目次が横に流れるので、今いる所が見えるように寄せる
+crep("""    if (on) btn.setAttribute('aria-current', 'true'); else btn.removeAttribute('aria-current');
+  });
+""", """    if (on) btn.setAttribute('aria-current', 'true'); else btn.removeAttribute('aria-current');
+  });
+  const mj = nav.querySelector('.mjump'), mo = mj && mj.querySelector('.on');
+  if (mo && mj.dataset.at !== secId && mj.scrollWidth > mj.clientWidth + 2) { mj.dataset.at = secId; mj.scrollLeft += mo.getBoundingClientRect().left - mj.getBoundingClientRect().left - (mj.clientWidth - mo.offsetWidth) / 2; }
+""")
+V11 = '<svg width="0" height="0" style="position:absolute" aria-hidden="true">' + ''.join(f'<symbol id="i-{k}" viewBox="0 0 24 24"><path d="{v}"/></symbol>' for k, v in ICONS11.items()) + """</svg>
+<style>
+.ic{width:1.2em;height:1.2em;flex:none;display:inline-block;vertical-align:-.24em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:root.in-main{--plan:var(--accent);--plan-soft:var(--accent-soft)}
+/* 外側の枠をなくした分、カードを外の枠の幅にそろえる */
+:root.in-main .wrap{padding-left:3px;padding-right:3px}
+:root.in-main main{padding-block:3px 92px;gap:12px}
+.savebar{left:3px;right:3px;border:1px solid var(--line);border-radius:14px}
+:root.in-main .savebar .wrap{padding-inline:16px}
+.savebar.unsaved{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+.mnav-sticky{border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 12px -8px rgb(40 30 20/.35)}
+.modal{background:rgb(20 24 34/.45)}
+/* 大見出し：帯をやめて、外側の見出しと同じ形に */
+.msec-hd{background:none;border-left:0;border-radius:0;padding:12px 2px 0}
+.msec-hd h2{font-size:17px;color:var(--ink);white-space:nowrap}
+.msec-hd .mstep,.msec-hd button.mstep{background:var(--accent-soft);color:var(--accent);font-size:12px}
+.msec-hd small{font-weight:500}
+/* ボタン：塗りつぶすのは、いちばん使う1つだけ */
+.btn.plan,.tplk .btn.primary,.sub-card .btn.primary.small{background:var(--card);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--accent)}
+.to .chip{border-radius:99px}
+.to .chip:hover{background:var(--accent);color:var(--accent-ink)}
+.meter{height:7px;border:0;background:color-mix(in srgb,var(--line) 60%,var(--card))}
+.no{height:2.2em;border-radius:99px;min-width:2.6em}
+/* 記載例：空のときは欄の中に出ているので、書き始めてから下に出す */
+.f .ex{order:1;border-left:0;background:none;padding:0 2px}
+.f:has(>textarea:placeholder-shown)>.ex{display:none}
+.linkbtn{text-align:left}
+.fields{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+@media (max-width:640px){
+  .card{padding:14px 12px}
+  .msec-hd{flex-wrap:wrap;gap:2px 10px}
+  .msec-hd small{flex-basis:100%}
+  .mjump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}
+  .mjump::-webkit-scrollbar{display:none}
+  .mjump button{flex:none;padding:6px 12px}
+  .tbl td{word-break:keep-all;overflow-wrap:break-word}
+  .tbl th:nth-child(2){white-space:nowrap}
+  .tplk .tpl-acts .btn{padding-inline:2px;gap:3px;font-size:12px}
+  .hb-item,.hb-item .sels{flex-wrap:wrap;min-width:0;max-width:100%}
+  .sheet>footer{display:grid;grid-template-columns:1fr 1fr}
+  .sheet>footer>*{grid-column:1/-1;min-width:0}
+  .sheet>footer>.btn:not(.primary){grid-column:auto;padding-inline:4px;font-size:13px}
+  .form-row .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .form-row .acts .btn{padding-inline:4px;min-height:34px}
+}
+</style>
+"""
+crep('\n<header class="top">\n', '\n' + V11 + '<header class="top">\n')
+rep('<nav class="nav" id="nav">', """<style>
+@media screen{
+.frmFrameWrap{border:0;border-radius:14px;background:none;box-shadow:none;width:auto;margin-inline:-3px}
+.frmQuick{gap:0;padding:3px;border-radius:12px;background:var(--plane);border:1px solid var(--line)}
+.frmQuick button,.frmQuick button:hover{border:0;border-radius:9px;background:none;color:var(--sub);min-height:32px;padding:0 8px}
+.frmQuick button:hover{color:var(--priT)}
+.frmQuick button.on,.frmQuick button.on:hover{background:var(--card);color:var(--priT);box-shadow:0 1px 2px rgb(40 30 20/.14)}
+}
+@media screen and (max-width:720px){
+.frmLbl,.frmSyncPill{display:none}
+.frmLeft{display:grid;grid-template-columns:1fr 1fr;width:100%}
+.frmSel{grid-column:1/-1;width:100%;max-width:none;min-height:42px}
+.frmRight,.frmQuick{width:100%}
+.frmQuick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.frmQuick button,.frmQuick button:hover{min-height:36px;padding:0 2px;font-size:12.5px}
+}
+</style>
+<nav class="nav" id="nav">""")
+
 crep("\nloadLocal();\nrenderAll();\ntakeSnap();\n", CORE_LDG + "\nloadLocal();\nrenderAll();\ntakeSnap();\n")
 bjson['core.html'] = base64.b64encode(gzip.compress(core.encode('utf-8'), mtime=0)).decode('ascii')
 bundle = json.dumps(bjson, ensure_ascii=False, separators=(',', ':')) + bundle[bpos:]
