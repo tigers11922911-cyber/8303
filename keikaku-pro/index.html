@@ -1248,7 +1248,8 @@ ruby rt{font-size:11px;color:var(--sub);font-weight:500}
 .homeFormsL small{font-size:12px;color:var(--sub)}
 .homeFormsBtns{display:flex;flex-wrap:wrap;gap:6px}
 .detForms{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--priSoft);border:1px solid color-mix(in srgb,var(--pri) 25%,var(--line));display:grid;gap:8px}
-.detFormsHd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:var(--priT)}
+.detFormsHd span+span{white-space:nowrap;margin-left:auto}
+.detFormsHd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:var(--priT)}
 .detFormsBtns{display:flex;flex-wrap:wrap;gap:6px}
 .detFormsBtns .btn{min-height:32px;padding:0 10px;font-size:12.5px;font-weight:800}
 .wkFrmRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
@@ -2996,10 +2997,11 @@ function detail(id){
   <dt>年度の見込み</dt><dd class="num">${yen(r?r.yen:0)}</dd><dt>状態</dt><dd>${esc(c.status)}</dd><dt>備考</dt><dd>${esc(c.note||'—')}</dd></dl>
   ${stripX(c)}<p class="note" style="margin:2px 0 0">左右にスクロールしても切り替えられます</p>
   <h3 class="sxh" style="margin-top:14px"><span>今後の予定</span></h3><div class="upc">${upcoming(c,8).map(x=>`<div class="li"><span class="num">${labL(x.M)}</span><span class="tag ${x.k==='◎'?'tu':x.k==='●'?'tm':'tn'}">${x.k==='◎'?'更新':x.k==='●'?'モニタリング':'新規'}</span></div>`).join('')||'<p class="empty">予定はありません</p>'}</div>
-  <div class="detForms"><div class="detFormsHd"><span><svg class=ic aria-hidden=true><use href=#i-doc></use></svg> 様式・ケアマネジメント記録（台帳と連動）</span><span>${(()=>{const s=formsRecSummary(id);return`モニタ記録${s.monCount}件${s.hasKaigi?'・会議録済':''}`})()}</span></div><div class="detFormsBtns"><button type="button" class="btn pri" data-a="forms" data-id="${esc(id)}" data-ftab="ichiran">様式①〜⑧（HTML/PDF）</button><button type="button" class="btn pri" data-a="forms" data-id="${esc(id)}" data-ftab="master" title="全部の項目を1画面で入力（入力した内容は様式①〜⑧・計画案・会議録などに反映）"><svg class=ic aria-hidden=true><use href=#i-pen></use></svg> まとめ入力</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="shinko">進行管理</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="plan">計画案</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="kaigi">担当者会議</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="moni">モニタリング</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="shuketsu">終結</button></div></div>
+  ${formsLinks(id)}
   <div class="acts"><button class="btn pri" data-a="edit" data-id="${esc(id)}">編集</button><button class="btn" data-a="close">閉じる</button></div></div>`);
   requestAnimationFrame(()=>initSx($('#sheet')));
 }
+const formsLinks=id=>`<div class="detForms"><div class="detFormsHd"><span><svg class=ic aria-hidden=true><use href=#i-doc></use></svg> 様式・ケアマネジメント記録（台帳と連動）</span><span>${(()=>{const s=formsRecSummary(id);return`モニタ記録${s.monCount}件${s.hasKaigi?'・会議録済':''}`})()}</span></div><div class="detFormsBtns"><button type="button" class="btn pri" data-a="forms" data-id="${esc(id)}" data-ftab="ichiran">様式①〜⑧（HTML/PDF）</button><button type="button" class="btn pri" data-a="forms" data-id="${esc(id)}" data-ftab="master" title="全部の項目を1画面で入力（入力した内容は様式①〜⑧・計画案・会議録などに反映）"><svg class=ic aria-hidden=true><use href=#i-pen></use></svg> まとめ入力</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="shinko">進行管理</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="plan">計画案</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="kaigi">担当者会議</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="moni">モニタリング</button><button type="button" class="btn" data-a="forms" data-id="${esc(id)}" data-ftab="shuketsu">終結</button></div></div>`;
 function form(id){
   const c0=S.clients.find(x=>x.id===id);const c=c0?{...c0,sei:c0.sei??c0.name,city:c0.city||'常陸大宮市'}:{id:'',name:'',sei:'',mei:'',seiKana:'',meiKana:'',birth:'',city:'常陸大宮市',kind:kf==='児'?'児':'者',freq:kf==='児'?3:6,start:'',end:'',status:'利用中',isNew:true,special:false,service:'',note:'',certNo:'',shienKubun:'',careDup:0};
   const mo=c.start&&c.end?(mk(c.end)-mk(c.start)+(c.start.endsWith('-01')?1:0)):12;const term=!c.start?12:mo>0?mo:12;
@@ -3026,7 +3028,7 @@ function form(id){
   <div class="w"><span class="dl">サービス（右の期間は支給決定の最長期間・自動）</span><div id="svcList">${(svList(c).length?svList(c):['']).map(svRow).join('')}</div><button type="button" class="btn sm" data-a="addsvc">＋ サービスを追加</button><input type="hidden" name="service" value="${esc(c.service||'')}"><datalist id="svcDL">${[...SVA,...SVC].map(x=>`<option value="${x}">`).join('')}</datalist></div>
   <div class="w" id="lawHint"></div>
   <label class="w">備考<input name="note" value="${esc(c.note)}"></label>
-  <p class="note w" id="fmsg"></p></form>
+  <p class="note w" id="fmsg"></p></form>${id?formsLinks(id):''}
   <div class="acts"><button class="btn pri" data-a="save" data-id="${esc(id||'')}">保存</button><button class="btn" data-a="close">やめる</button><span class="sp"></span>${id?`<button class="btn danger" data-a="del" data-id="${esc(id)}">削除</button>`:''}</div>`);
   formAuto(true);
 }
@@ -3180,7 +3182,7 @@ $('#sheet').addEventListener('click',e=>{
   if(a==='delsvc'){const r=b.closest('.svr');const n=r.querySelector('.svn').value.trim();ask('このサービスを削除しますか？',`<p>「${esc(n||'（未入力）')}」を一覧から外します（保存するまで確定しません）。</p>`,'削除する',()=>{r.remove();if(!$('#svcList .svr'))$('#svcList').insertAdjacentHTML('beforeend',svRow(''));$('#sheet').dataset.dirty='1';formAuto(true)},true);return}
   if(a==='close')leave(closeSheet);
   if(a==='edit')openLedger(id);
-  if(a==='forms'){openFormsFor(id,b.dataset.ftab||'ichiran','');return}
+  if(a==='forms'){const t=b.dataset.ftab||'ichiran';leave(()=>openFormsFor(id,t,''));return}
   if(a==='del'){const c=S.clients.find(x=>x.id===id);if(!c)return;ask('この利用者を削除しますか？',`<p>「${esc(dname(c))}」の情報と予定をすべて削除します。元に戻せません。</p>`,'削除する',()=>{S.clients=S.clients.filter(x=>x.id!==id);closeSheet();commit();toast('削除しました')},true)}
   if(a==='save'){
     let d;try{d=formDiff()}catch(err){ask('保存できませんでした',`<p>内部エラー：${esc(err.message)}</p><p>この画面を写真に撮って送ってください。</p>`,'閉じる',()=>{});return}if(!d){toast('保存できませんでした。画面を閉じて、もう一度開いてください');return}if(d.err){fErr(d.err);return}
