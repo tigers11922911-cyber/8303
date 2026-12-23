@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#141816" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f1f5f2" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0a110f" media="(prefers-color-scheme:dark)">
 <title>データの取りあつかい ― ナレジ 朗読カード</title>
 <meta name="description" content="ナレジ 朗読カードが、どのデータをどこに保存し、どんなときに外へ送るかを説明します。">
 <link rel="canonical" href="https://tigers11922911-cyber.github.io/8303/narreji/about/data.html">
@@ -12,31 +12,34 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <style>
 :root{
-  --bg:#f6f5f1;--surface:#fff;--ink:#1a221e;--muted:#59635d;--line:#dcdbd1;
-  --accent:#2f6f5e;--soft:#e3efe8;--hl:#ffe08a;color-scheme:light;
+  --bg:#f1f5f2;--surface:#fff;--ink:#14201b;--muted:#53635b;--line:#d7e1db;
+  --accent:#17705a;--soft:#dcece4;--yel:#fdf0cf;
+  --mincho:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho",YuMincho,"Noto Serif JP","Noto Serif CJK JP",serif;
+  color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#141816;--surface:#1d2320;--ink:#eef2ef;--muted:#a9b2ad;--line:#333b37;
-  --accent:#74c3aa;--soft:#22352e;--hl:#6d5512;color-scheme:dark;
+  --bg:#0a110f;--surface:#141d1a;--ink:#edf3ef;--muted:#9fb1a8;--line:#273530;
+  --accent:#80dbb8;--soft:#18332a;--yel:#352c12;color-scheme:dark;
 }}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.9 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;line-break:strict;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.9 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;line-break:strict;overflow-wrap:anywhere}
 .w{max-width:820px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
 header{padding-top:calc(16px + env(safe-area-inset-top))}
 .bar{display:flex;align-items:center;gap:12px}
-.bar img{width:38px;height:38px;border-radius:10px;display:block}
-.bar b{font-size:1.15rem}
+.bar img{width:40px;height:40px;border-radius:11px;display:block}
+.bar b{font:700 1.4rem/1.3 var(--mincho);letter-spacing:.02em}
 .bar nav{margin-left:auto;display:flex;gap:18px;font-size:.92rem;font-weight:700}
 a{color:var(--accent)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
 h1,h2,h3{font-weight:800;margin:0;text-wrap:balance}
-h1{font-size:clamp(1.8rem,6vw,2.7rem);line-height:1.4;margin:44px 0 18px}
-h2{font-size:clamp(1.3rem,4vw,1.6rem);line-height:1.5;margin:60px 0 12px}
+h1,h2{font-family:var(--mincho);font-weight:700}
+h1{font-size:clamp(2.1rem,7vw,3.3rem);line-height:1.4;margin:48px 0 18px}
+h2{font-size:clamp(1.45rem,4.6vw,1.95rem);line-height:1.5;margin:64px 0 12px}
 h3{font-size:1.08rem;line-height:1.6}
 p{margin:0 0 14px;text-wrap:pretty}
 .nb{display:inline-block}
-.sum{list-style:none;margin:26px 0 0;padding:22px 24px;border-radius:20px;background:var(--soft);display:grid;gap:12px}
+.sum{list-style:none;margin:26px 0 0;padding:22px 24px;border-radius:26px;background:var(--soft);display:grid;gap:12px}
 .sum li{padding-left:30px;position:relative;font-weight:700;line-height:1.75}
 .sum li::before{content:"";position:absolute;left:4px;top:.42em;width:8px;height:14px;border-right:3.5px solid var(--accent);border-bottom:3.5px solid var(--accent);transform:rotate(42deg)}
 dl{margin:18px 0 0;border-top:1px solid var(--line)}
@@ -48,7 +51,7 @@ dd p+p{margin-top:6px}
 .to{color:var(--muted);font-size:.93rem;line-height:1.75}
 ul.dot{margin:0 0 14px;padding-left:1.3em}
 ul.dot li{margin:6px 0}
-.warn{border-left:4px solid var(--hl);padding:4px 0 4px 18px;margin:20px 0}
+.warn{border-radius:22px;background:var(--yel);padding:18px 22px;margin:20px 0}
 .warn p:last-child{margin:0}
 footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 calc(38px + env(safe-area-inset-bottom));font-size:.9rem;color:var(--muted)}
 footer .w{display:flex;flex-wrap:wrap;gap:8px 24px}
@@ -58,7 +61,7 @@ footer a{color:var(--ink)}
 </head>
 <body>
 <header>
-  <div class="w bar"><img src="../icon.svg" alt="" width="38" height="38"><b>ナレジ</b><nav><a href="./">紹介</a><a href="../">アプリ</a></nav></div>
+  <div class="w bar"><img src="../icon.svg" alt="" width="40" height="40"><b>ナレジ</b><nav><a href="./">紹介</a><a href="../">アプリ</a></nav></div>
 </header>
 <main class="w">
   <h1><span class="nb">データの</span><span class="nb">取りあつかい</span></h1>

@@ -3,105 +3,145 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#16392f">
+<meta name="theme-color" content="#15637e">
 <title>ナレジのつかいかた</title>
 <meta name="description" content="ナレジ 朗読カードの使い方を、写真と番号つきで、やさしい言葉で説明します。">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <style>
 :root{
-  --bg:#f6f5f1;--surface:#fff;--ink:#1a221e;--muted:#59635d;--line:#dcdbd1;
-  --accent:#2f6f5e;--accent-ink:#fff;--soft:#e3efe8;--hl:#ffe08a;--yel:#fdf3d3;--red:#c7391f;--red-soft:#fbe9e4;
+  --bg:#f1f5f2;--surface:#fff;--ink:#14201b;--muted:#53635b;--line:#d7e1db;
+  --accent:#17705a;--accent-ink:#fff;--soft:#dcece4;--yel:#fdf0cf;--red-soft:#fae6e1;
+  --shadow:0 1px 2px rgba(16,42,33,.06),0 18px 40px -18px rgba(16,42,33,.3);
+  --mincho:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho",YuMincho,"Noto Serif JP","Noto Serif CJK JP",serif;
+  --gothic:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#141816;--surface:#1d2320;--ink:#eef2ef;--muted:#a9b2ad;--line:#333b37;
-  --accent:#74c3aa;--accent-ink:#0c1a15;--soft:#22352e;--hl:#6d5512;--yel:#352c12;--red:#d8432b;--red-soft:#3a211c;
+  --bg:#0a110f;--surface:#141d1a;--ink:#edf3ef;--muted:#9fb1a8;--line:#273530;
+  --accent:#80dbb8;--accent-ink:#05231a;--soft:#18332a;--yel:#352c12;--red-soft:#3a211c;
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -18px rgba(0,0,0,.7);
   color-scheme:dark;
 }}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:70px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.9 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;line-break:strict;overflow-wrap:anywhere;overflow-x:clip}
-img{display:block;max-width:100%;height:auto}
-h1,h2,h3{margin:0;font-weight:800;text-wrap:balance}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.9 var(--gothic);line-break:strict;overflow-wrap:anywhere;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+img,svg{display:block;max-width:100%}img{height:auto}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1,h2,.mi{font-family:var(--mincho);font-weight:700}
 p{margin:0 0 14px;text-wrap:pretty}
 a{color:var(--accent)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
-.w{max-width:1040px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.w{position:relative;max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 .nb{display:inline-block}
 
-.hero{background:linear-gradient(150deg,#1b4a3d,#16392f 45%,#0f2a22);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 46px}
-.bar{display:flex;align-items:center;gap:12px;margin-bottom:42px}
-.bar img{width:38px;height:38px;border-radius:10px}
-.bar b{font-size:1.15rem}.bar small{font-size:.8rem;opacity:.8}
-.bar a{margin-left:auto;color:#fff;font-weight:700;font-size:.92rem;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 18px;white-space:nowrap}
-h1{font-size:clamp(2.3rem,8vw,3.8rem);line-height:1.25}
-.lead{margin:18px 0 0;font-size:1.08rem;color:rgba(255,255,255,.92)}
+/* 表紙の絵（空・山・本・葉） */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(var(--s1) 30%,var(--s2) 66%,var(--s3) 92%);padding-top:env(safe-area-inset-top)}
+.hero :focus-visible{outline-color:#ffe48a}
+.fuji,.land,.pic{position:absolute;max-width:none;overflow:visible}
+.land{left:0;right:0;bottom:-1px;width:100%;height:150px}
+.fuji{width:420px;bottom:82px;left:calc(50% - 150px)}
+.pic{width:400px;left:calc(50% + 110px);bottom:-8px}
+.sun{position:absolute;width:300px;height:300px;top:-8px;left:calc(50% + 214px);border-radius:50%;background:radial-gradient(circle,var(--orb) 0 24%,rgba(255,250,220,.36) 24.6%,rgba(255,250,220,.12) 46%,rgba(255,250,220,0) 70%)}
+.m3{fill:var(--m3)}.sn{fill:var(--sn)}.m2{fill:var(--m2)}.m1{fill:var(--m1)}.m0{fill:var(--bg)}
+.la{fill:var(--la)}.lb{fill:var(--lb)}.lc{fill:var(--lc)}.lg{fill:var(--lg)}
+.rib{fill:none;stroke:rgba(0,40,30,.3);stroke-width:1.1;stroke-linecap:round}
+.bar{display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:16px}
+.bar img{width:40px;height:40px;border-radius:11px}
+.bar b{font-size:1.4rem;letter-spacing:.02em}.bar small{font-size:.82rem;font-weight:700;opacity:.92}
+.bar a{margin-left:auto;color:#fff;font-weight:700;font-size:.92rem;text-decoration:none;background:rgba(0,26,30,.46);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);border-radius:999px;padding:9px 20px;white-space:nowrap}
+.hero-t{padding-top:34px;padding-bottom:176px}
+h1{font-size:clamp(2.5rem,6.4vw,4.3rem);line-height:1.3;text-shadow:0 2px 20px rgba(0,30,40,.4)}
+.lead{margin:16px 0 0;font-size:1.08rem;max-width:28em}
 
-.toc{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
-.toc ol{list-style:none;margin:0;padding:9px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.toc ol{list-style:none;margin:0 -20px;padding:11px 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .toc ol::-webkit-scrollbar{display:none}
 .toc li{flex:none}
-.toc a{display:flex;align-items:center;min-height:42px;padding:4px 16px;border-radius:999px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem;white-space:nowrap}
+.toc a{display:flex;align-items:center;min-height:44px;padding:4px 17px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem;white-space:nowrap}
 .toc a:hover{background:var(--soft)}
 
-section{padding:64px 0 10px}
-section+section{border-top:1px solid var(--line);margin-top:54px}
-.h{display:flex;align-items:center;gap:16px;margin-bottom:14px}
-.h i{flex:none;width:54px;height:54px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:1.5rem;line-height:1}
-h2{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.45}
-h3{font-size:1.24rem;line-height:1.55;margin:46px 0 12px}
+section{padding:72px 0 10px}
+section+section{border-top:1px solid var(--line);margin-top:62px}
+.h{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.h i{flex:none;width:56px;height:70px;border-radius:4px 9px 9px 4px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 1.9rem/1 var(--mincho);box-shadow:inset 6px 0 0 rgba(0,0,0,.14),0 8px 14px -8px rgba(0,0,0,.5)}
+h2{font-size:clamp(1.65rem,5.4vw,2.5rem);line-height:1.45;letter-spacing:.01em}
+h3{font-size:1.26rem;font-weight:800;line-height:1.55;margin:52px 0 12px}
 .badge{display:inline-block;margin-bottom:12px;padding:3px 14px;border-radius:999px;background:var(--yel);font-weight:700;font-size:.9rem}
 
-.pair{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:20px 44px;align-items:start;margin-top:20px}
-.shot{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#f6f5f1;box-shadow:0 10px 26px rgba(16,40,32,.12)}
+.pair{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:20px 48px;align-items:start;margin-top:20px}
+.shot{border-radius:26px;overflow:hidden;background:#f1f5f2;box-shadow:0 0 0 1px var(--line),var(--shadow)}
 .num{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:n}
 .num li{counter-increment:n;position:relative;padding-left:44px;line-height:1.8}
 .num li::before{content:counter(n);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:50%;background:#d8432b;color:#fff;display:grid;place-items:center;font-weight:800;font-size:.98rem;line-height:1}
 .num b,.step b{font-weight:800}
-.step{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:14px;counter-reset:s}
-.step>li{counter-increment:s;position:relative;padding-left:46px;line-height:1.85}
-.step>li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;line-height:1}
-.box{border-radius:18px;padding:16px 20px;margin:18px 0;background:var(--soft)}
+.step{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:16px;counter-reset:s}
+.step>li{counter-increment:s;position:relative;padding-left:48px;line-height:1.85}
+.step>li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:38px;border-radius:3px 6px 6px 3px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 1.12rem/1 var(--mincho);box-shadow:inset 4px 0 0 rgba(0,0,0,.14)}
+.box{border-radius:22px;padding:18px 22px;margin:20px 0;background:var(--soft)}
 .box.y{background:var(--yel)}
 .box.r{background:var(--red-soft)}
 .box b{display:block;font-weight:800;margin-bottom:2px}
 .box p:last-child{margin:0}
-.k{display:inline-block;border:1px solid var(--line);border-radius:9px;padding:0 9px;font-weight:700;font-size:.93em;line-height:1.75;background:var(--surface);color:var(--ink)}
+.k{display:inline-block;border-radius:999px;padding:0 13px;font-weight:700;font-size:.93em;line-height:1.8;background:var(--soft);color:var(--ink)}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--soft);border-radius:6px;padding:2px 7px}
-pre{margin:0 0 14px;padding:14px 18px;border-radius:14px;background:var(--soft);font-size:.95rem;line-height:1.75;overflow-x:auto;white-space:pre-wrap}
+pre{margin:0 0 14px;padding:16px 20px;border-radius:18px;background:var(--soft);font-size:.95rem;line-height:1.75;overflow-x:auto;white-space:pre-wrap}
 dl{margin:18px 0 0;border-top:1px solid var(--line)}
-dl>div{display:grid;grid-template-columns:12em minmax(0,1fr);gap:2px 24px;padding:13px 0;border-bottom:1px solid var(--line)}
+dl>div{display:grid;grid-template-columns:12em minmax(0,1fr);gap:2px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
 dt{font-weight:800}dd{margin:0}
 .dots{list-style:none;margin:14px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:700}
 .dots i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:8px}
-details{border-bottom:1px solid var(--line)}
-details:first-of-type{border-top:1px solid var(--line);margin-top:20px}
-summary{cursor:pointer;list-style:none;display:flex;gap:14px;align-items:center;justify-content:space-between;font-weight:700;padding:15px 0;min-height:58px}
+.qa{margin-top:22px;display:grid;gap:12px}
+details{background:var(--surface);border-radius:20px;box-shadow:var(--shadow)}
+summary{cursor:pointer;list-style:none;display:flex;gap:14px;align-items:center;justify-content:space-between;font-weight:700;padding:14px 22px;min-height:62px;border-radius:20px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"";flex:none;width:10px;height:10px;margin-right:6px;border-right:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(45deg) translate(-3px,-3px)}
+summary::after{content:"";flex:none;width:10px;height:10px;margin-right:4px;border-right:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(45deg) translate(-3px,-3px)}
 details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
-footer{margin-top:70px;border-top:1px solid var(--line);padding:28px 0 calc(38px + env(safe-area-inset-bottom));font-size:.9rem;color:var(--muted)}
+details p{padding:0 22px 20px;margin:0;color:var(--muted)}
+footer{margin-top:76px;border-top:1px solid var(--line);padding:28px 0 calc(38px + env(safe-area-inset-bottom));font-size:.9rem;color:var(--muted)}
 footer .w{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
 footer a{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:8px 30px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:8px 34px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;text-decoration:none}
+@media (min-width:1080px){.toc ol{gap:7px;margin:0}.toc ol{padding-left:0;padding-right:0}.toc a{padding:4px 14px;font-size:.88rem}}
 @media (max-width:760px){
   body{font-size:16px}
-  section{padding-top:52px}
+  section{padding-top:56px}
   .pair{grid-template-columns:minmax(0,1fr)}
   .shot{max-width:340px;margin:0 auto;width:100%}
   dl>div{grid-template-columns:minmax(0,1fr)}
-  .bar{margin-bottom:32px}
+  .bar small{display:none}
+  .hero-t{padding-top:16px;padding-bottom:236px}
+  .lead{font-size:1rem}
+  .land{height:132px}
+  .fuji{width:330px;left:-44px;bottom:74px}
+  .pic{width:min(300px,76vw);left:auto;right:-14px;bottom:-4px}
+  .sun{width:210px;height:210px;top:42px;left:auto;right:-46px}
 }
+@media (max-width:365px){.sun{right:-74px;width:180px;height:180px}h1{font-size:2.3rem}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.hero{--s1:#15637e;--s2:#489da4;--s3:#d3ecd3;--orb:#fffbe6;--m3:#83b7b8;--sn:#f6faf5;--m2:#62a78c;--m1:#2f8a6b;--la:#17795a;--lb:#5fbd86;--lc:#eafbd9;--lg:#ffd04a}
+@media (prefers-color-scheme:dark){.hero{--s1:#061620;--s2:#0e323b;--s3:#2f6b62;--orb:#fdf0c8;--m3:#1b454b;--sn:#9fbdb4;--m2:#143a37;--m1:#0d2a27;--la:#4cb389;--lb:#83d3a5;--lc:#d3efc9;--lg:#ffd561}}
 </style>
 </head>
 <body>
 <header class="hero">
-  <div class="w">
-    <div class="bar"><img src="../icon.svg" alt="" width="38" height="38"><b>ナレジ</b><small>朗読カード</small><a href="../">アプリを開く</a></div>
+  <div class="sun"></div><svg class="fuji" viewBox="0 0 520 124" aria-hidden="true"><path class="m3" d="M0 124C104 100 178 60 232 14C246 4 262 4 276 14C330 60 412 100 520 124Z"/><path class="sn" d="M232 14C246 4 262 4 276 14C284 20.500 292 26.500 300 32C290 34 285 28.500 277 35C269 42 264 31 254 36C244 41 241 29 229 34.500C222 37.500 216 34 208 32C216 26.500 224 20.500 232 14Z"/></svg><svg class="land" viewBox="0 0 1600 240" preserveAspectRatio="none" aria-hidden="true"><path class="m2" d="M0 58C130 22 250 26 380 52C520 80 640 34 780 28C940 20 1060 62 1220 46C1370 32 1480 14 1600 30V240H0Z"/><path class="m1" d="M0 104C170 66 330 82 490 98C670 116 790 78 950 76C1140 72 1290 108 1600 66V240H0Z"/><path class="m0" d="M0 168C240 130 470 146 680 134C860 124 960 112 1120 116C1300 122 1440 158 1600 142V240H0Z"/></svg><svg class="pic" viewBox="-330 -400 660 590" aria-hidden="true"><defs><radialGradient id="a-ho"><stop offset="0" stop-color="#ffecaa" stop-opacity=".9"/><stop offset=".4" stop-color="#ffe6a0" stop-opacity=".34"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></radialGradient><radialGradient id="a-sd"><stop offset=".55" stop-color="#04120e" stop-opacity=".45"/><stop offset="1" stop-color="#04120e" stop-opacity="0"/></radialGradient>
+<linearGradient id="a-gl" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#8f7b3c" stop-opacity=".42"/><stop offset=".2" stop-color="#8f7b3c" stop-opacity=".1"/><stop offset=".5" stop-color="#8f7b3c" stop-opacity="0"/></linearGradient><linearGradient id="a-gr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f7b3c" stop-opacity=".5"/><stop offset=".2" stop-color="#8f7b3c" stop-opacity=".12"/><stop offset=".5" stop-color="#8f7b3c" stop-opacity="0"/></linearGradient></defs><ellipse cx="0" cy="-20" rx="290" ry="180" fill="url(#a-ho)"/><g class="bk0"><ellipse cx="0" cy="146" rx="326" ry="30" fill="url(#a-sd)"/>
+<path fill="#17594a" d="M0 158C-58 106 -176 98 -296 132L-282 -22C-266 -31 -252 -36 -252 -36L0 0L252 -36C252 -36 266 -31 282 -22L296 132C176 98 58 106 0 158Z"/>
+<path fill="#2b8a70" d="M0 158C-58 106 -176 98 -296 132L-296 126C-176 92 -58 100 0 152C58 100 176 92 296 126L296 132C176 98 58 106 0 158Z"/>
+<path fill="#d9cfae" d="M0 146C-56 94 -174 84 -282 118L-264 -31L-252 -36L0 6L252 -36L264 -31L282 118C174 84 56 94 0 146Z"/>
+<g fill="none" stroke="#b7ab84" stroke-width="1.3"><path d="M274 107.6C173.6 72.2 56 82.4 0 134.2"/><path d="M-274 107.6C-173.6 72.2 -56 82.4 0 134.2"/><path d="M278.5 111.7C175.4 76.9 56 87.3 0 138.9"/><path d="M-278.5 111.7C-175.4 76.9 -56 87.3 0 138.9"/></g>
+<path fill="#fffaf0" d="M0 -8C-52 -60 -160 -68 -252 -36L-270 104C-172 68 -56 78 0 130Z"/><path fill="#fdf5e2" d="M0 -8C52 -60 160 -68 252 -36L270 104C172 68 56 78 0 130Z"/>
+<path fill="url(#a-gl)" d="M0 -8C-52 -60 -160 -68 -252 -36L-270 104C-172 68 -56 78 0 130Z"/><path fill="url(#a-gr)" d="M0 -8C52 -60 160 -68 252 -36L270 104C172 68 56 78 0 130Z"/>
+<path fill="none" stroke="#ffcf3f" stroke-width="15" stroke-linecap="round" d="M27.3 -0.9C77.1 -29.3 151.3 -34.7 221.5 -18"/><path fill="none" stroke="#ffcf3f" stroke-width="15" stroke-linecap="round" d="M27.6 15.7C51.7 2 81.4 -6.3 113.6 -9.5"/>
+<path fill="none" stroke="#2c5f4e" stroke-width="7.500" stroke-linecap="round" d="M-91.2 -23C-133.2 -30.6 -181.3 -28.4 -227.2 -16.6"/>
+<g fill="none" stroke="#a9a48c" stroke-width="4.400" stroke-linecap="round"><path d="M23.3 1.5C74.4 -29.8 153.5 -35.5 227.2 -16.6"/><path d="M23.5 18.1C75.1 -13.3 154.8 -19.1 229.2 0.1"/><path d="M-23.5 18.1C-75.1 -13.3 -154.8 -19.1 -229.2 0.1"/><path d="M23.7 34.6C75.7 3.2 156.2 -2.7 231.1 16.8"/><path d="M-23.7 34.6C-75.7 3.2 -156.2 -2.7 -231.1 16.8"/><path d="M23.9 51.2C57.3 31.2 102.3 21.5 150.1 22.1"/><path d="M-23.9 51.2C-76.4 19.7 -157.6 13.7 -233 33.4"/><path d="M24.2 67.7C77.1 36.2 158.9 30.1 235 50.1"/><path d="M-63 50.6C-112.9 34.8 -175.7 34.6 -235 50.1"/><path d="M24.4 84.3C68 58.5 131.2 49.6 194.7 58.4"/><path d="M-24.4 84.3C-77.7 52.8 -160.3 46.6 -236.9 66.8"/></g>
+<path d="M0 -8V130" stroke="#c4b68c" stroke-width="2.500"/>
+<path fill="#c98a1e" d="M-5 -6L7 -9C8 40 12 92 10 170L2 160L-7 173C-4 100 -4 50 -5 -6Z"/><path fill="#fff" opacity=".22" d="M-5 -6L-1 -7C1 45 2 100 0 162L-7 173C-4 100 -4 50 -5 -6Z"/></g><g><g transform="translate(44 -58) rotate(-64) scale(1.6)"><g class="lf lb"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(-58 -60) rotate(-124) scale(1.5)"><g class="lf la"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(104 -96) rotate(-26) scale(1.9)"><g class="lf lg"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(-116 -104) rotate(-150) scale(1.6)"><g class="lf lc"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(66 -134) rotate(-84) scale(1.7)"><g class="lf lc"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(-40 -128) rotate(-102) scale(1.5)"><g class="lf lg"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(150 -168) rotate(-14) scale(1.6)"><g class="lf la"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(-150 -176) rotate(-166) scale(1.4)"><g class="lf lb"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(110 -206) rotate(-52) scale(1.8)"><g class="lf lb"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(-84 -206) rotate(-128) scale(1.7)"><g class="lf la"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(196 -238) rotate(-20) scale(1.5)"><g class="lf lc"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(30 -206) rotate(-70) scale(1.4)"><g class="lf la"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(150 -286) rotate(-60) scale(1.6)"><g class="lf lg"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(76 -292) rotate(-96) scale(1.5)"><g class="lf lb"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(226 -316) rotate(-28) scale(1.4)"><g class="lf la"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(-20 -272) rotate(-116) scale(1.4)"><g class="lf lc"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(184 -362) rotate(-48) scale(1.4)"><g class="lf lb"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g><g transform="translate(112 -376) rotate(-84) scale(1.3)"><g class="lf la"><path d="M0 0C5 -11 19 -13 31 -3C22 8 7 9 0 0Z"/><path class="rib" d="M2 -.4C10 -3 19 -4 28 -3"/></g></g></g></svg>
+  <div class="w bar"><img src="../icon.svg" alt="" width="40" height="40"><b class="mi">ナレジ</b><small>朗読カード</small><a href="../">アプリを開く</a></div>
+  <div class="w hero-t">
     <h1><span class="nb">ナレジの</span><br><span class="nb">つかいかた</span></h1>
-    <p class="lead">PDFや写真、メモを、声で読み上げるカードにするアプリです。<br>はじめての人は、1・2・3だけ読めば使えます。</p>
+    <p class="lead">PDFや写真、メモを、声で読み上げるカードにするアプリです。はじめての人は、1・2・3だけ読めば使えます。</p>
   </div>
 </header>
 <nav class="toc" aria-label="もくじ">
@@ -132,11 +172,12 @@ footer a{color:var(--ink)}
 
   <h3>ホーム画面の見かた</h3>
   <div class="pair">
-    <div class="shot"><img src="img/home.png" width="390" height="844" alt="ホーム画面。つづきを聴くボタン、聴いた記録、本棚、下のメニューに、1から4の番号"></div>
+    <div class="shot"><img src="img/home.webp" width="390" height="1100" alt="ホーム画面。空の絵、つづきを聴くボタン、聴いた時間、本棚、下のメニューに、1から5の番号"></div>
     <ol class="num">
+      <li><b>空の絵</b><br>朝・昼・夕方・夜で、空の色が変わります。聴いた時間がふえると、本から舞い上がる葉も、ふえていきます。</li>
       <li><b>つづきを聴く</b><br>前に止めた所から読みます。</li>
-      <li><b>聴いた記録</b><br>きょう聴いた時間、つづけて聴いた日数、この7日の合計です。</li>
-      <li><b>本棚</b><br>カテゴリごとに、1冊の本になります。本をおすと中のカードが見えます。▶ をおすと、その本を聴けます。</li>
+      <li><b>聴いた時間</b><br>きょう聴いた時間、つづけて聴いた日数、この7日の合計です。</li>
+      <li><b>本棚</b><br>カテゴリごとに、1冊の本になります。表紙の色ともようは、自動で決まります。本をおすと中のカードが見えます。▶ をおすと、その本を聴けます。</li>
       <li><b>下のメニュー</b><br>「ホーム」「学習」「一覧」「追加」「設定」の、5つの画面に行けます。</li>
     </ol>
   </div>
@@ -155,7 +196,7 @@ footer a{color:var(--ink)}
   <div class="h"><i>2</i><h2>カードをつくる</h2></div>
   <p>下のメニューの「追加」をおすと、6つの作り方が出ます。</p>
   <div class="pair">
-    <div class="shot"><img src="img/add.png" width="390" height="261" loading="lazy" alt="カードの作り方をえらぶ画面。PDF・写真・自分で書く・AIで作る・まとめて・ファイルに、1から6の番号"></div>
+    <div class="shot"><img src="img/add.webp" width="390" height="318" loading="lazy" alt="カードの作り方をえらぶ画面。PDF・写真・自分で書く・AIで作る・まとめて・ファイルに、1から6の番号"></div>
     <ol class="num">
       <li><b>PDF</b>　PDFの文字を読み取ります。</li>
       <li><b>写真</b>　本やノートの写真から、文字を読み取ります（Geminiを使います）。</li>
@@ -168,7 +209,7 @@ footer a{color:var(--ink)}
 
   <h3>自分で書く</h3>
   <div class="pair">
-    <div class="shot"><img src="img/write.png" width="390" height="718" loading="lazy" alt="カードを書く画面。見出し、本文、本文を整えるボタン、カテゴリ、登録するボタンに、1から5の番号"></div>
+    <div class="shot"><img src="img/write.webp" width="390" height="756" loading="lazy" alt="カードを書く画面。見出し、本文、本文を整えるボタン、カテゴリ、登録するボタンに、1から5の番号"></div>
     <ol class="num">
       <li><b>見出し</b><br>カードの名前です。（例：円高と円安）</li>
       <li><b>本文</b><br>声で読む文章です。まとまりごとに改行すると、そこで少し休んで読みます。</li>
@@ -180,7 +221,7 @@ footer a{color:var(--ink)}
 
   <h3>登録の前に、一度たずねます</h3>
   <div class="pair">
-    <div class="shot"><img src="img/confirm.png" width="390" height="321" loading="lazy" alt="「円高と円安」を登録してよろしいですか？ とたずねる画面。キャンセルと、登録するのボタン"></div>
+    <div class="shot"><img src="img/confirm.webp" width="390" height="454" loading="lazy" alt="「円高と円安」を登録してよろしいですか？ とたずねる画面。キャンセルと、登録するのボタン"></div>
     <div>
       <p>「登録してよろしいですか？」と出ます。よければ、<span class="k">登録する</span>をおします。</p>
       <p><span class="k">キャンセル</span>をおすと、登録しません。書いた文章はそのまま残るので、直してからもう一度登録できます。</p>
@@ -216,7 +257,7 @@ footer a{color:var(--ink)}
   <div class="h"><i>3</i><h2>聴く</h2></div>
   <p>「学習」の画面で「朗読する」をおすと、カードを声で読みます。</p>
   <div class="pair">
-    <div class="shot"><img src="img/study.png" width="390" height="844" loading="lazy" alt="学習の画面。カテゴリ、並び順、さがす、朗読する、最初から聴く、カードの道具、お気に入りに、1から7の番号"></div>
+    <div class="shot"><img src="img/study.webp" width="390" height="844" loading="lazy" alt="学習の画面。カテゴリ、並び順、さがす、朗読する、最初から聴く、カードの道具、お気に入りに、1から7の番号"></div>
     <ol class="num">
       <li><b>カテゴリ</b>　聴きたいカテゴリだけにします。</li>
       <li><b>並び順</b>　追加が古い順・新しい順・名前順などをえらべます。</li>
@@ -231,7 +272,7 @@ footer a{color:var(--ink)}
 
   <h3>読んでいる所に、色がつきます</h3>
   <div class="pair">
-    <div class="shot"><img src="img/reading.png" width="390" height="844" loading="lazy" alt="読んでいるとちゅうの画面。黄色い文、第1節、下の小さなプレーヤーに、1から3の番号"></div>
+    <div class="shot"><img src="img/reading.webp" width="390" height="844" loading="lazy" alt="読んでいるとちゅうの画面。黄色い文、第1節、下の小さなプレーヤーに、1から3の番号"></div>
     <ol class="num">
       <li><b>読んでいる文</b><br>黄色い色がつきます。画面も、読んでいる所についていきます。</li>
       <li><b>節（せつ）</b><br>長い文章は、いくつかのまとまりに分けて読みます。「第1節」をおすと、その節のはじめから読みます。</li>
@@ -241,13 +282,13 @@ footer a{color:var(--ink)}
 
   <h3>聴きたい文から読む</h3>
   <div class="pair">
-    <div class="shot"><img src="img/readhere.png" width="390" height="200" loading="lazy" alt="文をさわって「ここから読む」が出た画面"></div>
+    <div class="shot"><img src="img/readhere.webp" width="390" height="200" loading="lazy" alt="文をさわって「ここから読む」が出た画面"></div>
     <p>文を指でさわると、「ここから読む」が出ます。おすと、その文から読みます。読んでいるとちゅうなら、さわるだけで、その文へ動きます。</p>
   </div>
 
   <h3>小さなプレーヤー</h3>
   <div class="pair">
-    <div class="shot"><img src="img/mini.png" width="390" height="94" loading="lazy" alt="小さなプレーヤー。一時停止、10秒もどる、停止、ひらくに、1から4の番号"></div>
+    <div class="shot"><img src="img/mini.webp" width="390" height="99" loading="lazy" alt="小さなプレーヤー。一時停止、10秒もどる、停止、ひらくに、1から4の番号"></div>
     <ol class="num">
       <li><b>一時停止・再開</b></li>
       <li><b>10秒もどる</b>　聴きのがしたときに。</li>
@@ -258,7 +299,7 @@ footer a{color:var(--ink)}
 
   <h3>くわしい操作</h3>
   <div class="pair">
-    <div class="shot"><img src="img/panel.png" width="390" height="784" loading="lazy" alt="朗読のパネル。進み具合、一時停止、10秒もどる、前のカード、節、間・速さ、タイマー、保存、停止に、1から9の番号"></div>
+    <div class="shot"><img src="img/panel.webp" width="390" height="784" loading="lazy" alt="朗読のパネル。進み具合、一時停止、10秒もどる、前のカード、節、間・速さ、タイマー、保存、停止に、1から9の番号"></div>
     <ol class="num">
       <li><b>進み具合</b>　丸を動かすと、好きな所から聴けます。</li>
       <li><b>一時停止・再開</b></li>
@@ -275,7 +316,7 @@ footer a{color:var(--ink)}
 
   <h3>おやすみタイマー</h3>
   <div class="pair">
-    <div class="shot"><img src="img/timer.png" width="390" height="195" loading="lazy" alt="おやすみタイマー。30分がえらばれている"></div>
+    <div class="shot"><img src="img/timer.webp" width="390" height="219" loading="lazy" alt="おやすみタイマー。30分がえらばれている"></div>
     <p>「15分」「30分」「60分」をえらぶと、その時間がたったら止まります。「このカード」をえらぶと、いま読んでいるカードを読み終わったら止まります。</p>
   </div>
 
@@ -286,14 +327,14 @@ footer a{color:var(--ink)}
     <div><dt>電波のない所で聴く</dt><dd>「保存」の「先に声を作っておく」で、Wi-Fiのある所で声を作っておけます。そのあとは、通信も回数も使わずに聴けます（Geminiの声のとき）。</dd></div>
     <div><dt>声をファイルにする</dt><dd>「保存」の「録音して保存」で、Geminiの声を音のファイル（WAV）にできます。</dd></div>
     <div><dt>読みまちがいを直す</dt><dd>「設定」→「読み方の変換」で、「AI」→「エーアイ」のように教えておけます。画面の文字は変わりません。</dd></div>
-    <div><dt>文字を大きくする</dt><dd>「設定」→「表示と動き」の「カードの文字の大きさ」で変えられます。</dd></div>
+    <div><dt>文字の大きさ・形を変える</dt><dd>「設定」→「表示と動き」で変えられます。文字の形は、ゴシック体と、本のような明朝体からえらべます。</dd></div>
   </dl>
 </section>
 
 <section id="ichiran">
   <div class="h"><i>4</i><h2><span class="nb">さがす・</span><span class="nb">直す・消す</span></h2></div>
   <div class="pair">
-    <div class="shot"><img src="img/list.png" width="390" height="470" loading="lazy" alt="一覧の画面。さがす欄、カテゴリ、並び順、聴くボタン、編集、削除に、1から6の番号"></div>
+    <div class="shot"><img src="img/list.webp" width="390" height="470" loading="lazy" alt="一覧の画面。さがす欄、カテゴリ、並び順、聴くボタン、編集、削除に、1から6の番号"></div>
     <ol class="num">
       <li><b>さがす</b>　見出しや本文の言葉でさがします。</li>
       <li><b>カテゴリ</b>　横に動かすと、全部のカテゴリが見えます。</li>
@@ -311,7 +352,7 @@ footer a{color:var(--ink)}
   <span class="badge">Geminiを使います（18歳以上の人）</span>
   <p>「学習」の画面で「AI分析」をおすと、いま見ているカードについて、AIが手伝います。</p>
   <div class="pair">
-    <div class="shot"><img src="img/ai.png" width="390" height="491" loading="lazy" alt="AIで分析の画面。4つのボタン、質問の欄、AIの答え、読み上げる・カードに追加・コピーに、1から4の番号"></div>
+    <div class="shot"><img src="img/ai.webp" width="390" height="589" loading="lazy" alt="AIで分析の画面。4つのボタン、質問の欄、AIの答え、読み上げる・カードに追加・コピーに、1から4の番号"></div>
     <ol class="num">
       <li><b>4つのボタン</b><br>「要約する」は、短くまとめます。<br>「大事なポイント」は、大事な言葉と意味を出します。<br>「やさしく説明」は、たとえを使って説明します。<br>「クイズに答える」は、4択の問題を作ります。</li>
       <li><b>質問</b><br>聞きたいことを書いて「質問」をおします。（例：例を出して）</li>
@@ -321,7 +362,7 @@ footer a{color:var(--ink)}
   </div>
   <h3>クイズ</h3>
   <div class="pair">
-    <div class="shot"><img src="img/quiz.png" width="390" height="639" loading="lazy" alt="クイズの画面。正しい答えに丸がつき、その理由が出ている"></div>
+    <div class="shot"><img src="img/quiz.webp" width="390" height="718" loading="lazy" alt="クイズの画面。正しい答えに丸がつき、その理由が出ている"></div>
     <div>
       <p>4つの中から、答えをえらびます。すぐに、正しい答えと理由が出ます。</p>
       <p>終わったら、「まちがえた問題だけ、もう一度」もできます。「ちがう問題を作ってもらう」と、新しい問題になります。</p>
@@ -335,7 +376,7 @@ footer a{color:var(--ink)}
   <span class="badge">Geminiを使います（18歳以上の人）</span>
   <p>はじめは、スマホやパソコンに入っている声で読みます。GoogleのAI「Gemini（ジェミニ）」の声にすると、人が話すように読みます。使うには、「APIキー」という、自分専用のかぎが必要です。</p>
   <div class="pair">
-    <div class="shot"><img src="img/key.png" width="390" height="600" loading="lazy" alt="APIキーの入れ方の画面。Googleのページを開くボタンと、キーを貼り付ける欄がある"></div>
+    <div class="shot"><img src="img/key.webp" width="390" height="652" loading="lazy" alt="APIキーの入れ方の画面。Googleのページを開くボタンと、キーを貼り付ける欄がある"></div>
     <ol class="step">
       <li>アプリの「設定」→「声と読み方」→「入れ方を見る」をおします。</li>
       <li>「APIキーのページを開く」をおして、Googleにログインします。</li>
@@ -352,7 +393,7 @@ footer a{color:var(--ink)}
   <div class="h"><i>7</i><h2>データを守る</h2></div>
   <p>カードは、あなたの端末（ブラウザ）の中に保存されています。ときどきファイルに書き出しておくと、もしものときも安心です。</p>
   <div class="pair">
-    <div class="shot"><img src="img/data.png" width="390" height="566" loading="lazy" alt="設定の「データとバックアップ」。えらんで書き出す、読み込む、保存先、声を消すに、1から4の番号"></div>
+    <div class="shot"><img src="img/data.webp" width="390" height="601" loading="lazy" alt="設定の「データとバックアップ」。えらんで書き出す、読み込む、保存先、声を消すに、1から4の番号"></div>
     <ol class="num">
       <li><b>えらんで書き出す</b><br>カードをファイルに保存します。全部でも、カテゴリごとでもできます。</li>
       <li><b>読み込む</b><br>書き出したファイルから、カードをもどします。</li>
@@ -376,7 +417,7 @@ footer a{color:var(--ink)}
   <div class="h"><i>8</i><h2><span class="nb">スマホとパソコンを</span><span class="nb">そろえる（同期）</span></h2></div>
   <p>自分のGoogleドライブを使って、スマホとパソコンで同じカードを使えるようにします。設定は、パソコンですると楽です。</p>
   <div class="pair">
-    <div class="shot"><img src="img/sync.png" width="390" height="441" loading="lazy" alt="設定の「同期とGoogleドライブ」。URLの欄、合言葉の欄、今すぐ同期に、1から3の番号"></div>
+    <div class="shot"><img src="img/sync.webp" width="390" height="452" loading="lazy" alt="設定の「同期とGoogleドライブ」。URLの欄、合言葉の欄、今すぐ同期に、1から3の番号"></div>
     <ol class="step">
       <li><code>script.google.com</code> を開いて、「新しいプロジェクト」を作ります。</li>
       <li>中身を全部消して、<a href="https://github.com/tigers11922911-cyber/8303/blob/main/apps-script/narreji-sync.gs">narreji-sync.gs</a> の内容を貼り付けます。</li>
@@ -398,6 +439,7 @@ footer a{color:var(--ink)}
 
 <section id="komatta">
   <div class="h"><i>？</i><h2>こまったとき</h2></div>
+  <div class="qa">
   <details><summary>声が聞こえない</summary><p>音量を上げてみてください。iPhoneは、消音（マナーモード）になっていないかも見てください。ほかのアプリで音楽が流れていたら、止めてください。</p></details>
   <details><summary>「端末の声に切り替えます」と出た</summary><p>Geminiの声が使えなかったので、端末の声で読んでいます。電波が弱い、1日の回数の上限になった、APIキーがまちがっている、のどれかです。理由は、いっしょに出る文に書いてあります。</p></details>
   <details><summary>画面を消すと、止まってしまう</summary><p>端末の声では、止まることがあります。Geminiの声にすると、画面を消しても読みつづけられます。目で追いたいときは、「設定」→「表示と動き」の「朗読中は画面を消さない」をオンにしてください。</p></details>
@@ -409,6 +451,7 @@ footer a{color:var(--ink)}
   <details><summary>「APIキーが必要」と出た</summary><p>写真の読み取り・AIで作る・AI分析・Geminiの声には、APIキーが必要です。「<a href="#gemini">6 もっと自然な声にする</a>」を見て、入れてください。</p></details>
   <details><summary>「同期エラー」になった</summary><p>「設定」→「同期とGoogleドライブ」に、理由が出ます。「合言葉が違います」なら、入れ直してください。電波のよい所で「今すぐ同期」をおしてみてください。</p></details>
   <details><summary>画面がおかしい・動かない</summary><p>アプリを一度閉じて、もう一度開いてください。カードは消えません。</p></details>
+  </div>
 </section>
 
 <section id="kotoba">
